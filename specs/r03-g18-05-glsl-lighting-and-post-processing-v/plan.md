@@ -296,7 +296,8 @@ owner's standing delegation: R1 … R7 yes, as recommended.**
 
 ## Implementation decisions
 
-None yet.
+- The digest predicted by the model, c5a4dbef…, was measured twice and pinned; no look value moved.
+- Convergence round 1 (2026-12-27) added tests only; the drawing and the shaders stay as they were proved.
 
 ## Complexity Tracking
 

@@ -16,10 +16,10 @@ and plays backward through the same frames.
 - **`AuroraGeodeExperience`** (iOS): eight part programs and the backdrop, the lit drawing with step, glow and flat
   fallback.
 - **Shared code**: no change is planned. Both lift candidates stay local under a rule (§Lift candidates).
-- **Model**: 99 checks pass, two runs byte-equal; every accepted (C) figure of the spec is reproduced. Three findings
-  were ruled on 2026-12-27: the verdict's frame hides its own badge (R1), the caustic lines are flattened by their cap
-  (R2), the
-  authored camera jumps when a stray verdict comes or goes (R3).
+- **Model**: 99 checks pass, two runs byte-equal; every accepted (C) figure of the spec is reproduced. It prints three
+  findings, ruled on 2026-12-27: the verdict's frame hides its own badge (R1), the caustic lines are flattened by their
+  cap (R2), the authored camera jumps when a stray verdict comes or goes (R3). R4 … R6 rule the window share, the glass
+  albedo and the plate.
 - **Evidence**: 39 run-checks; one interface pass on iOS 27.2, through `<export>`; iOS 26.5 belongs to X-R03-G23.
 
 ## Technical Context
@@ -151,9 +151,10 @@ uniform write and one draw per part. The curtain order is computed when the part
 eye), before the lifecycle's sync; the part is rebuilt only when its permutation or its set changed.
 
 **One fan per light.** The older fan is drawn for p < 0.5 and the newer one from p = 0.5 on, never both. The same holds
-for the verdict. So a frame of a step has at most 17 draws, as at rest, and not the 21 the spec estimates.
+for the verdict. So a frame of a step has at most 17 draws, as at rest.
 
-**End of a step.** Frames 0 and N draw the resting snapshot itself through `TickBlend.restingTick`.
+**End of a step.** Frames 0 and N draw the resting snapshot itself through `TickBlend.restingTick`. A cut, and a new
+request during a step, go to the snapshot the step was going to: the newer one, or the older one in an undo.
 
 ## Package dependency graph
 
@@ -196,6 +197,7 @@ Numbers refer to [research.md](research.md).
 | programs | `LitProgramTable` | `ag_` functions only | flat drawing, `fallbackReason` |
 | glow | `GlowSetting.graph` | shared passes | scene without glow, error recorded |
 | curtains without codes | — | — | drawn opaque at 0.22 without bars |
+| step request | `AuroraGeodeStep.init?` | — | a given length of 1 … 19, N = 0, Reduce Motion, or snapshots that do not match: cut to the snapshot the step was going to |
 
 Any non-finite beat, share or eye is replaced by its neutral value (0, 1, the authored eye) before it is written.
 
@@ -302,14 +304,16 @@ real path appears only in an attestation's argv.
    put the ANGLE frameworks folder into it as R03-G19-05 does.
 2. Row 21 builds once; then push. Rows 22 … 24 run **without** the write switch in the shell.
 3. Row 25 runs `AuroraGeodeLitStillTests` alone with `TEST_RUNNER_VC_WRITE_STILLS` set in that shell.
-4. Copy the five PNGs, write `SHA256SUMS`, run rows 26 … 28.
+4. Copy the five PNGs by name, never the folder: the switch also writes the starts of ag-001 and ag-082 there, to be
+   looked at and not stored. Write `SHA256SUMS`, run rows 26 … 28.
 5. Before each run `pgrep` prints no build or test. A run near 540 s is split by `--only-testing`, never extended.
 
 ## Run-checks
 
 `python3 scripts/migration_ledger.py run-check --gate R03-G23-05 --name <name> --timeout 540 -- <argv>` (script tests:
-`--timeout 900`). Relative paths only. `\|` in a cell is `|` inside one argument. Seconds are estimates. `<base>` is
-the last commit that touched Aurora Geode at window 0; today `ad5c14a7c`.
+`--timeout 900`). Relative paths only. `\|` in a cell is `|` inside one argument. Seconds are estimates. `<base>` is the
+last commit that touched Aurora Geode at window 0; today `31456159d`, which stored the five flat stills. With the commit
+before it, `ad5c14a7c`, rows 1 and 28 fail.
 
 - **A rerun of rows 22 … 25** takes the next free `-rN` in the check's name and in `--result-name`: an existing result
   bundle stops the run.
@@ -340,7 +344,7 @@ the last commit that touched Aurora Geode at window 0; today `ad5c14a7c`.
 | 21 | `sim-build-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing` | builds; `-r2` continues a timed-out build | 200 … 540 |
 | 22 | `sim-27-look-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing AuroraGeodeSceneTests/AuroraGeodeLookTests AuroraGeodeSceneTests/AuroraGeodeLookPinTests AuroraGeodeExperienceTests/AuroraGeodeLookParityTests --result-name r03g2305-look-27-x` | 13 tests in the scene bundle, 5 in the experience bundle; 24 grids within 2/255, composites, 0.5 px, digest, vectors at most 32 | 60 … 300 |
 | 23 | `sim-27-readable-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing AuroraGeodeExperienceTests/AuroraGeodeLitReadableTests --result-name r03g2305-readable-27-x` | 1 test over the five check scenes: 36 matched and 9 matched at least 3 : 1, 3 dark at least 2.4 : 1 | 20 … 120 |
-| 24 | `sim-27-safety-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing AuroraGeodeExperienceTests/AuroraGeodeLitSafetyTests AuroraGeodeExperienceTests/AuroraGeodeStillTests --result-name r03g2305-safety-27-x` | 11 tests (8 and the 3 flat ones); at most 3 flashes, largest change at least 0.1 (0.138, M), red share below 0.80, fallback, 0 leaks | 60 … 300 |
+| 24 | `sim-27-safety-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing AuroraGeodeExperienceTests/AuroraGeodeLitSafetyTests AuroraGeodeExperienceTests/AuroraGeodeStillTests --result-name r03g2305-safety-27-x` | 11 tests (8 and the 3 flat ones); at most 3 flashes in any 60 of 180 frames, largest change at least 0.1 (0.138, M), red share below 0.80, fallback, 0 leaks | 60 … 300 |
 | 25 | `stills-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing AuroraGeodeExperienceTests/AuroraGeodeLitStillTests --result-name r03g2305-stills-27-x` (write switch in the shell) | 4 tests; 5 PNGs; `lit-order`; `glow-band` at least 0.02; dots counted; ag-021 frames 4, 11, 18 byte-equal | 60 … 300 |
 | 26 | `stills-copied-27` | `python3 scripts/compare_stills.py --a <export>/docs/apps/aurora-geode/stills-lit/ios27 --b docs/apps/aurora-geode/stills-lit/ios27 --ids ag-001 ag-021 ag-041 ag-061 ag-081 --limit 0` | 5 stills, largest difference 0/255 | < 1 |
 | 27 | `stills-sums-27` | `python3 scripts/compare_stills.py --a docs/apps/aurora-geode/stills-lit/ios27 --b docs/apps/aurora-geode/stills-lit/ios27 --limit 0` | `SHA256SUMS: ok (5 stills)` | < 1 |
@@ -383,12 +387,27 @@ literal (CI type-check time). No test reads a clock.
 | `AuroraGeodeLitReadableTests` (1, iOS, in the file of the stills) | `signsAreReadable`; a suite of its own, because `--only-testing` selects suites reliably |
 | `AuroraGeodeLitSafetyTests` (8, iOS) | `beatDoesNotFlash`, `alternationStaysSafe`, `redShareStaysLow`, `reduceMotionCutsAndHolds`, `reduceFlashingHalvesTheGlow`, `tiersKeepTheFacts`, `failureDrawsTheFlatScene`, `nothingLeaksAndPlayIsUntouched` |
 
+**Checks inside the named tests**, fixed at the checklist step. No test is added, so the counts stand.
+
+| Test | Also checks |
+|---|---|
+| `palettesMatchTheSpec` | the numbers of the class table that are not encoded |
+| `capsHold` | the line contrast of FR-003 on tiers 0 … 2 |
+| `matchedBadgesReachThree`, `darkBadgesReachTwoPointFour`, `levelCameraHolds` | 12 phases of a beat at tier 0 |
+| `verdictHidesNoBadge` | the frame and the plate on at most 4 sample points in the 200 scenes |
+| `keptCurtainsStand` | one level camera for every setting of a level |
+| `verdictFollowsTheRecord` | the verdict's share in a step, an equal verdict, the dark mark only with its plate |
+| `beadsAndDotsFollowRecords` | the beads and traces of a changed light |
+| `cutsWhenSnapshotsDiffer` | the end of a cut in both directions; a given length of 1 … 19 |
+| `alternationStaysSafe` | 180 frames built from the 21 drawn |
+| `writesFiveStills` | each setting is reached by playing the witness moves through a new `AuroraGeodePlay` (spec §Replay) |
+
 **Pixel checks of the stills** (row 25, at 1,024 px, shimmer and rhythm 0, before the glow unless said): class order
-light, bead, ring, matched badge > rod, sign > slab under a ray > bare slab over masks of at least 4 px outside every
-curtain; the bed's nearest and farthest pixel within 2/255; glow band at least 0.02 at tier 0 and below 0.005 at tier 3;
-far backdrop below 5 %; 1, 2 and 3 dots in ag-081 as separate regions of at least 9 px; no pure black part. Class masks
-need depth: they come from a CPU footprint with a depth test (the shape of R03-G19-05), since `ProjectedCoverage` has
-none.
+light, bead, ring, matched badge > rod, sign > slab under a ray (t above 0.25) > bare slab over masks of at least 4 px
+outside every curtain; the bed's nearest and farthest pixel within 2/255; glow band at least 0.02 at tier 0 and below
+0.005 at tier 3; far backdrop below 5 %; 1, 2 and 3 dots in ag-081 as separate regions of at least 9 px; no pure black
+part. Class masks need depth: they come from a CPU footprint with a depth test (the shape of R03-G19-05), since
+`ProjectedCoverage` has none.
 
 ## Pre-mortem — Crystal solids visual complexity
 
@@ -407,8 +426,8 @@ digest, and no badge level is touched.
 
 ## Rulings asked of the lead
 
-**Ruled on 2026-12-27: all six as recommended** (spec.md §Session 2026-12-27, plan). The text below is the case for
-each.
+**Ruled on 2026-12-27: all six as recommended** and written into the spec (§Session 2026-12-27, plan). The text below is
+the case for each; "as specified" and "the spec" mean the text before the rulings.
 
 - **R1 — the verdict's frame hides its own badge.** As specified (y 0.20 … 0.26, 0.06 above the badge) the frame covers
   3 to 5 of the 9 sample points: 83 of 343 dark badges fall below 2.4 : 1, the least is 1.89, 12 are hidden on more than
@@ -431,7 +450,8 @@ each.
   constant; both classes reach their caps almost everywhere, so it shows mainly at obsidian's slab (0.036, M).
 - **R6 — the plate's thickness.** "1.6 times as wide": **recommend** scaling width only (depth 0.05, top 1.415, below
   the mark's lower face 1.435). It hides some badge on more than 4 points at 6 of 224 stray places, 7 with a thicker
-  plate; the spec's 1 came from a flat outline (M). In the 200 scenes the one real plate hides none; FR-005 exempts it.
+  plate; the spec's 1 came from a flat outline (M). In the 200 scenes no plate hides a badge; FR-005 asks for that and
+  for no more.
 
 **Risks without a ruling**: the glow band is 0.026 … 0.033 (M), but the sibling ray cast was 1.2 to 3 times too bright
 against iOS 27.2, and divided by more than 1.3 ag-081 would miss 0.02. Then the value is explained and no level is
@@ -440,7 +460,8 @@ varies by 1.85/255 over its whole top against a limit of 2 between two pixels, b
 
 ## Carried forward
 
-- **R03-G23-06**: at least 20 frames between two step starts, at least 10 between two cuts; the level camera of R3.
+- **R03-G23-06**: at least 20 frames between two step starts, at least 10 between two cuts; at most 60 frame indices a
+  second, also on a faster display; the level camera of R3 as the centre of the orbit.
 - **R03-G23-07**: when `showsVerdict` is true.
 - **R03-G23-09**: shader source pins; visual replay golden, seed `11a4807c47d0`.
 - **R03-G23-10**: four `qualityTiers`, equal to `AuroraGeodeLookTable.standard.looks.count`, with its test.

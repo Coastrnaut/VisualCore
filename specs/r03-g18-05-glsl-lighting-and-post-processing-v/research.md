@@ -6,7 +6,8 @@ Sources read at `bb6374af0` … `1769e6c06` (the game's files are equal at both)
 The model reproduces Color Vaults' look digest `5c9ae0cc…0b30` and R03-G18-04's records digest `bc5fd415…79b5` before it
 predicts. Prediction digest `c050673b85915a053e010f1f05406dcf278ee3922335f1d7b30c444508397ba5`; two runs were
 byte-equal; 0 self-checks failed. Its raster repeats the shared builders and camera but approximates the oscillator
-tube's frames; it predicts, the GL still tests measure. No Swift or GLSL of this gate has been compiled. "The spec's"
+tube's frames; it predicts, the GL still tests measure. No Swift or GLSL of this gate had been compiled when this was
+written. "The spec's"
 value or position below means the spec before the amendments A1 … A8 of the checklist step (2026-12-26), which follow
 the decisions here.
 

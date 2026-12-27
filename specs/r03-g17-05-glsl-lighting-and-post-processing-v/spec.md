@@ -456,8 +456,9 @@ shared thin film's own range), `filmShare` (0 … 1), `pulseLength` (0.05 … 1 
 0.05, the same outer colour, radius and falloff), the shared glow setting (nil or threshold 0 … 16, knee 0 … 1,
 intensity 0 … 1.5, radius 1 … 16, quality 0 or 1). Drawing inputs, not look fields: the palette name and the three
 variety values of the curriculum entry (fruitGlow, glassSheen, beamPulse). Constants of the twin (one owner, read by the
-GLSL): steel (0.78, 0.80, 0.85), frosted (0.90, 0.92, 0.95), red (1.0, 0.20, 0.15), soil (0.10, 0.12, 0.10), leaf (0.06,
-0.16, 0.08), albedo 0.30, lamp albedo 0.15 (beams, crystals, crowns), cap 0.25, metal cap 0.07, glass cap 0.20,
+GLSL): steel (0.78, 0.80, 0.85), frosted (0.90, 0.92, 0.95), red (1.0, 0.20, 0.15), soil (0.10, 0.12, 0.10), leaf
+(0.066,
+0.176, 0.088; A32), albedo 0.30, lamp albedo 0.15 (beams, crystals, crowns), cap 0.25, metal cap 0.07, glass cap 0.20,
 dark-glass cap 0.12, glass rim power 2.5 and intensity 0.35, glow threshold 0.55, film edge power 0.
 
 Proposed values (tuned at implement and recorded in research): the shared light of the earlier looks (key (0.35,
@@ -651,6 +652,7 @@ records digest `487de9e7…` before predicting, and prints a prediction digest. 
   scene (totals match by the model; the codes sweep test); `OrchardLookError.knots` on any curriculum scene (the knot
   sweep test over 4 rows); `VertexCode` "scale", "code" and "total" (scale 16 > code
   11; same test); `cappedTube` "tube" (every tube has at least 2 points and 4 … 10 sides; the beam knot test);
+  `OrchardLookError` "amplitudeSum" (the ranges end at 0.5 and 0.3, their sum is the cap 0.8; `invalidLooksAreRefused`);
   `GlowSetting` "softStart" and "intensity" for the standard table (0.275 > 0.25; 1.1 ≤ 1.5; the table test);
   `RadialGradient` refusals for the five palettes (channels ≤ 0.05; the table test); `LitLight` refusal for the
   standard light (the table test); `OrchardVariety` refusal for every stored entry (ranges of R03-G17-03; the variety
@@ -778,7 +780,7 @@ and the reference regression.
   device samples belong to the device campaign after ImplementationLock-100; no figure here is a device measurement.
 - The gate is sealed and recorded; README.md and `docs/automatedtesting.md` updated with the record.
 
-## Proposed files (not yet built)
+## Files
 
 - `Packages/ExperiencesRound03/PhotonOrchard/Scene/PhotonOrchardLook.swift`: look, palettes, variety, table, digest,
   refusals.

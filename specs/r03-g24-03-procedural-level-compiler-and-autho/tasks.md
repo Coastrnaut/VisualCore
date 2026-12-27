@@ -637,7 +637,8 @@ oracles.
   (test and suite counts, serial seconds, load time, group seconds, lessons). Every figure is copied from a log. Then
   the document checks and the **docs commit**. Expected: `readme-row` counts at least 1 (0 at tasks time); both
   validators exit 0; only this gate's lines are staged. Check: run-checks `readme-row`, `docs` and `autocreator`; `git
-  diff --cached`; `prepush_scan.py` exit 0; push. After: 064. Refs: CLAUDE.md rules 16 and 17. — Verified 2026-12-27: README row and testing notes in e4aa8d5ee; `readme-row`, `docs`, `autocreator` exit 0; not yet pushed.
+  diff --cached`; `prepush_scan.py` exit 0; push. After: 064. Refs: CLAUDE.md rules 16 and 17. — Verified 2026-12-27:
+  README row and testing notes in e4aa8d5ee; `readme-row`, `docs`, `autocreator` exit 0; not yet pushed.
 - [ ] T-R03G2403-066 (Lead) CI read. Expected: the run of the pushed head is green, with its headSha quoted. Work
   never waits for a queued run: if it has not completed, the read is deferred under the owner's ruling of 2026-12-26,
   and the gate record says "CI read deferred" with the run id and no claim of success. A failure is fixed before the
@@ -857,3 +858,17 @@ Made by `/speckit-analyze` (findings N1 … N22 in its report); no box was ticke
   imply equal keys (contract §Internal surface).
 - A22 (new, probe line): the `PROBE band` line names its attempt range, since a band now prints several lines (plan
   §Probe lines, research D9, 027).
+
+## Phase 11: Convergence
+
+Round 1 of 2026-12-27 (independent review at `98b24e3ee`): five findings, no wrong level or digest.
+
+- [ ] T-R03G2403-070 Add a default test in which `compileBand` succeeds: band 0 of the standard manifest equals the
+  stored entries 0 … 19, and its rejections total their generated attempts, per US1 and FR-R03G2403-001 (missing).
+- [ ] T-R03G2403-071 Add a table test of the place refusals: bands −1 and 5, slots 1 and 20, `placed` at index 20 for a
+  band-0 entry, `authoredEntry` −1 and 10, per T-R03G2403-025 (partial).
+- [ ] T-R03G2403-072 Repeat the serial readings with the oracle suite in the filter and split a case that stays above
+  10 s, per T-R03G2403-051 (partial).
+- [ ] T-R03G2403-073 Correct the test counts, the refusal list and the "proposed" lines of contract, spec and
+  quickstart,
+  per T-R03G2403-067 (contradicts).

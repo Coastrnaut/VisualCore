@@ -232,7 +232,8 @@ Prevention in this plan: only three classes may exceed 0.25; ghosts fade in 6 ti
 below the bed and its lit badge above every capped class in every still; order is measured at 512 px and the glow band
 at 1,024 px (A33);
 skipped classes are listed in the tick, and an ordered class (shadow, present echo, lit mark, ring, past and future
-echo) skipped in every scene that holds it fails `litStillsShowTheLook`; the lead looks at each still at full size and
+echo) skipped in every scene that holds it fails `testClassesKeepTheOrder`; the lead looks at each still at full size
+and
 records
 one sentence per still. If pt-081 is unreadable, `presentLevel` stays in its window (0.5349 … 0.5635) and the glow
 radius of tier 0 is lowered first; the change goes through the model and the digest.

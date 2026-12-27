@@ -579,7 +579,7 @@ hash (the commit a check ran on, the pinned digest) and simulator xcresult (iOS 
 screenshots are not applicable (this feature draws nothing; they belong to the scene features of R03-G25); signed
 device samples come only after ImplementationLock-100. A ticked box is never evidence by itself.
 
-## Proposed files (not yet built)
+## Files
 
 - `Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithCurriculum.swift` (manifest, bands, ideas, entries,
   decoder, error).

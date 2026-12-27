@@ -21,10 +21,11 @@ Counted by hand without `u_mvp`; the light and eye take 7 vectors where they are
 | 7 | curtain | curtains (translucent) | `u_lanes[8]`, `u_palette[4]`, `u_levels`, `u_alpha`, `u_bars`, `u_beat` | 16 |
 | 8 | backdrop | — | shared radial frame | 5 |
 
-Program 7 reads neither eye nor light. `u_facets` holds the eight distances by compass index, 1,000 for an absent
-facet; the normals are the compass and stand as a GLSL constant array. `u_exits` packs two exits (x, z) per vector for
-the 12 paths i = 3 · light + band; `u_weights` holds one weight per light, 0 for an absent light. This works because all
-paths of a changed light share one weight and only one fan per light is drawn.
+Program 7 reads neither eye nor light. `u_facets` holds the eight distances by compass index, 1,000 for an absent facet;
+the normals are the compass and stand as a GLSL constant array. `u_exits` packs two exits (x, z) per vector for the 12
+paths i = 3 · light + band; `u_weights` holds one weight per light, 0 for an absent light. The weight multiplies t
+before the largest is taken. This works because all paths of a changed light share one weight and only one fan per light
+is drawn.
 
 ## Vertex stages
 
@@ -35,7 +36,7 @@ twin of `AuroraGeodeShading.moved`; an uncoded part and a resting part skip the 
 |---|---|
 | source (3) | code 0: moved by drawn − built place. Code 1 + j: about the pip's own centre (x, 0.95 + 0.10 j, z) scaled by 1.25 and set to dot j |
 | fan (4) | rods: the distance along the ray from the light's centre is mapped to 0.28 … now, then the ray is turned. Marks move with their rod's middle and keep their orientation. Beads scale by growth about the exit |
-| lanes (5, 7) and verdict (6) | marks: + 0.40 in y, scaled by their weight about their centre. Badges and curtains do not move. Frame − 0.10 in y (R1), plate + 0.19 in y and 1.6 in x and z (R6), all scaled by the verdict's share |
+| lanes (5, 7) and verdict (6) | marks: + 0.40 in y, scaled by their weight about their centre. Badges and curtains do not move. Frame − 0.10 in y (R1), plate + 0.19 in y and 1.6 in x and z (R6), both scaled about their centre by the verdict's share. The ring stays; its share is in the luminance of `u_level` |
 
 `now` = 0.45 + (full − 0.45) · growth. The varyings are those of the shared stage: normal, to-viewer, uv, world. For
 rods `v_world` carries the unshortened share in an extra varying, so that a ray keeps its colours while it draws in.
@@ -69,16 +70,21 @@ rods `v_world` carries the unshortened share in an extra varying, so that a ray 
 }
 ```
 
-`from` and `to` are the older and the newer setting whichever way the step runs; `undo` runs the frames backward. It
-conforms to `GlowLitScene`; the key type is internal; `translucentClasses = [7]`. Test seams (state, draw count, vector
-counts, parts to hide) stand under `#if DEBUG || VISUALCORE_AUTOMATION`.
+`from` and `to` are the older and the newer setting whichever way the step runs; `undo` runs the frames backward, so a
+cut draws `to`, or `from` with `undo`. `length` nil takes `stepLength`; 1 … 19 cuts. The still tests set the authored
+camera of the scene compiler; play, steps and safety draws leave it nil. The backdrop is centred on the camera's target.
+`setLook` during a step takes both snapshots at the new detail row and keeps the frame. It conforms to `GlowLitScene`;
+the key type is internal; `translucentClasses = [7]`. Test seams (state, draw count, vector counts, parts to hide) stand
+under `#if DEBUG || VISUALCORE_AUTOMATION`.
 
 **Draw order**: backdrop, ground, crystal, panes, lattice, target, sources, fans, marks, verdict, curtains. At most 17
 draws: 5 fixed parts, 4 sources, 4 fans, marks, verdict, curtains and the backdrop. The bead of a changed light is part
 of its fan.
 
-**Fallback**: any failure of a program, a buffer or the scene draws `AuroraGeodeGeometryDrawing` of the newer snapshot
-(opaque, no step) and sets the reason. A failed curtain coding draws the curtains opaque at 0.22 without bars.
+**Fallback**: any failure of a program, a buffer or the scene draws `AuroraGeodeGeometryDrawing` of the resting
+snapshot, or of the one a step was going to (opaque, no step), and sets the reason. That drawing keeps its own authored
+camera, up to 4.4 px beside the level camera at 1,024 px. A failed curtain coding draws the curtains opaque at 0.22
+without bars.
 
 ## Parity grids (64 × 64, 24 grids, within 2/255)
 
@@ -97,17 +103,17 @@ second edit at frames 0, 4, 11, 18 and 22 projects within 0.5 px of the twin at 
 | the same at tier 3 | five targets | below 0.005 |
 | far backdrop | five targets | below 0.05; model at most 0.0174 |
 | dots | ag-081 | 1, 2, 3 regions of at least 9 px; model 37 … 42 |
-| bed | five targets | nearest and farthest pixel within 2/255; model 1.55 |
+| bed | five targets | nearest and farthest pixel within 2/255; model at most 1.85 over the whole top |
 | readable | ag-021, ag-061, ag-081 targets; ag-001, ag-082 starts | model least 3.86, 3.78, 4.02; dark 2.78; 3.66 |
 | step | ag-021 edit 2, N 22, frames 4, 11, 18 | forward and undo byte-equal |
-| alternation | ag-021 edit 2, N 20, 60 frames, 128 px | at most 3 flashes; largest change at least 0.1; model 2 and 0.138 |
+| alternation | ag-021 edit 2, N 20, 180 frames from the 21 drawn, 128 px | at most 3 flashes in any 60; largest change at least 0.1; model 2 and 0.138 |
 | beat | ag-021 target, 224 frames, 128 px | 0 flashes; model change 0.017 |
 | red share | both sequences | below 0.80 where luminance is at least 0.01; model 0.59 |
 | Reduce Flashing | ag-021 target | 0.3 … 0.7 of the band's gain |
 
-`signsAreReadable` draws each scene twice, with and without the target part, and reads both frames at the nine projected
-sample points of every badge. A point whose colour does not change is hidden and counts as 1 : 1; the mean of nine is
-compared. The probe line `badge-contrast` holds every badge.
+`signsAreReadable` draws each scene twice, before the glow, with shimmer and rhythm 0, with and without the target part,
+and reads both frames at the nine projected sample points of every badge. A point whose colour does not change is hidden
+and counts as 1 : 1; the mean of nine is compared. The probe line `badge-contrast` holds every badge.
 
 ## GLSL function list
 

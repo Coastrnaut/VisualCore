@@ -563,7 +563,7 @@ plain oracles.
   curriculum-digest` printed. A counter case above 10 s serial (read alone) is split by draft range. Check: run-check
   `host-core`. After: 051. Refs: all requirements (the RECORD run; 056 is the proof). — Verified 2026-12-26: `host-core`
   exit 0, 189 tests in 13 suites in 16.0 s, digest e18d068d…f7c4; the whole run is below 30 s. The cases above 10 s in
-  that parallel run are read alone with the CI mirror (063).
+  that parallel run were read alone in `host-core-serial` (2026-12-27): counters at most 7.82 s, repairs 8.72 s.
 - [X] T-R03G2503-053 [US2] (Lead) Second RECORD run on the same tree. Expected: the same test count and digest as 052,
   equal to `modelDigest`; if not, no pin is written. Check: run-check `host-core-r2`. After: 052. Refs:
   FR-R03G2503-010, SC-R03G2503-004. — Verified 2026-12-26: `host-core-r2` exit 0, 189 tests in 13 suites and digest
@@ -598,7 +598,8 @@ plain oracles.
 - [X] T-R03G2503-059 [US2] (Lead) Regenerate and compare. Expected: `resource-rewrite` prints the same digest and byte
   count; `resource-diff` exits 0, so the regenerated file equals the committed one, seed and tally included. Check:
   run-checks `resource-rewrite` and `resource-diff`, in this order. After: 058. Refs: US2-AC1, FR-R03G2503-002,
-  SC-R03G2503-004. — Verified 2026-12-27: `resource-rewrite` ran 1 test: digest e18d068d… and 78,021 bytes as in `resource-write`; `resource-diff-r2` prints nothing.
+  SC-R03G2503-004. — Verified 2026-12-27: `resource-rewrite` ran 1 test: digest e18d068d… and 78,021 bytes as in
+  `resource-write`; `resource-diff-r2` prints nothing.
 - [X] T-R03G2503-060 (Lead) Release compile time, once. Expected: 1 test executed and `PROBE compile-time seconds`
   printed (0.47 s in scratch), not asserted. Check: run-check `compile-time`. After: 059. Refs: spec §Nonfunctional
   guardrails. — Verified 2026-12-27: `compile-time` 1 test, 0.45 s in Release.
@@ -643,7 +644,8 @@ plain oracles.
   (test and suite counts, serial seconds, load time, group seconds, lessons). Every figure is copied from a log. Then
   the checks and the **docs commit**, README as a blob if it holds foreign hunks. Expected: both validators exit 0;
   `git diff --cached` shows only this gate's lines. Check: run-checks `docs` and `autocreator`; `python3
-  scripts/prepush_scan.py` exit 0; push. After: 066. Refs: CLAUDE.md rules 16 and 17. — Verified 2026-12-27: README row and testing notes in e4aa8d5ee; `docs` and `autocreator` exit 0; not yet pushed.
+  scripts/prepush_scan.py` exit 0; push. After: 066. Refs: CLAUDE.md rules 16 and 17. — Verified 2026-12-27: README row
+  and testing notes in e4aa8d5ee; `docs` and `autocreator` exit 0; not yet pushed.
 - [ ] T-R03G2503-068 (Lead) CI read. Expected: the run of the pushed head is green, with its headSha quoted. Work
   never waits for a queued run: if it has not completed, the read is deferred under the owner's ruling of 2026-12-26
   and the gate record says "CI read deferred" with the run id and no claim of success. A failure is fixed before the
@@ -868,3 +870,15 @@ tasks step are all settled, each as recommended there, by A1 … A16 in order; A
 - A25 (new, push): constitution "Git" asks for a push right after each commit; 011, 058, 065, 067 and 071 push after the
   scan. No commit of this gate waits for CI.
 - A26 (new, untested refusals): `compileSlot` with a bad band or slot gets its cases (040, contract §Tests).
+
+## Phase 11: Convergence
+
+Round 1 of 2026-12-27 (independent review at `98b24e3ee`): three findings, no wrong level or digest.
+
+- [ ] T-R03G2503-072 Add a default test of the public `compileBand`: band 0 equals the stored entries 0 … 19; bands −1
+  and
+  5 are refused, per US1 and FR-R03G2503-001, 012 (missing).
+- [ ] T-R03G2503-073 Correct the "proposed" lines of spec, data model and contracts and drop the README text of the
+  branch
+  that did not run, per T-R03G2503-069 (contradicts).
+- [ ] T-R03G2503-074 Name `host-core-serial` as the serial reading in the tick of T-052 (contradicts).

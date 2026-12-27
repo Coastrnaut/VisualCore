@@ -53,28 +53,28 @@ vector. **Rationale**: written plainly (8 planes, 12 segments) the program needs
 
 ## D5 — Glass albedo
 
-`GlassShading.colour` needs an albedo and the spec names none. 0.30 is the lamp albedo of the look family. At it the
-slab reaches its cap 0.04 in four palettes and 0.036 in obsidian; panes 0.141 … 0.150 (M).
+`GlassShading.colour` needs an albedo and the spec named none before R5. 0.30 is the lamp albedo of the look family. At
+it the slab reaches its cap 0.04 in four palettes and 0.036 in obsidian; panes 0.141 … 0.150 (M).
 
 ## D6 — Dots
 
-The faces of a die on a 0.09 lattice. Three dots on a diagonal stand 0.127 apart, not 0.18 as the spec writes for all
-numbers; at 1,024 px in ag-081 they are three regions of 37, 38 and 40 px (M), at 512 px in ag-082 they merge.
-Rejected: an equal-sided three with spacing 0.18; it is no die face, but it is the fallback if the simulator merges
-them.
+The faces of a die on a 0.09 lattice. Three dots on a diagonal stand 0.127 apart, not 0.18 as the outer dots of a four
+(spec O3 is corrected); at 1,024 px in ag-081 they are three regions of 37, 38 and 40 px (M), at 512 px in ag-082 they
+merge. Rejected: an equal-sided three with spacing 0.18; it is no die face, but it is the fallback if the simulator
+merges them.
 
 ## D7 — Camera of a step
 
 `camera(_:aspect:)` frames the snapshot, whose height is 1.065 for one or two lights without a stray verdict and 1.225
 with one. A step across that border moves the view centre by up to 4.4 px at 1,024 px (M). The level camera is constant
 per level; readability holds in it (3.24 and 2.43, M). Rejected: blending the camera with p (everything drifts, although
-C5 of the step says kept curtains do not change); changing the compiler.
+O5 says that kept curtains do not change); changing the compiler.
 
 ## D8 — The frame
 
 | Variant | Dark below 2.4 | Matched below 3 | Least dark, matched |
 |---|---|---|---|
-| as specified (y 0.20) | 83 | 0 | 1.89, 3.49 |
+| at its built height (y 0.20) | 83 | 0 | 1.89, 3.49 |
 | dropped by 0.10 | 0 | 0 | 2.43, 3.24 |
 | dropped and turned 45° on straight facets | 0 | 0 | 2.43, 3.49 |
 | scaled by 1.4 | 28 | 7 | 1.62, 2.57 |
@@ -86,7 +86,8 @@ The drop alone is enough; the turn adds a rule per facet for 0.25 of contrast.
 
 At a trace's centre the uncapped sum is about 0.10 even in a dark line, so the cap 0.10 makes both equal. With the cap
 at 0.04 + 0.06 · t · line the luminance runs 0.071 … 0.100, 0.064 … 0.100 and 0.057 … 0.100 at causticGlow 0.8, 1.0 and
-1.2 (M). Rejected: a higher cap (rods would lose their 2 : 1), a lower `traceCore` (the trace itself pales).
+1.2 (M) on tiers 0 and 1. On tier 2, with the share 0.40, the contrast is 1.15, 1.19 and 1.24, so FR-003 asks for 1.1
+there. Rejected: a higher cap (rods would lose their 2 : 1), a lower `traceCore` (the trace itself pales).
 
 ## D10 — Glow band
 
@@ -101,13 +102,20 @@ are not the risk; the solved ring is the largest emitter (15,650 … 20,732 px).
 Steps at N = 20 back to back, ag-021's second edit, 128 px, glow on, level camera: 2 flashes in the worst 60 frames,
 largest region change 0.138. A beat of 224 frames changes a region by 0.017. The largest red share of a drawn pixel is
 0.59 in both sequences and 0.61 at ag-082's plate. The bound of the spec (3) is not reached, because no region both
-loses a curtain and gains one at full strength in this edit; the rule for step starts stays necessary.
+loses a curtain and gains one at full strength in this edit; the rule for step starts stays necessary. The edit ends at
+`solved`. A ring that appears at full light changes a region by 0.138 between two neighbouring frames, one whose
+luminance rises with its share by 0.032; flashes and largest change stay the same (M, extra run). Over the 311 edits 111
+have the same dark or stray verdict before and after, so an equal verdict stands still. Of the 257 corner beads of
+changed lights 58 have a bead of the same band at the same corner afterwards; a bead still follows its light, since its
+rod does.
 
 ## D12 — Readability over tiers and time
 
 Tiers 0 … 3 at causticGlow 0.8 and 1.2 give the same least values, since no opacity or level depends on the tier except
 the shimmer. Over 12 phases of a beat with shimmer and rhythm the least is 3.17 matched and 2.43 dark (M). Shimmer only
-lowers the opacity, which helps the badge.
+lowers the opacity, which helps the badge. With the level camera the least is 3.18 and 2.43 over a beat. On 390 × 844
+either camera gives 3.75 and 2.41 calm and 3.66 and 2.42 over a beat (M, extra run of the model's modules, not among its
+99 checks). The phone view's margin of 0.01 for a dark badge is the smallest of all.
 
 ## D13 — What stays unknown until a build
 

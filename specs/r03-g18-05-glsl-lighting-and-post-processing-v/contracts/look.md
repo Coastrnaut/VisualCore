@@ -344,5 +344,6 @@ The frame before the glow needs no seam: it is this drawing without its effect s
 
 292 public declarations today (measured on `1769e6c06` with `check_public_api.py --packages`); 406 with this contract
 (the same scan over the game's sources plus the Swift blocks above; equal lines of one module count once), 0
-undocumented. The Swift above was scanned, not compiled. The analyze step of 2026-12-26 added a `level` parameter to
+undocumented. The Swift above was scanned at plan and compiled at implement (`documented-decls`: 406). The analyze step
+of 2026-12-26 added a `level` parameter to
 `runs` and `coded` (analyze A23); no declaration was added or removed, so 406 stands.

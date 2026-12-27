@@ -2,7 +2,7 @@
 
 Internal `enum WavefrontWeaverShaders`. GLSL ES 3.00 bodies without a `#version` line (the shared `ShaderLibrary` writes
 it) and without any `vc_` definition. Constants are interpolated from `WeaveShading` through `GLSLLiteral`; look values
-and states are uniforms. **Proposed and not compiled**; the simulator parity run is its first proof.
+and states are uniforms. Compiled and proved by the parity run on iOS 27.2 (`sim-27-look-x`).
 
 `programSource(classIndex:)` does not throw: an unknown class gives a program holding `#error`, so its build fails and
 the lifecycle takes the flat fallback. The table is built once per process with `LitProgramSource.table`.

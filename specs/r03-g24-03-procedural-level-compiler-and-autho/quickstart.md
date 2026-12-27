@@ -1,4 +1,4 @@
-# Quickstart: R03-G24-03 (planned commands, 2026-12-26; values are the model's or estimates until measured)
+# Quickstart: R03-G24-03 (2026-12-26)
 
 Every command runs from the repository root through `python3 scripts/migration_ledger.py run-check --gate R03-G24-03
 --name <name> -- <argv>` (plan §Run-checks); relative paths only; one heavy run at a time; `pgrep -fl xcodebuild` and
@@ -68,7 +68,7 @@ iOS 26.5 runs at X-R03-G24 (CLAUDE.md rule 7), not here (open point O7).
 `ci-mirror-a` alone (fallback moves per plan §CI); script tests a, b, c alone; README row and testing doc; `docs`,
 `autocreator`; `ci-read` (or the deferral stated); `/speckit-converge` until nothing is appended; `catalog` last.
 
-## Expected values (model or estimate)
+## Expected values (the model's, confirmed in Swift, or measured)
 
 | Quantity | Value |
 |---|---|
@@ -78,9 +78,9 @@ iOS 26.5 runs at X-R03-G24 (CLAUDE.md rule 7), not here (open point O7).
 | Generated move medians | 1, 2, 3, 4, 5 (model) |
 | Authored search indices | 7, 0, 67, 9, 28, 8, 39, 31, 36, 12 (model) |
 | HexSymmetry image digest | `4b2d03095bc66259ec01284d068880fd5954d90504944b7f1b5464e72d1be94f` (model = scratch Swift) |
-| VisualCore declarations | N + 9 (Branch A; N read at T-001) |
+| VisualCore declarations | 9 more (Branch A) |
 | Snowflake Foundry declarations | 205, 69 more than before (analyze, compiled stub) |
-| Whole compile, Swift serial debug | about 33 s (estimate, research D2) |
-| Worst recompile case | about 7.5 s serial (estimate, research D8) |
-| `load()` of 100 entries | at most 1.0 s required; 0.3 … 0.5 s expected (host debug; research D8) |
-| Group a mirror | 335.4 s before; about 360 … 400 s with this gate alone (estimate, research D11) |
+| Whole compile, Swift serial debug | about 32 s (`recompile-measure`) |
+| Worst recompile case | 6.6 s serial (`recompile-measure`) |
+| `load()` of 100 entries | at most 1.0 s required; 0.392 s measured (host debug) |
+| Group a mirror | 335.4 s before; 396.7 s with every game of group a (`R03-G17-05.ci-mirror-a`) |

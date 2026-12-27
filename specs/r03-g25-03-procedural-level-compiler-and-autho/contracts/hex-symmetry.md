@@ -70,7 +70,7 @@ let form: (HexSymmetry) -> (Int, Int) -> (a: Int, b: Int) = HexSymmetry.formImag
 If either fails in branch B, the installed text wins (above): the lead compares the page and the source, amends this
 page and the calls, and does not edit the VisualCore file.
 
-## `Packages/VisualCore/Sources/VisualCoreMath/HexSymmetry.swift` (proposed)
+## `Packages/VisualCore/Sources/VisualCoreMath/HexSymmetry.swift`
 
 ```swift
 /// One of the twelve symmetries of the axial hexagonal lattice about 0.0: the mirror (q, r) → (r, q) when
@@ -112,7 +112,7 @@ n to 2 − n (mod 6). Geode Locksmith maps its cut through `formImage`, never th
 | `mirrored` | tests: ring turns t → −t of a mirrored level | — |
 | `inverse`, `directionIndex(_:)` | tests only | its own contract |
 
-## Tests (branch A: `Packages/VisualCore/Tests/VisualCoreMathTests/HexSymmetryTests.swift`, proposed)
+## Tests (branch A: `Packages/VisualCore/Tests/VisualCoreMathTests/HexSymmetryTests.swift`, installed by R03-G24-03)
 
 The eight tests of R03-G24-03's contract §Tests, taken over unchanged, its image digest pin included: twelve distinct
 symmetries with the identity first; `distance` and neighbours kept and the images equal to a literal mirror-and-turn
@@ -120,12 +120,6 @@ map over the 37 cells of radius 0 … 3; `inverse`; `directionIndex` against the
 normals and on (2, −3); wrapped turns; the pinned image digest. The scratch run of this plan covered the same facts
 except the digest and the form (2, −3).
 
-## README paragraph (branch A; `Packages/VisualCore/README.md`, after "One more (R03-G21-03)", :674-677)
+## README paragraph
 
-> One more (R03-G25-03), in VisualCoreMath: `HexSymmetry` (`HexSymmetry.swift`), the twelve symmetries of the axial
-> hexagonal lattice about 0.0 (`all`, `apply(_:)`, `inverse`), with the index each gives a unit step
-> (`directionIndex(_:)`) and the coefficients it gives a half plane (`formImage(a:b:)`). Lifted for the level keys of
-> Geode Locksmith's compiler (R03-G25-03) and Snowflake Foundry's (R03-G24-03). Suite `HexSymmetryTests`.
-
-The paragraph is placed by text, not by line number. It says what the lift is for, not that a compiler already uses it:
-the lift is committed before either compiler.
+R03-G24-03 lifted the file first (branch B ran here) and wrote the paragraph of `Packages/VisualCore/README.md`.

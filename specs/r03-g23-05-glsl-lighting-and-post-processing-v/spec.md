@@ -4,7 +4,8 @@
 
 **Created**: 2026-12-26
 
-**Status**: Clarified (five points ruled on 2026-12-27, §Clarifications); ready for the plan
+**Status**: Clarified and planned (O1 … O5 and R1 … R6 ruled on 2026-12-27, §Clarifications); corrected at the checklist
+step; ready for the tasks
 
 **Ledger gate**: R03-G23-05 (migration ledger, game feature of experience R03-G23) · FR-R03G2305-###,
 SC-R03G2305-###, T-R03G2305-###
@@ -29,8 +30,9 @@ R03-G16-05 (recorded) and R03-G21-05 (specified) as the pattern; the shared code
 **How figures are marked**: **(S)** read from committed source, a record or a spec; **(C)** computed on 2026-12-26 while
 drafting by a light Python model that reads the stored curriculum and follows the rules, the layout and the shading
 formulas below; **(E)** estimate or bound by arithmetic. A constant of the look is a proposal unless it is marked (S).
-The drafting model is not a file of this directory. The plan step writes the gate's own model (`g2305`) and re-derives
-every (C) before a test relies on it.
+The drafting model is not a file of this directory. The plan step wrote the gate's own model (`g2305`, research.md) and
+derived every accepted (C) again; **(M)** marks a figure of that model. Where the two differ, the (M) figure counts and
+stands beside the (C) one.
 
 Canonical overrides:
 
@@ -114,12 +116,13 @@ would look like a lit facet), the instanced mesh renderer (the pins are one merg
 Resolved under the owner's standing delegation. Camera limits, gestures, spoken words, persistence and the presenter
 belong to R03-G23-06 … 08. Five further points were ruled at clarify (O1 … O5, session 2026-12-27).
 
-- **C1: Which parts are drawn?** → The snapshot's parts, with one change: the aurora parts are merged and split into
-  two drawn parts, `marks` (every curtain's glyph, opaque) and `curtains` (every curtain, translucent). At rest a frame
+- **C1: Which parts are drawn?** → The snapshot's parts, with one change: the aurora parts are merged and split into two
+  drawn parts, `marks` (every curtain's glyph, opaque) and `curtains` (every curtain, translucent). At rest a frame
   holds ground, crystal, panes, lattice, target, 1 … 4 sources, 1 … 4 fans, marks, curtains, verdict and the backdrop:
-  at most 17 draw calls. A step adds at most 4 fans: 21 (E), against the family's 32 on every tier
-  (BatchPlanner.swift:122 … :125, S). Rejected: one part per curtain (up to 24 more calls, over the budget at the rules
-  bound); translucent parts per facet (curtains of two facets can overlap, so their order must be common).
+  at most 17 draw calls. A step adds none, because one fan per light is drawn at any share (§Step shares). The family's
+  budget is 32 on every tier (BatchPlanner.swift:122 … :125, S). Rejected: one part per curtain (up to 24 more calls,
+  over the budget at the rules bound); translucent parts per facet (curtains of two facets can overlap, so their order
+  must be common).
 - **C2: How is the scene lit?** → By a key light from above and from the viewer's side: direction (0.35, 0.82, 0.45),
   normalised by `LitLight`. This world has y up (AuroraGeodeSceneCompiler.swift:3). The standard key of the sibling
   looks is (0.35, −0.45, 0.82) (for example ColorVaultsLook.swift:387); with y up it shines from below, and a flat top
@@ -181,17 +184,18 @@ result.
   - *Reason:* only A meets the readability numbers of SC-003, and it leaves meshes, records and pins alone.
 - **O2: How does the stray diamond leave its curtain's mark readable?** At its height 1.20 it covers about 54 % of the
   mark (S), and at a stray curtain of the 200 scenes it would hide a badge in 13 of 224 places (C).
-  - A (ruled): the diamond becomes a plate under the mark: 1.6 times as wide, its centre at 1.39. The mark on it
-    is drawn dark. It hides a badge in 1 of 224 places (C). Its tips reach under the neighbouring lanes' marks, which
-    stay in front.
-  - B: lift the diamond over the mark. Even at 2.00 it touches the lifted mark's outline in 28 of 224 places (C).
+  - A (ruled): the diamond becomes a plate under the mark: 1.6 times as wide, its centre at 1.39. The mark on it is
+    drawn dark. It hides a badge in 1 of 224 places (C, a flat outline; with its thickness 6, M). Its tips reach under
+    the neighbouring lanes' marks, which stay in front.
+  - B: lift the diamond over the mark. Even at 2.00 it touches the lifted mark's outline in 28 of 224 places (C; 42, M).
   - C: draw only the diamond's outline. The outline is about 2 px wide at 256 px and is lost at phone distance.
   - *Reason:* A shows "this band is stray" as one sign, and it needs no new shape.
 - **O3: How is a light's number read?** The i + 1 pips stand over each other, 0.10 apart; seen from above that is about
   1.3 px at 256 px in ag-001 (E).
-  - A (ruled): the vertex shader sets the pips on top of the light as the dots of a die (1, 2, 3 or 4), dark on
-    the bright light, spaced 0.18 and 1.25 times as large: 4.2 px in ag-001 and 3.1 px in ag-081 at 256 px, 13 … 17
-    pixels on a phone of 390 points at 3 pixels per point (E).
+  - A (ruled): the vertex shader sets the pips on top of the light as the dots of a die (1, 2, 3 or 4), dark on the
+    bright light, on a lattice of 0.09 and 1.25 times as large. The dots of a two and a four stand at least 0.18 apart,
+    those of a three, on a diagonal, 0.127. A spacing of 0.18 is 4.2 px in ag-001 and 3.1 px in ag-081 at 256 px, 13 …
+    17 pixels on a phone of 390 points at 3 pixels per point (E).
   - B: leave the pips and let R03-G23-06 and 07 name the light when it is selected. The picture alone then fails.
   - C: paint the dots in the fragment shader and hide the pips. This needs a second rule for the same fact.
   - *Reason:* A uses the meshes that exist and keeps the number readable without colour or text.
@@ -209,23 +213,25 @@ result.
   - C: turn the whole fan with a matrix. Its rods would end inside or outside the crystal, at no exit point.
   - *Reason:* only A never draws a ray that the rules do not know. Counterexample 2 needs the kept curtains to stay.
 
-### Session 2026-12-27 (plan; six findings of the drafting model, ruled by the lead)
+### Session 2026-12-27 (plan; six points of the plan and its model, ruled by the lead)
 
-Figures marked "model" come from the stand-alone model of the plan (research.md). They are predictions.
+Figures marked "model" or (M) come from the stand-alone model of the plan (research.md). They are predictions.
 
 - **R1: The verdict's frame hides its own badge.** At its built height it covers 3 to 5 of a badge's 9 sample points,
-  and
-  83 of 343 dark badges fall below 2.4 : 1 (model). Ruled: the vertex shader lowers the frame by 0.10 onto the bed, like
-  the ring; then none misses (least 2.43 dark, 3.24 matched, model). Meshes and pins stay. Rejected: a frame 1.4 times
-  as wide (35 still miss) and an exception in SC-003, which would excuse the one badge the player needs most.
-- **R2: The caustic lines are flattened by their own cap.** At the centre of a trace both sides of a line reach the
-  cap. Ruled: the cap follows the line, 0.04 + 0.06 · t · line; line contrast 1.24 … 1.40 (model), caps of FR-003 kept.
+  and 83 of 343 dark badges fall below 2.4 : 1 (model). Ruled: the vertex shader lowers the frame by 0.10 onto the bed,
+  like the ring; then none misses (least 2.43 dark, 3.24 matched, model). Meshes and pins stay. Rejected: a frame 1.4
+  times as wide (35 still miss) and an exception in SC-003, which would excuse the one badge the player needs most.
+- **R2: The caustic lines are flattened by their own cap.** At the centre of a trace both sides of a line reach the cap.
+  Ruled: the cap follows the line, 0.04 + 0.06 · t · line; line contrast 1.24 … 1.40 on tiers 0 and 1, 1.15 … 1.24 on
+  tier 2 (model), caps of FR-003 kept.
 - **R3: The authored camera follows the snapshot's height.** A stray verdict that comes or goes would move kept
   curtains by up to 4.4 px at 1,024 px (model). Ruled: play, steps and safety draws use one camera per level; the
   authored camera stays for stills and SC-003.
 - **R4: Window share of a step.** Stays local, unless a sibling's caller is committed when this gate installs.
 - **R5: Albedo of the glass.** 0.30 for slab and panes, the lamp albedo of the sibling looks.
-- **R6: The plate** is scaled in width only and keeps its depth of 0.05, so its top stays below the mark.
+- **R6: The plate** is scaled in width only and keeps its depth of 0.05, so its top (1.415) stays below the mark
+  (1.435). At 6 of the 224 stray places it would cover a badge on more than 4 points; the plates of the 200 scenes cover
+  none (model).
 
 ## Product meaning
 
@@ -273,13 +279,14 @@ matched, dark and stray on every side of the crystal.
 puzzle cannot be read.
 
 **Independent Test**: on the host trace every target badge of the 200 start and target scenes to the eye through all
-curtains and marks and compute its contrast; on the simulator draw the five check scenes and measure the same badges.
+curtains and every opaque piece (rods, marks, lights, dots, beads, pins, panes, slab, plate and frame) and compute its
+contrast; on the simulator draw the five check scenes and measure the same badges.
 
 **Acceptance Scenarios**:
 
-1. **Given** any of the 200 scenes in the authored view, **When** a matched badge is composited behind its curtains,
-   **Then** its contrast against the bed seen through the same curtains is at least 3 : 1; a dark badge has at least
-   2.4 : 1, and exactly 3 : 1 when nothing stands before it.
+1. **Given** any of the 200 scenes in the authored view or with the level camera, **When** a matched badge is composited
+   behind its curtains, **Then** its contrast against the bed seen through the same curtains is at least 3 : 1; a dark
+   badge has at least 2.4 : 1, and exactly 3 : 1 when nothing stands before it.
 2. **Given** two or more curtains on one line of sight, **When** they are drawn, **Then** the farther one is drawn
    first, and the pixel equals the twin's far-to-near composite within 2/255 per channel.
 3. **Given** the start of ag-082 (nine matched, two stray), **When** it is drawn in grey, **Then** each stray curtain
@@ -303,8 +310,8 @@ settings of every level and compare them with `AuroraGeodeCrystal.readout` and `
 2. **Given** light i, **When** it is drawn, **Then** i + 1 separate dark dots lie on its top, a locked light is a block,
    and both kinds emit the same light, since a locked light sends its bands too.
 3. **Given** the verdict text, **When** it is `solved`, **Then** the ring glows; **when** it is `dark:<k>.<b>`, **then**
-   the hollow frame stands over that badge without glow; **when** it is `stray:<k>.<b>`, **then** the plate lies under
-   that curtain's mark without glow.
+   the hollow frame lies on the bed around that badge without glow, and the badge keeps the limits of FR-005; **when**
+   it is `stray:<k>.<b>`, **then** the plate lies under that curtain's mark without glow.
 
 ### User Story 4 - A reversible step and a safe, breathing light (Priority: P1)
 
@@ -327,8 +334,8 @@ simulator draw one edit both ways, one beat period and the worst alternation, an
 3. **Given** Reduce Motion, **When** the setting changes or frames pass, **Then** the drawing cuts, the beat is held at
    0 and two frames at different frame indices are byte-equal; **given** Reduce Flashing, **then** the glow intensity is
    halved and the shared flash-limit pass runs.
-4. **Given** back-to-back edits at the shortest legal step, **When** 60 frames are drawn, **Then** no 8 × 8 region shows
-   more than 3 general flashes, and no pixel is saturated red, so the count of red flashes is 0.
+4. **Given** back-to-back edits at the shortest legal step, **When** 180 frames play, **Then** no 8 × 8 region shows
+   more than 3 general flashes in any 60 of them, and no pixel is saturated red, so the count of red flashes is 0.
 
 ### User Story 5 - Adaptive quality, same picture everywhere, real hero stills (Priority: P2)
 
@@ -356,16 +363,18 @@ after drawing; five lit PNGs with their SHA-256.
   picture; the common order of C5 covers it.
 - Two lights send the same band to the same facet: one curtain. When one of them turns away, the curtain stays
   (counterexample 2).
-- A band that leaves through a corner: two curtains, one bead, one trace; both curtains fade together.
+- A band that leaves through a corner: two curtains, one bead, one trace. When it goes, each curtain fades unless
+  another light also lights it; the bead and the trace go with their light.
 - A turn by one or two steps (53 of 311 witness edits, C): a new ray lies where another ray of the same light was. It
   goes out and comes back with another sign; this is why a step has at least 20 frames (FR-007).
 - A half turn (19 edits, C): counter-clockwise, as C8 of R03-G23-04 rules.
 - An edit that changes no curtain (21 of 311, C): the rods still draw in and grow.
 - Undo, redo and restart: a step between two snapshots like any other; with a restart several lights move at once, each
   on its own straight line.
-- A new request while a step runs: the running step ends at its newer snapshot, then the new step starts. How often this
-  may happen is R03-G23-06's rule (§Assumptions).
-- Two snapshots of different level, tier or detail row, or N = 0: the drawing cuts to the newer one.
+- A new request while a step runs: the running step jumps to the snapshot it was going to (the newer one, or the older
+  one in an undo), then the new step starts. How often this may happen is R03-G23-06's rule (§Assumptions).
+- Two snapshots of different level, tier or detail row, N = 0, a given step length of 1 … 19, or Reduce Motion: the
+  drawing cuts to the snapshot the step was going to (the newer one, or the older one in an undo).
 - Four lights (`r03-g23-wide`), 24 curtains (rules bound): inside the budget of C1 and the uniform bound.
 - A certified-impossible level: the judgement line reads `impossible`; the look follows the verdict record, which stays
   physical.
@@ -374,12 +383,15 @@ after drawing; five lit PNGs with their SHA-256.
 - A level outside the curriculum: palette obsidian and variety 1, 1, 1. A variety value outside its range: neutral
   values are drawn, and the throwing initialiser names the refusal.
 - An orbited camera (R03-G23-06): the order of C5 holds at the pitches checked; the contrast numbers of SC-003 are
-  claimed for the authored view only.
+  claimed for the authored view and the level camera only.
+- The governor changes the tier while a step runs: both snapshots are taken again at the new detail row and the step
+  goes on at its frame. N and the beat stay, because `transitionFrames` and `beatPeriod` are equal on every tier.
 - A zero-length normal must not produce NaN; the shared base terms guard it. The bed's side takes (0, 1, 0) on the axis.
 - A view-size change, context loss or memory warning rebuilds or releases programs, buffers and glow targets; nothing
   partial is drawn. A glow graph above its memory quota passes the scene through without glow and records the error.
 - A shader compile failure: the drawing falls back to the flat `AuroraGeodeGeometryDrawing` (opaque, no step) and
-  records the reason.
+  records the reason. That drawing is not edited here and keeps its own authored camera, so its picture may stand up to
+  4.4 px (at 1,024 px) beside the level camera's.
 - The codes of a part cannot be built: that part is drawn with `VertexCode.uncoded` and its state set to "none", its
   dimmest case; an aurora that cannot be coded is drawn opaque at 0.22 without bars. The reason is recorded.
 
@@ -393,21 +405,26 @@ after drawing; five lit PNGs with their SHA-256.
   with their shared GLSL twins (no game copy). The bed's top MUST be shaded with the normal (0, 1, 0).
 - **FR-R03G2305-002**: Each curriculum palette (amethyst, citrine, quartz, tourmaline, obsidian) MUST be one shared
   `Palette` of five sRGB stops: the colours of bands 0, 1 and 2, the light and the crystal tint; and one shared
-  `RadialGradient` backdrop with every channel at most 0.05, centred on the projection of the scene's bounds centre.
-  Colour is never the only signal of an identity or a state (§State cues). No drawn colour may have a linear red share
-  R ÷ (R + G + B) of 0.80 or more.
+  `RadialGradient` backdrop with every channel at most 0.05, centred on the projection of the drawing camera's target:
+  the snapshot's bounds centre in the authored view, a fixed point of the level in play (R3). Colour is never the only
+  signal of an identity or a state (§State cues). No drawn colour may have a linear red share R ÷ (R + G + B) of 0.80 or
+  more.
 - **FR-R03G2305-003**: The crystal MUST be shaded in fixed capped classes: bed at most 0.05, bare slab at most 0.04,
   slab under a band at most 0.10, panes at most 0.15, pins at most 0.12. The caustic lines MUST lie inside the traces,
-  MUST come from the level's facet planes and the records' paths (C6), and MUST be absent on tier 3; the traces stay
-  on every tier. The slab's cap MUST follow the line, so that a line stays visible inside a trace (R2).
+  MUST come from the level's facet planes and the records' paths (C6), and MUST be absent on tier 3; the traces stay on
+  every tier. The slab's cap MUST follow the line (R2), so that a line stays visible inside a trace: at a trace's centre
+  the contrast (L1 + 0.05) ÷ (L2 + 0.05) between a line's brightest and darkest point MUST be at least 1.2 on tiers 0
+  and 1 and at least 1.1 on tier 2.
 - **FR-R03G2305-004**: Curtains MUST be a translucent class of the shared part drawing with the opacity profile of C4 on
   every tier, drawn after every opaque part, far to near over all curtains of the frame (C5). A matched curtain MUST
   have its band's colour levelled to auroraLevel · causticGlow · breathing; a stray curtain MUST have it levelled to
   strayLevel and be broken into strayBars bars. The shimmer MUST change the opacity only, and by at most 15 %.
 - **FR-R03G2305-005**: In the authored view at tiers 0 … 3 and at rest, a matched badge MUST have a contrast of at least
   3 : 1 and a dark badge of at least 2.4 : 1 against the bed seen through the same curtains, (L1 + 0.05) ÷ (L2 + 0.05)
-  before the glow, and no badge may be covered by a mark or the plate on more than 4 of its 9 sample points, except by
-  the plate of the named stray band. Marks MUST be drawn at height 1.45 (O1) and the verdict's frame on the bed, 0.10
+  before the glow, and no badge may be covered by a mark on more than 4 of its 9 sample points. In the 200 start and
+  target scenes this MUST also hold for the frame and the plate; in another setting the plate, which stands only at a
+  stray verdict, may cover a badge (at 6 of 224 stray places, M). The same limits MUST hold with the level camera of
+  FR-007 and in a view of 390 × 844. Marks MUST be drawn at height 1.45 (O1) and the verdict's frame on the bed, 0.10
   below its built height (R1).
 - **FR-R03G2305-006**: Lights MUST emit at sourceLevel with i + 1 dark dots on top (O3), locked and free alike. A rod
   MUST turn from the light's colour into its band's colour by its arc share and keep the luminance rodLevel. Rod marks,
@@ -415,11 +432,13 @@ after drawing; five lit PNGs with their SHA-256.
   two facets. The verdict MUST follow its record and `showsVerdict`: ring glowing, frame and plate at signLevel, and the
   mark on the plate at most 0.04 (O2).
 - **FR-R03G2305-007**: A step MUST be a shared `TickBlend` between an older snapshot (0) and a newer one (1) of one
-  level, tier and detail row (O5), with N = round(transitionFrames ÷ shimmerPace), at least 20, or 0 for a cut. With p =
-  `progress`: rods of a changed light are drawn in for p ≤ 0.25, the light moves or turns the shorter way for 0.25 < p <
-  0.75, and the new rods grow for p ≥ 0.75. Curtains, badges' light, beads, traces and the verdict MUST follow §Step
-  shares. CPU meshes and records are never changed. A step, a cut and play MUST use one camera per level, whose height
-  does not depend on the snapshot (R3).
+  level, tier and detail row (O5), with N = round(transitionFrames ÷ shimmerPace), at least 20, or 0 for a cut; a length
+  given by the caller that is 1 … 19 also cuts. An undo runs the same two snapshots from 1 to 0. With p = `progress`:
+  rods of a changed light are drawn in for p ≤ 0.25, the light moves or turns the shorter way for 0.25 < p < 0.75, and
+  the new rods grow for p ≥ 0.75. Curtains, badges' light, beads, traces and the verdict MUST follow §Step shares. CPU
+  meshes and records are never changed. A step, a cut and play MUST use one camera per level, the **level camera** (R3):
+  the authored view (yaw 0, pitch 1.0) of the sphere with centre (0, top ÷ 2, 0) and radius hypot(bed radius, top ÷ 2)
+  at the view's aspect, with top = max(1.225, 0.99 + 0.10 · (lights − 1)). It depends on no snapshot.
 - **FR-R03G2305-008**: Every state (matched, stray, dark, lit weight, rod share, pose, exit points, verdict kind, named
   band) MUST be derived on the CPU from the records of the drawn snapshots, the level, the curriculum entry and the
   frame index, and MUST reach the shader as uniforms; vertices MUST carry the codes of C10.
@@ -459,7 +478,7 @@ after drawing; five lit PNGs with their SHA-256.
 | Number of a light | 1 … 4 dots | dark on bright |
 | Where a ray leaves | rod's end and trace; bead at a corner | bead glows |
 | Solved | ring around the bed | glows |
-| First dark band | hollow square frame around its badge | no glow |
+| First dark band | hollow square frame on the bed around its badge | no glow |
 | First stray band | diamond plate under its mark, mark dark | red tint, no glow |
 
 ### Input schema (proposal)
@@ -480,11 +499,12 @@ variety values; the frame index; the eye; `showsVerdict`; Reduce Motion and Redu
 
 Constants of the twin (one owner, read by the GLSL, linear light): frosted (0.90, 0.92, 0.95), steel (0.78, 0.80, 0.85),
 slate (0.10, 0.11, 0.13) and red (1.0, 0.20, 0.15), as in the sibling looks (S); caps: bed 0.05, slab 0.04, trace 0.10,
-panes 0.15, pins 0.12, dark 0.04, signs 0.25; glass rim power 2.5 and intensity 0.35; film edge power 0; glow threshold
-0.55. Motion: mark lift 0.40, plate lift 0.19 and scale 1.6 (width only, R6), frame drop 0.10 (R1), glass albedo 0.30
-(R5), dot height 0.84, dot offset 0.09, dot scale 1.25, stub
-radius 0.45. Read from the scene compiler and not encoded: curtain foot 0.12 and height 0.90, light height 0.65, rod
-start 0.28, bed top 0.10 (S).
+panes 0.15, pins 0.12, dark 0.04, signs 0.25; glass albedo 0.30 (R5), rim power 2.5 and rim intensity 0.35; film edge
+power 0; glow threshold 0.55. Motion: mark lift 0.40, plate lift 0.19 and plate scale 1.6 (width only, R6), dot height
+0.84, dot offset 0.09, dot scale 1.25, stub radius 0.45, frame drop 0.10 (R1). These 24 constants are encoded in this
+order. The lamp albedo 0.30 and core of pins and dots and the tint shares 0.35, 0.5 and 0.8 stand in §Surface classes
+and are not encoded, so a change of one does not change the digest; `palettesMatchTheSpec` compares them. Read from the
+scene compiler and not encoded: curtain foot 0.12 and height 0.90, light height 0.65, rod start 0.28, bed top 0.10 (S).
 
 Proposed values: light key (0.35, 0.82, 0.45), intensity 0.9, sky (0.10, 0.11, 0.14), ground (0.03, 0.03, 0.04),
 specular 48 / 0.35 (all but the key as in the sibling looks, S). bedAlbedo 0.25, bedCore 0.33, slabTint 0.5, traceCore
@@ -515,7 +535,8 @@ give 22, 23, 24, 25, 26 and 27 in 12, 18, 24, 20, 24 and 2 levels) and a beat pe
 
 ### Surface classes (proposal)
 
-With base = `LitShading.base`, spec = `LitShading.specular` as a grey, lamp(c, a, k) = `LitShading.lamp`, cap(x, m) =
+With base = `LitShading.base`, spec = `LitShading.specular` as a grey, lamp(c, a, k) = `LitShading.lamp`, glass(c) =
+`GlassShading.colour` of the tint c with albedo 0.30 (R5), the glass rim and no film, cap(x, m) =
 `LitShading.capLuminance`, tint = `GlassShading.tint`, lev(c, l) = `LitShading.levelled`, c_b band b's stop, light and
 crystal the fourth and fifth stop, and breath = `TravellingWave.gain`(1, 0, 1, rhythm, 0, beat, period):
 
@@ -523,7 +544,7 @@ crystal the fourth and fifth stop, and breath = `TravellingWave.gain`(1, 0, 1, r
 |---|---|---|
 | ground | bed | cap(lamp(slate, bedAlbedo, bedCore), 0.05) |
 | crystal | slab, trace weight t | cap(glass(tint(slate, crystal, slabTint)) + t · line · traceCore · trace colour, 0.04 + 0.06 · t · line) |
-| pane of facet k | pane | cap(`GlassShading.colour`(crystal, film of facet k, filmShare · facetSheen), 0.15) |
+| pane of facet k | pane | cap(`GlassShading.colour`(crystal, albedo 0.30, film of filmMin + (filmMax − filmMin) · k ÷ 7 nm with the share filmShare · facetSheen), 0.15) |
 | pin | pin | cap(lamp(frosted, 0.30, 0.10), 0.12) |
 | badge, lit weight w | badge | lev(c_b, signLevel + (badgeLevel · breath − signLevel) w) |
 | source mark | light | lev(light, sourceLevel · breath) |
@@ -533,7 +554,7 @@ crystal the fourth and fifth stop, and breath = `TravellingWave.gain`(1, 0, 1, r
 | corner bead | bead | lev(tint(light, c_b, 0.5), beadLevel · breath) |
 | curtain, matched | aurora (translucent) | lev(tint(c_b, light, 0.35 v), auroraLevel · causticGlow · breath) |
 | curtain, stray | stray (translucent) | lev(c_b, strayLevel), opacity 0 in the gaps |
-| verdict ring | ring | lev(light, ringLevel · breath) |
+| verdict ring, share q | ring | lev(light, 0.05 + (ringLevel · breath − 0.05) q) |
 | verdict frame | frame | lev(frosted, signLevel) |
 | verdict diamond | plate | lev(tint(steel, red, 0.8), signLevel) |
 | backdrop | backdrop | `RadialGradient.color(at: q)` |
@@ -552,10 +573,14 @@ crystal the fourth and fifth stop, and breath = `TravellingWave.gain`(1, 0, 1, r
 - **Step shares.** With r = 1 − clamp(p ÷ 0.25, 0, 1), m = clamp((p − 0.25) ÷ 0.5, 0, 1) and g = clamp((p − 0.75) ÷
   0.25, 0, 1): a changed light stands at older + (newer − older) · m, its aim angle turned by m times the shorter turn.
   Its older rods are drawn to the length stub + (full − stub) · r while p < 0.5, its newer ones with g from p = 0.5 on;
-  the stub reaches 0.45 from the light's centre. Curtains, marks, corner beads and traces that only the older snapshot
-  has are weighted by r, those that only the newer one has by g, those of both by 1. A weight multiplies a curtain's
-  opacity; marks and beads scale about their centre. A badge's light w is the weight of its curtain. The verdict is the
-  older snapshot's for p < 0.5, then the newer one's, scaled by r and g; a ring in both stays.
+  the stub reaches 0.45 from the light's centre. Curtains and marks that only the older snapshot has are weighted by r,
+  those that only the newer one has by g, those of both by 1. Corner beads and traces belong to a light: those of a
+  changed light are weighted by r while p < 0.5 and by g from there on, those of an unchanged light by 1. A weight
+  multiplies a curtain's opacity, and a trace's t before the largest is taken; marks and beads scale about their centre.
+  A badge's light w is the weight of its curtain. The verdict is the older snapshot's for p < 0.5, then the newer one's,
+  with the share r and g; a verdict that is equal in both snapshots stays with share 1. Frame and plate scale about
+  their centre by the share. The ring keeps its size, and its luminance rises with the share out of the bed's 0.05
+  (class table). At share 0 no verdict is drawn, and a mark is dark only while its plate is drawn.
 - Every class is then `LitShading.fitted` and `LitShading.encode`.
 
 **Glow table.** At rest every glowing class lies in 0.55 … 0.96, every other one at or below its cap:
@@ -572,20 +597,21 @@ crystal the fourth and fifth stop, and breath = `TravellingWave.gain`(1, 0, 1, r
 fans, marks, verdict; then the curtains, translucent, far to near. Blending is the shared class's: premultiplied, depth
 test on, depth writes off, back faces culled.
 
-**Canonical encoding (proposal).** Line "ag-look 1"; the constants line (`LookEncoding`); then per tier the fields in
-the order of the input schema with the light's fields after the tier, the five palettes' stops and backdrops in the
-order amethyst, citrine, quartz, tourmaline, obsidian (the order of `varietySpec`) and the glow's fields. Every line
-ends in LF. The digest is the SHA-256 of the text.
+**Canonical encoding (proposal).** Six lines (contracts/look.md §Canonical encoding): "ag-look 1"; the word `constants`
+and the 24 constants of §Input schema (`LookEncoding`); then one line per tier: the tier, the light's fields, the 29
+fields in the order of the input schema, all stops of the five palettes, then all five backdrops, both in the order
+amethyst, citrine, quartz, tourmaline, obsidian (the order of `varietySpec`), and the glow's fields, or the word `none`
+on tier 3. Every line ends in LF. The digest is the SHA-256 of the text; the model predicts `346e1aa9…b3a4b3` (M).
 
 ### Nonfunctional guardrails
 
 - Determinism: no time, randomness, seed or noise; the only clocks are the step's frame (`TickBlend`) and the beat, both
   counted in presenter frames; equal inputs give equal pixels on one runtime.
 - Cost: states O(sources + facets) per snapshot; a frame of a step changes uniforms only; the merged aurora is rebuilt
-  when its set or its order changes. At most 21 draw calls of 32 (C1).
+  when its set or its order changes. At most 17 draw calls of 32, at rest and in a step (C1).
 - Portability: GLSL ES 3.00 through the shared expansion, no new extension, plain uniforms, at most 32 uniform vectors
-  per program without `u_mvp`; the slab's program is the largest at about 24 (E) and is counted by a test. Loop bounds
-  are constants (12 bands, 8 facets, 24 curtains, 4 lights).
+  per program without `u_mvp`; the slab's program is the largest at 25 by hand count (contracts/shaders.md), and a test
+  counts them all. Loop bounds are constants (12 bands, 8 facets, 24 curtains, 4 lights).
 - Memory: beside the R03-G23-04 meshes, coded copies of at most 30,441 vertices on row 0 at the rules bound: the scene's
   18,981 (S), the aurora a second time (10,032) and four more fans (1,428); 974 kB at 32 bytes each (E). All released on
   a memory warning.
@@ -609,50 +635,59 @@ ends in LF. The digest is the SHA-256 of the text.
 - **SC-R03G2305-001**: GPU shading equals its CPU twin within 2/255 per channel over a 64 × 64 grid for each of the 19
   surface cases (bed, bare slab, slab under a band, pane, pin, dark badge, matched badge, light, dot, rod, sign, bead,
   matched curtain, stray bar, stray gap, dark mark, ring, frame, plate) and the backdrop in 5 palettes (24 grids), and
-  for the composite of one and two curtains over 8 known backgrounds; moved vertices project within 0.5 px of the
-  twin's; on iOS 27.2.
+  for the composite of one and two curtains over 8 known backgrounds; moved vertices project within 0.5 px of the twin's
+  in a view of 1,024 × 1,024 px; on iOS 27.2.
 - **SC-R03G2305-002**: In 5 of 5 tier-0 still scenes, drawn again at 1,024 × 1,024 px with shimmer and rhythm 0 and
   measured before the glow over masks of at least 4 px outside every curtain, lights, beads, ring and matched badges
-  each have a higher mean luminance than rods and signs, these than the slab under a ray, and this than the bare slab;
-  the bed's top differs by at most 2/255 per channel between its nearest and farthest pixel. A class with a smaller mask
-  is printed as skipped; a class skipped in all five scenes fails the test.
-- **SC-R03G2305-003**: Readability. In the twin, over the 200 start and target scenes and tiers 0 … 3 at causticGlow 0.8
-  and 1.2, 1,289 of 1,289 matched badges reach at least 3.0 : 1 and 343 of 343 dark badges at least 2.4 : 1 (mean of 9
-  sample points), and 0 badges are covered on more than 4 points by a mark. On iOS 27.2, in the authored view at 1,024 ×
-  1,024 px, the targets of ag-021, ag-061 and ag-081 and the starts of ag-001 and ag-082 meet the same two limits for
-  every badge, measured against the same frame drawn without the target part. They hold 9, 14 and 13 matched, 3 dark and
-  9 matched badges, in this order (C).
+  each have a higher mean luminance than rods and signs, these than the slab under a ray, and this than the bare slab,
+  where "under a ray" means a trace weight t above 0.25; no opaque part has a pure black pixel; the bed's top differs by
+  at most 2/255 per channel between its nearest and farthest pixel. A class with a smaller mask is printed as skipped; a
+  class skipped in all five scenes fails the test. In the twin the line contrast of FR-003 holds for the 5 palettes at
+  causticGlow 0.8, 1.0 and 1.2.
+- **SC-R03G2305-003**: Readability. In the twin, with every opaque piece as an occluder (a hidden sample point counts as
+  1 : 1), over the 200 start and target scenes and tiers 0 … 3 at causticGlow 0.8 and 1.2, 1,289 of 1,289 matched badges
+  reach at least 3.0 : 1 and 343 of 343 dark badges at least 2.4 : 1 (mean of 9 sample points), and 0 badges are covered
+  on more than 4 points by a mark, the frame or the plate. At tier 0 the same holds with the level camera, over 12
+  phases of a beat with shimmer and rhythm on, and in a view of 390 × 844. On iOS 27.2, in the authored view at 1,024 ×
+  1,024 px, the targets of ag-021, ag-061 and ag-081 and the starts of ag-001 and ag-082, before the glow and with
+  shimmer and rhythm 0, meet the same two limits for every badge, measured against the same frame drawn without the
+  target part. They hold 9, 14 and 13 matched, 3 dark and 9 matched badges, in this order (C).
 - **SC-R03G2305-004**: 100 % of the coded vertices of the 200 scenes decode to their piece; 100 % of the curtain, badge,
   bead, dot and verdict states equal the rules' (targets: 816 matched, 0 dark, 0 stray; starts: 473, 343, 224; C); in
   every sampled overlap of two curtains (35,367 in the drafting model, C5) the drawn order is far to near.
 - **SC-R03G2305-005**: For all 311 witness edits and N in 20 … 27, forward frame i and the undo's frame N − i give
   bit-equal uniforms; 2,274 kept curtains have weight 1 in every frame, 350 ending ones are 0 from p = 0.25 on and 469
   new ones are 0 up to p = 0.75 (counts C); no stub vertex leaves the crystal; at p = 1 every moved vertex equals the
-  newer snapshot's within 1e-12. ag-021's second edit at N = 22 is byte-equal in both directions at frames 4, 11 and 18
-  on iOS 27.2.
-- **SC-R03G2305-006**: Safety. Over one beat period at 128 × 128 px of ag-021's target, and over 60 frames alternating
-  between the settings before and after ag-021's second edit at N = 20 (2 curtains end, 5 begin, 4 stay; C), no 8 × 8
-  region shows more than 3 flashes in any 60-frame window by the shared counter, and 0 pixels with a linear luminance of
-  at least 0.01 have a red share of 0.80 or more. The alternation's largest region change is printed and at least 0.1,
-  so the counter had something to count. With Reduce Motion two frames at different indices are byte-equal and an edit
-  cuts; Reduce Flashing runs the flash limit and leaves 0.3 … 0.7 of the glow band's gain.
+  resting drawing of the newer snapshot within 1e-12; the level camera is equal for every setting of a level, so a kept
+  curtain projects to the same place in every frame. ag-021's second edit at N = 22, drawn with the level camera, is
+  byte-equal in both directions at frames 4, 11 and 18 on iOS 27.2.
+- **SC-R03G2305-006**: Safety. Over one beat period at 128 × 128 px of ag-021's target, and over 180 frames alternating
+  without a rest between the settings before and after ag-021's second edit at N = 20 with the level camera (2 curtains
+  end, 5 begin, 4 stay; C), no 8 × 8 region shows more than 3 flashes in any 60-frame window by the shared counter, and
+  0 pixels with a linear luminance of at least 0.01 have a red share of 0.80 or more. The 180 frames repeat the 21
+  frames of the step forward and mirrored (byte-equal by SC-005), so 21 are drawn. The alternation's largest region
+  change is printed and at least 0.1 (0.138, M), so the counter had something to count. With Reduce Motion two frames at
+  different indices are byte-equal and an edit cuts; Reduce Flashing runs the flash limit and leaves 0.3 … 0.7 of the
+  glow band's gain.
 - **SC-R03G2305-007**: Glow and robustness. In 5 of 5 tier-0 still scenes at 1,024 × 1,024 px the glow raises the mean
-  linear luminance of the 4-px band outside the glowing silhouettes by at least 0.02; at tier 3 by less than 0.005;
-  backdrop pixels farther than 16 px from every part stay below 5 % luminance. The look digest is equal on the host and
-  iOS 27.2; at least 12 invalid looks are refused with `r3-g23.look`, each naming its field; a forced shader failure
-  draws the flat fallback; 0 leaked GPU objects; 0 changes to the play fingerprint; the five scene digests of R03-G23-04
-  are unchanged; each of the 3 counterexamples is caught by a named test.
+  linear luminance of the 4-px band outside the glowing silhouettes (the five classes of C8, a matched curtain with its
+  whole height) by at least 0.02; at tier 3 by less than 0.005; backdrop pixels farther than 16 px from every part stay
+  below 5 % luminance. The look digest is equal on the host and iOS 27.2; at least 12 invalid looks are refused with
+  `r3-g23.look`, each naming its field; a forced shader failure draws the flat fallback; 0 leaked GPU objects; 0 changes
+  to the play fingerprint; the five scene digests of R03-G23-04 are unchanged; each of the 3 counterexamples is caught
+  by a named test.
 - **SC-R03G2305-008**: Five lit stills of 256 × 256 px are stored with `SHA256SUMS` on iOS 27.2 and looked at one by
   one; at 1,024 × 1,024 px the 1, 2 and 3 dots of ag-081's lights are counted as separate dark regions of at least 9
-  pixels each. Every program uses at most 32 uniform vectors, a frame at most 21 draw calls. CI group h stays below
-  432 s. No line is added to the API baseline unless a lift of FR-012 is made; then the reference regression passes in
-  two chunks. GPU cost is measured on devices only.
+  pixels each. Every program uses at most 32 uniform vectors, a frame at rest or in a step at most 17 draw calls. CI
+  group h stays below 432 s. No line is added to the API baseline unless a lift of FR-012 is made; then the reference
+  regression passes in two chunks. GPU cost is measured on devices only.
 
 ## Model predictions
 
-All (C) unless marked, from the drafting model over the committed resource; proposals of the look, not measurements. Its
-bounding sphere is an approximation (centre height 0.532); its radii 4.334 for ag-001 and 5.841 for ag-081 agree with
-the measured 4.334 and 5.847 of R03-G23-04 to 0.2 %. Curtains are boxes without bevels, the marks discs.
+Predictions over the committed resource, not measurements: (C) from the drafting model unless marked, (M) from the
+plan's model, which counts every opaque piece as an occluder and has the exact bounding spheres and glyph outlines
+(research.md). Curtains are boxes without bevels in both. In the drafting model the marks are discs and the bounding
+sphere is an approximation (centre height 0.532).
 
 **Readability in the authored view** (200 scenes; contrast is the mean of 9 points per badge):
 
@@ -661,12 +696,18 @@ the measured 4.334 and 5.847 of R03-G23-04 to 0.2 %. Curtains are boxes without 
 | opaque curtains, marks at 1.05, badge light 0.25 (R03-G23-04) | 508 | 1.00 | 29 (least 1.00) | 68 + 21 |
 | translucent, marks at 1.05, badge light 0.70 | 55 | 1.00 | 21 (least 1.00) | 68 + 21 |
 | translucent, marks at 1.45, badge light 0.25 | 507 | 1.94 | 0 (least 2.44) | 0 |
-| **translucent, marks at 1.45, badge light 0.70** | **0** | **3.50** | **0** (least 2.44) | **0** |
+| translucent, marks at 1.45, badge light 0.70, no verdict part | 0 | 3.50 | 0 (least 2.44) | 0 |
 | the same on a 390 × 844 view | 0 | 4.08 | 0 (least 2.43) | 0 |
+| with every opaque piece, frame at its built height (M) | 0 | 3.49 | 83 (least 1.89) | 0; 12 under the frame |
+| **with every opaque piece, frame on the bed, as specified (M)** | **0** | **3.24** | **0** (least 2.43) | **0** |
+| as specified, level camera (M) | 0 | 3.24 | 0 (least 2.43) | 0 |
+| as specified, level camera, over a beat (M) | 0 | 3.18 | 0 (least 2.43) | 0 |
+| as specified, 390 × 844 view, either camera (M) | 0 | 3.75 | 0 (least 2.41) | 0 |
 
 All translucent rows use the opacity of C4. 31 of the 343 dark badges stand behind a curtain of another lane and lie
-between 2.44 and 3; the others have 3.0. Without the badge's own light 507 matched badges stay below 3 : 1, which is why
-a lit badge glows (C8).
+between 2.44 and 3; the others have 3.0. With the frame on the bed a named badge can lose a sample point to it: the
+least in ag-001's start is 2.78 (M). Without the badge's own light 507 matched badges stay below 3 : 1, which is why a
+lit badge glows (C8).
 
 - **Curtain over the bed**, composite luminance at v = 0, 0.2, 0.4, 0.6 and 0.8: 0.505, 0.265, 0.150, 0.098 and 0.078 at
   the lowest level (0.592); 0.746, 0.366, 0.191, 0.116 and 0.088 at the highest (0.888). So the lower fifth of a curtain
@@ -677,20 +718,27 @@ a lit badge glows (C8).
 - **Stub**: the least distance from an interior point to a facet is 0.7071, against the stub's 0.45. The crystal is
   convex, so this also holds along a step.
 - **Flash bound (E)**: in one step a region can get darker once and brighter once. 60 frames hold at most three steps of
-  20 frames, so at most 7 changes with a cut-off one: 3 flashes. Stored paces give at least 22 frames.
+  20 frames, so at most 7 changes with a cut-off one: 3 flashes. Stored paces give at least 22 frames. The model counts
+  2 in the worst 60 of 180 frames, with a largest region change of 0.138, and none in a beat, with 0.017 (M).
 - **Red share**: at most 0.68 over all bands, palettes and levels after the fit; the warning tint 0.61.
 - **Still levels** (palette; causticGlow, facetSheen, shimmerPace; N): ag-001 quartz (0.8006, 0.8636, 1.0677; 22),
   ag-021 obsidian (0.9955, 0.9686, 1.0709; 22), ag-041 amethyst (0.8030, 1.0167, 0.9351; 26), ag-061 quartz (0.8515,
   0.9620, 0.9138; 26), ag-081 quartz (0.9069, 1.0855, 0.9898; 24).
-- **Not predicted**: pixel areas, the glow band's gain, flashes on pixels, uniform counts, the look digest, and what
-  rods, panes and lights hide of a badge. The plan's model predicts what it can; the simulator run measures them.
+- **Glow band (M)**: 0.0333, 0.0303, 0.0280, 0.0281 and 0.0263 for the five stills in level order, against a limit of
+  0.02. The margin is small: a sibling's ray cast was 1.2 to 3 times too bright. A miss is explained and goes to the
+  lead; no level is raised without a ruling.
+- **Bed and occluders (M)**: the bed's whole top varies by at most 1.85/255. Rods, lights, dots, beads, pins, panes and
+  slab hide no sample point of any badge.
+- **Not predicted**: 8-bit parity, real uniform counts, pixel areas and band gain of the iOS 27.2 renderer, and test
+  times. The simulator run measures them.
 
 ## Lessons applied up front
 
 From the looks R03-G16-05 … R03-G21-05 and the hand-over of R03-G23-04:
 
 - **Readability needs a number and all occluders.** The hidden-badge study of R03-G23-04 counted curtains only; the
-  marks hide 89 badges more. The plan's model adds rods, lights, dots and panes.
+  marks hide 89 badges more. The plan's model added all other opaque pieces and found that the verdict's frame hid its
+  own badge (R1).
 - **Class order and glow need pixels**: they are measured on unstored 1,024 px draws; stored stills stay at 256 px.
 - **A flash check needs something that can flash**, and it prints the largest region change.
 - **Digests of floating-point meshes are compared in debug builds only.** The look digest is text and holds in both.
@@ -729,7 +777,10 @@ From the looks R03-G16-05 … R03-G21-05 and the hand-over of R03-G23-04:
   the targets of ag-001, ag-021, ag-041, ag-061 and ag-081, the levels of R03-G23-04's flat stills. They hold the
   palettes quartz, obsidian and amethyst.
 - **Drawn and measured but not stored**: the measuring draws at 1,024 × 1,024; the starts of ag-001 (`dark:4.0`, frame)
-  and ag-082 (`stray`, plate, tourmaline); ag-021's second edit at frames 4, 11 and 18, both ways; one citrine target.
+  and ag-082 (`stray`, plate, tourmaline); ag-021's second edit at frames 4, 11 and 18, both ways, with the level
+  camera; one citrine target. With the write switch the two starts are written beside the five stills in the export, so
+  that they can be looked at; only the five are copied. Stills and check scenes use the authored camera of their
+  snapshot.
 - The PNGs are read back from the GL framebuffer after the final pass, never mock-ups. Simulator frames are never device
   evidence. Byte equality across runtimes is not asked for.
 - **Originality and content**: shaders and look are written in code over the shared library; no asset, texture, font or
@@ -756,8 +807,9 @@ older one in the second half of a step; a kept curtain whose weight is not 1; a 
 outside the crystal; a turn the longer way round; a forward and a mirrored frame that differ; a glowing stray curtain,
 dark badge, rod, frame or plate; a badge that glows without its curtain; a whole stray curtain or a matched one with
 bars; a light without its dots; a locked light drawn darker than a free one; a caustic line outside a trace; a colour
-with a red share of 0.80; a near curtain drawn before a far one; a code past its part's runs; a lit frame that changes
-the play fingerprint or a scene digest; a look digest that differs between platforms; a GPU object kept after release.
+with a red share of 0.80; a near curtain drawn before a far one; a step whose camera depends on a snapshot; a dark mark
+without its plate; an undo that cuts to the newer snapshot; a code past its part's runs; a lit frame that changes the
+play fingerprint or a scene digest; a look digest that differs between platforms; a GPU object kept after release.
 
 ## Rejection as a duplicate
 
@@ -772,14 +824,16 @@ its gate must differ from this one.
 ## Exit gates
 
 - Preconditions: R03-G23-04 is recorded (it is, `4add7c198`); the API baseline holds `translucentClasses`, `farToNear`,
-  `levelled` and `TickBlend` (it does).
+  `levelled` and `TickBlend` (it does). Their gates R03-G17-05 and R03-G19-05 are pending on 2026-12-27; their records
+  are asked for before this gate is recorded, not before it starts.
 - Specify, clarify, plan, checklist, tasks, analyze, implement and converge run with their skills; converge repeats
   until nothing is appended.
 - Run-checks (exact argvs in the plan), among them: `probe`, `host-look` and `host-look-a2` (two agreeing runs before
-  the digest is pinned), `host-look-pin`, `host-scene` (the five scene digests unchanged), `sim-build-27`,
-  `sim-27-look` (parity, digest, uniform vectors), `sim-27-readable` (the five check scenes), `sim-27-safety` (flashes,
-  red share, fallback, leaks), `stills-27`, `ci-mirror-h`, `documented-decls`, `type-check-scan`, `docs`, the script
-  tests, `catalog` last; for a lift the API baseline and `reference-1`, `reference-2`.
+  the digest is pinned), `host-look-pin`, `host-scene` and `ag-scene-pins` (the five scene digests unchanged),
+  `sim-build-27-x`, `sim-27-look-x` (parity, digest, uniform vectors), `sim-27-readable-x` (the five check scenes),
+  `sim-27-safety-x` (flashes, red share, fallback, leaks), `stills-27-x`, `stills-copied-27`, `stills-sums-27`,
+  `ci-mirror-h`, `documented-decls`, `type-check-scan`, `docs`, the script tests, `catalog` last; for a lift the API
+  baseline and `reference-1`, `reference-2`.
 - X-R03-G23 owns every iOS 26.5 run: parity, digest, the `ios26` stills and the comparison within 2/255 per channel.
 - Evidence types: exact command exits through `migration_ledger.py run-check`, the pinned look digest, the independent
   model re-measured by the probe, simulator results and GL stills with SHA-256. Nothing here is a device measurement,
@@ -791,9 +845,10 @@ its gate must differ from this one.
 `AG` = `Packages/ExperiencesRound03/AuroraGeode`.
 
 - `AG/Scene/AuroraGeodeLook.swift`: look, palettes, variety, table, digest, refusals.
-- `AG/Scene/AuroraGeodePartCodes.swift`: codes, marks and curtains, their order, step, state uniforms.
+- `AG/Scene/AuroraGeodePartCodes.swift`: codes, marks and curtains, their order, step, level camera, state uniforms.
 - `AG/Scene/AuroraGeodeShading.swift`: the CPU twin of classes, composite, backdrop and motion.
-- `AG/SceneTests/AuroraGeodeLookTests.swift`, `AuroraGeodeReadabilityTests.swift` and `AuroraGeodeLookProbeTests.swift`.
+- `AG/SceneTests/AuroraGeodeLookTests.swift`, `AuroraGeodeStepTests.swift`, `AuroraGeodeReadabilityTests.swift` and
+  `AuroraGeodeLookProbeTests.swift`.
 - `AG/Experience/AuroraGeodeShaders.swift` and `AuroraGeodeLitDrawing.swift`.
 - `AG/ExperienceTests/AuroraGeodeLookParityTests.swift`, `AuroraGeodeLitStillTests.swift` and
   `AuroraGeodeLitSafetyTests.swift`.
@@ -815,5 +870,7 @@ its gate must differ from this one.
   dots are for reading only.
 - The names `causticGlow`, `facetSheen` and `shimmerPace` came with the curriculum without a description; C12 gives them
   their meaning.
-- The frame budget of the governor is 1/60 s; device thresholds are set in the device campaign.
+- The frame budget of the governor is 1/60 s; device thresholds are set in the device campaign. "One second" in the
+  flash rules means 60 frame indices, so the presenter must advance the index at most 60 times a second, also on a
+  faster display (carried forward to R03-G23-06). A lower rate only slows the light.
 - Stills are simulator evidence only.

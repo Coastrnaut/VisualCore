@@ -1,11 +1,10 @@
 # Contract: Geode Locksmith curriculum and compiler (R03-G25-03)
 
-Proposed files under `Packages/ExperiencesRound03/GeodeLocksmith/Core/`: `GeodeLocksmithCurriculum.swift` and
+Files under `Packages/ExperiencesRound03/GeodeLocksmith/Core/`: `GeodeLocksmithCurriculum.swift` and
 `GeodeLocksmithCurriculum+Authored.swift`, `GeodeLocksmithCompiler.swift` (all agent A). Every signature below, public
 and internal, compiled at analyze in a scratch copy with full bodies and real calls to the shared helpers, in debug and
 release: 131 → 198 declarations by `check_public_api.py --packages`, 0 undocumented (research §Analyze compile).
-Everything here is proposed until installed. This page is the frozen name list for the three agents; a changed name
-goes through the lead.
+Everything here is installed.
 
 ## Public API (67 new declaration lines, 131 → 198)
 
@@ -94,7 +93,7 @@ each shape by `shapeProblem`; each recipe by `recipeProblem(_:index:)`.
 `shape(band:reason: "band")`; `compileSlot` with a slot outside 2 … 19 throws `shape(band:reason: "position")`. `entry`
 throws `shape(band:reason:)` with "invalidLevel" (no level at the stored budget), "noContrast" or "position" (no
 variety record at the index). `placed` throws "position" or "invalidLevel" the same way. The standard manifest reaches
-none of them; only the first two have a test.
+none of them; the refusals of `compileBand` and `compileSlot` have tests.
 
 ## Internal surface (`@testable`; used by the agents' tests)
 

@@ -675,7 +675,8 @@ on the host and iOS 27.2; tier 3 draws without glow; the play fingerprint is unc
     hash-object -w`, `git update-index --cacheinfo`); the same edit goes into the working tree.
   - Expected: only facts with a run-check; `git diff --cached` shows this gate's hunks only. Commit and push.
   - Check: `docs` (row 28): `python3 scripts/validate_docs.py`.
-  - Requirements: SC-R03G1805-008. Depends on: T-035, T-036, T-037. — Verified 2026-12-27: README row and testing notes in e4aa8d5ee; `docs` exit 0; not yet pushed.
+  - Requirements: SC-R03G1805-008. Depends on: T-035, T-036, T-037. — Verified 2026-12-27: README row and testing notes
+    in e4aa8d5ee; `docs` exit 0; not yet pushed.
 - [ ] T-R03G1805-039 (lead) The script tests of `scripts/test_scripts.py`, alone and one after the other, with no build,
   tick or ledger write beside them, in this or another gate; then the steering check.
   - Expected: three exit-0 runs, each with `--timeout 900`; `autocreator` passes.
@@ -937,6 +938,9 @@ changed. A1 … A22 answer P1 … P22 as the table above states. New at the anal
 - **R03-G18-06 or R03-G18-07**, whichever brings the presenter: `qualityTiers` equals the four looks of the table, with
   its test.
 - **R03-G18-07**: the two readability points found in the stills of this gate are judged with the clue marks.
+- **R03-G21-05**, whose lift window comes next after R03-G20-05: lift the test helper that drops a part's last vertex
+  (`withoutLastVertex`, `droppingLastVertex`; 17 test files of round three) and the uniform-count scene of the parity
+  suites (Color Vaults, Photon Orchard, Wavefront Weaver, Pendulum Timeglass) into the shared test support.
 - **X-R03-G18**: iOS 26.5 runs of parity, composite, digest and safety, and the five `ios26` lit stills within 2/255 of
   iOS 27.2 (`sim-26`, `stills-26`, `stills-compare`).
 

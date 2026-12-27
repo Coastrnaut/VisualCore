@@ -140,7 +140,8 @@ the tests, not evidence.
 
 ### Lessons carried (applied up front)
 
-- A small class needs a large view: order and glow band are measured on 512 px draws; the stored stills stay at 256 px.
+- A small class needs a large view: order is measured on 512 px draws and the glow band on 1,024 px
+  (A33); the stored stills stay at 256 px.
 - `PendulumTimeglassStillTests` and the lit still suite write the same file names under the same switch, so the switch
   is set only for the run that selects the lit still suite alone.
 - `compare_stills.py` skips a missing `SHA256SUMS` silently: the ok line is required.
@@ -439,7 +440,8 @@ and iOS 27.2, and tier 3 draws without glow.
   - Requirements: FR-R03G1905-010, FR-R03G1905-011, SC-R03G1905-007. Depends on: T-025. — Verified 2026-12-26:
     `sim-27-safety-x-r2` exit 0: setup and build failures draw the flat scene with a reason; the first frame is redrawn
     after a context loss.
-- [X] T-R03G1905-030 [P] [US5] (A) Complete the suites: glow band and tier 3 at 512 px, broken program (flat fallback),
+- [X] T-R03G1905-030 [P] [US5] (A) Complete the suites: glow band and tier 3 at 1,024 px (A33), broken program (flat
+  fallback),
   over-quota glow (scene passed through), a part that cannot be coded, release and rebuild, fingerprint; the still
   writer for the five stills.
   - Work: stills are 256 × 256 px, tier 0, beat 0, at rest, with `SHA256SUMS`; the scenario of §Fixtures runs on each.
@@ -448,7 +450,7 @@ and iOS 27.2, and tier 3 draws without glow.
   - Requirements: FR-R03G1905-009 … FR-R03G1905-011, SC-R03G1905-005, SC-R03G1905-007, SC-R03G1905-008. Depends on:
     T-026. — Verified 2026-12-26: glow bands at 1,024 px 0.0527, 0.0304, 0.0298, 0.0293, 0.0223 (A33), tier 3 0.0; the
     over-quota graph passes the scene through at 16 passes (A32); an uncoded lit mark falls from 0.930 to 0.251. The
-    uncoded ring and echo readings are printed as measured (0.7807 and 0.7184 on both sides).
+    uncoded marks were drawn; the ring and echo readings 0.7807 and 0.7184 are its coded controls.
 
 **Checkpoint:** every draft is handed over; none was compiled in the repository.
 
@@ -489,8 +491,9 @@ and iOS 27.2, and tier 3 draws without glow.
   - Expected: `TEST BUILD SUCCEEDED`. A cold build stopped at the limit continues as `sim-build-27-x-r2`. A compile
     error is fixed in the repository, committed and exported again. After the pass, push.
   - Check: `sim-build-27-x` (row 25).
-  - Requirements: FR-R03G1905-008, FR-R03G1905-011. Depends on: T-033. — Verified 2026-12-26: `sim-build-27-x`, `-r2` in
-    the shared pass and `-r3` exit 0; the last export is 373f5d4c1. The push waits for T-044.
+  - Requirements: FR-R03G1905-008, FR-R03G1905-011. Depends on: T-033. — Verified 2026-12-26: `sim-build-27-x`,
+    `R03-G17-05.sim-build-27-r2` (the shared second build of the same export) and `sim-build-27-x-r3` exit 0; the last
+    export is 373f5d4c1. The push waits for T-044.
 - [X] T-R03G1905-035 (lead) Run the look suites and the parity suite on iOS 27.2.
   - Expected: 20 grids, at most 2 of 255, centres within 0.5 px; at most 32 vectors; `PROBE pt-look-digest` equals the
     pin.
@@ -550,7 +553,8 @@ and iOS 27.2, and tier 3 draws without glow.
     hash-object -w`, `git update-index --cacheinfo`), so no other gate's text is committed.
   - Expected: only facts with a run-check; `git diff --cached` shows this gate's hunks only.
   - Check: `docs` (row 37).
-  - Requirements: FR-R03G1905-012, SC-R03G1905-008. Depends on: T-038, T-039, T-040. — Verified 2026-12-27: README row and testing notes in e4aa8d5ee; `docs` exit 0; `api-update` leaves the baseline without a diff.
+  - Requirements: FR-R03G1905-012, SC-R03G1905-008. Depends on: T-038, T-039, T-040. — Verified 2026-12-27: README row
+    and testing notes in e4aa8d5ee; `docs` exit 0; `api-update` leaves the baseline without a diff.
 - [ ] T-R03G1905-042 (lead) Script tests, alone and with no ledger write beside them, then the steering check.
   - Expected: three exit-0 runs under 900 s; `autocreator` passes.
   - Check: `script-tests-a`, `script-tests-b`, `script-tests-c`, `autocreator` (rows 38 … 41).
@@ -815,5 +819,6 @@ Round 1 of 2026-12-27 (independent review at `98b24e3ee`): six findings, two med
   "proposed" or "not yet built" headings, the empty probe results of research D3, per T-R03G1905-041 (contradicts).
 - [ ] T-R03G1905-051 Print the digests of the 8 expanded shader sources in the parity suite; list the real probe names
   in spec and plan, per contracts/shaders.md (missing).
-- [ ] T-R03G1905-052 Correct the README row (no hourglass part exists), the record name in the tick of T-034, the wording
+- [ ] T-R03G1905-052 Correct the README row (no hourglass part exists), the record name in the tick of T-034, the
+  wording
   of the tick of T-030, and list `amplitudeSum` as a reason that cannot fire, per CLAUDE.md rule 16 (contradicts).

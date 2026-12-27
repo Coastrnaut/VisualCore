@@ -784,6 +784,7 @@ marked proposal:
   scene (totals match by the model; the codes sweep test); `VertexCode` "scale", "code" and "total" (scale 16 > code
   8; same test); `SurfaceShading.ghostFade` `.age`, `.life`, `.curve` for the standard table (age ≥ 0, life ≥ 1, curve
   1.5; the table test); `Palette` `.invalidPalette` for the five palettes (ids and stops valid; the table test);
+  `TimeglassLookError` "amplitudeSum" (0.3 + 0.1 stays below its cap; `invalidLooksAreRefused`);
   `GlowSetting` "softStart" and "intensity" for the standard table (0.275 > 0.25; 1.0 ≤ 1.5; the table test);
   `RadialGradient` refusals for the five backdrops (channels ≤ 0.05; the table test); `LitLight` refusal for the
   standard light (the table test); `TimeglassVariety` refusal for every stored entry (ranges of R03-G19-03; the
@@ -896,7 +897,7 @@ the reference regression.
   measurement.
 - The gate is sealed and recorded; README.md and `docs/automatedtesting.md` updated with the record.
 
-## Proposed files (not yet built)
+## Files
 
 - `Packages/ExperiencesRound03/PendulumTimeglass/Scene/PendulumTimeglassLook.swift`: look, palettes, variety, table,
   digest, refusals.

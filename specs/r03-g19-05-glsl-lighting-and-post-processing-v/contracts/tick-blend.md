@@ -1,7 +1,7 @@
 # Contract: R03-G19-05 — `TickBlend`, the reversible tick blend (VisualCoreParameters)
 
 Lift of clarify Q1 (CLAUDE.md rule 13). CPU only; the GPU receives τ and its derived values as uniforms, so there is
-no GLSL file, no shader pin and no parity test for it. Proposed file:
+no GLSL file, no shader pin and no parity test for it. File:
 `Packages/VisualCore/Sources/VisualCoreParameters/TickBlend.swift` (agent A), its tests
 `Packages/VisualCore/Tests/VisualCoreParametersTests/TickBlendTests.swift` (agent A).
 

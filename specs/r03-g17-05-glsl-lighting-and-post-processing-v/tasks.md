@@ -251,7 +251,9 @@ parity cells are formulas of (x, y). The values below come from the model run re
   - Check: `readme-lift` (row 38): `git grep -n -F -e vc_litLevelled -- Packages/VisualCore/README.md
     Packages/VisualCoreRendering/README.md`.
   - Check (branch A): `readme-translucent` (row T5): `git grep -n -F -e translucentClasses -e farToNear --
-    Packages/VisualCore/README.md Packages/VisualCoreRendering/README.md`. — Verified 2026-12-27: lift committed as 023c1a8fc with its three baseline lines; `api`, `readme-lift`, `readme-translucent` exit 0; `api-update` recorded today on the unchanged API, baseline without a diff; not yet pushed.
+    Packages/VisualCore/README.md Packages/VisualCoreRendering/README.md`. — Verified 2026-12-27: lift committed as
+    023c1a8fc with its three baseline lines; `api`, `readme-lift`, `readme-translucent` exit 0; `api-update` recorded
+    today on the unchanged API, baseline without a diff; not yet pushed.
 - [X] T-R03G1705-014 [P] (agent A) Two hand-off hunks for the adoption, drafted from HEAD after the commit of
   T-R03G1606-035. The agent also lists every caller of `cv_pool` (`cv_floor` and the highlighted solved floor, whose
   `cv_solvedGlass` repeats the glass of `cv_floor`) and shows that each reads the same value as before (A27):
@@ -278,7 +280,7 @@ parity cells are formulas of (x, y). The values below come from the model run re
   - Check: `cv-pin-line` (row 14): `python3 scripts/compare_line_range.py 55bc531ba
     Packages/ExperiencesRound03/ColorVaults/SceneTests/ColorVaultsLookTests.swift 82 82`. — Verified 2026-12-26: commit
     ed4933388 (pre-adoption commit d96342146); `cv-no-level-copy` lists the file, `cv-unchanged` exit 0 with 41 tests in
-    4 suites and digest 5c9ae0cc…0d30, `cv-pin-line` line 82 equal; the GLSL hunk is proven at T-042.
+    4 suites and digest 5c9ae0cc…0b30, `cv-pin-line` line 82 equal; the GLSL hunk is proven at T-042.
 
 ### The probe
 
@@ -297,7 +299,8 @@ parity cells are formulas of (x, y). The values below come from the model run re
   - Probe commit: `Package.swift`, the probe, the two documents, the ticks.
   - Check: `probe` (row 15): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     PhotonOrchardLookProbeTests`. — Verified 2026-12-26: commit cc146d969; `probe` exit 0: run lengths equal the
-    expectation on rows 0 … 3, all seven acceptance lines "yes"; no look value moved.
+    expectation on rows 0 … 3, all seven acceptance lines "yes"; the leaf tint moved once (A32), and `probe` passed with
+    it.
 
 ## Phase 3: US1 — Crystalline fruits and glass prisms over dark foliage in a deep night (P1)
 
@@ -664,7 +667,8 @@ beat period shows at most 3 flashes, and Reduce Motion frames are byte-equal.
   - `docs/automatedtesting.md`: the look suites, the probe, the lit stills, the levelled parity, the export route, "Last
     updated";
   - Expected: exit 0. Docs commit; push.
-  - Check: `docs` (row 39): `python3 scripts/validate_docs.py`. — Verified 2026-12-27: README row and testing notes in e4aa8d5ee; `docs` exit 0; not yet pushed.
+  - Check: `docs` (row 39): `python3 scripts/validate_docs.py`. — Verified 2026-12-27: README row and testing notes in
+    e4aa8d5ee; `docs` exit 0; not yet pushed.
 - [ ] T-R03G1705-047 (lead) The script tests of `scripts/test_scripts.py`, alone, one after the other. No other build,
   run-check, tick, ledger write or agent write runs meanwhile, in this or another gate. Each takes `--timeout 900`.
   Expected: OK three times.
@@ -792,6 +796,7 @@ Conditional checks: `baseline-r2` (T-001), `cv-cpu-revert` (T-015), `probe-a2` �
 |---|---|
 | `.codes`, `VertexCode` "scale", "code", "total" on the curriculum | T-025 `codesCoverEveryVertex` |
 | `.knots`, `cappedTube` "tube" on the curriculum | T-021 `knotsAreOrderedOnEveryRow`, `beamCapsReadTheArcEnds` |
+| `OrchardLookError` "amplitudeSum" (0.5 + 0.3 is the cap) | T-032 `invalidLooksAreRefused` |
 | `GlowSetting`, `RadialGradient` and `LitLight` refusals of the standard table | T-032 `standardTableHasFourTiers` |
 | `OrchardVariety` refusal of a stored entry | T-032 `varietyRangesAndNeutral` |
 | Effect quota at 2,048 × 2,732 px | T-029 `glowGraphsFitTheQuota` |
@@ -881,7 +886,8 @@ Round 1 of 2026-12-27 (independent review at `98b24e3ee`): six findings, none cr
   research D9; run the look suite again with an unchanged digest, per spec §Input schema (partial).
 - [ ] T-R03G1705-053 Correct the leaf tint of spec §Input schema to (0.066, 0.176, 0.088), citing A32 (contradicts).
 - [ ] T-R03G1705-054 Correct the tick of T-016: the leaf tint moved once (A32), per T-R03G1705-016 (contradicts).
-- [ ] T-R03G1705-055 List `amplitudeSum` as a reason that cannot fire in spec §Lessons, the table of this file and D9, per
+- [ ] T-R03G1705-055 List `amplitudeSum` as a reason that cannot fire in spec §Lessons, the table of this file and D9,
+  per
   FR-R03G1705-011 (contradicts).
 - [ ] T-R03G1705-056 Record the accepted values (leaf tint A32, tier-0 glow A33, look digest) in plan §Implementation
   decisions, per T-R03G1705-016 (partial).

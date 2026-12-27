@@ -3,9 +3,8 @@
 Files: `AuroraGeodeLook.swift` (agent A), `AuroraGeodePartCodes.swift` (B), `AuroraGeodeShading.swift` (C). Everything
 here is **proposed**; nothing has been compiled. Values and formulas are those of [spec.md](../spec.md) §Input schema,
 §Surface classes and §Step shares; only what the spec leaves open is fixed here. (R1), (R2), (R3), (R5) and (R6) mark
-points that follow the plan's recommendation and change if the lead rules otherwise. GLSL: [shaders.md](shaders.md).
-Reason code of every refusal: `r3-g23.look`. Every public declaration gets a `///` comment with range, cost and
-determinism.
+points ruled at the plan step (spec §Session 2026-12-27, plan). GLSL: [shaders.md](shaders.md). Reason code of every
+refusal: `r3-g23.look`. Every public declaration gets a `///` comment with range, cost and determinism.
 
 ## Look values
 
@@ -45,8 +44,9 @@ radius 0.45, frame drop 0.10 (R1).
 
 Every line ends in one LF. Numbers use `LookEncoding`; the two integers are written as integers. The six lines hold 2,
 33, 162, 162, 162 and 158 fields. The model's digest is
-`346e1aa9b8345dd952058ebfc88ab03dd945f745ec4d15f7cce523bf1bb3a4b3`. It changes when a ruling removes or adds a constant;
-R2 and R3 change formulas only and leave it as it is.
+`346e1aa9b8345dd952058ebfc88ab03dd945f745ec4d15f7cce523bf1bb3a4b3`. It holds the constants of R1 (frame drop) and R5
+(glass albedo); R2, R3 and R6 change formulas only. The lamp albedo 0.30 and the cores of pins and dots and the tint
+shares 0.35, 0.5 and 0.8 are not encoded (spec §Input schema).
 
 ## Refusal order
 
@@ -123,11 +123,14 @@ public enum AuroraGeodePartCodes {
 /// A step: the shared blend of older (0) and newer (1) and its three window shares.
 public struct AuroraGeodeStep: Sendable, Equatable {
     public let blend: TickBlend
-    public init?(frame: Int, length: Int, undo: Bool)                // nil: cut
+    /// nil means a cut: `length` below 20 or `frame` outside 0 … length.
+    public init?(frame: Int, length: Int, undo: Bool)
     public var older: Double { get }                                 // r = 1 − window(p, 0, 0.25)
     public var travel: Double { get }                                // m = window(p, 0.25, 0.75)
     public var newer: Double { get }                                 // g = window(p, 0.75, 1)
     public var showsNewer: Bool { get }                              // p ≥ 0.5
+    /// The one camera of play, steps and safety draws (R3); equal for every setting of `level`.
+    public static func levelCamera(_ level: AuroraGeodeLevel, aspect: Double = 1) -> OrbitCamera
 }
 /// One light's pose: place, turn of its drawn fan, growth of its rods, and which fan is drawn.
 public struct AuroraGeodeLightPose: Sendable, Equatable {
@@ -150,22 +153,28 @@ shorter turn in eighths (4 for a half turn, counter-clockwise), the older fan is
 (m − 1) · turn; an unchanged light has growth 1 and turn 0. **Step length.** The blend is `TickBlend(from: 0, to: 1)`,
 for an undo `from: 1, to: 0`; both give the same p at mirrored frames.
 
-**Cut instead of a step** when level fingerprint, tier or detail row differ, when N = 0, or under Reduce Motion.
+**Cut instead of a step** when level fingerprint, tier or detail row differ, when N = 0, when a given length is 1 … 19,
+or under Reduce Motion. The cut goes to the snapshot the step was going to: the newer one, or the older one in an undo.
+
+**Verdict in a step.** `AuroraGeodeVerdictState` holds kind, lane and share: r of the older verdict for p < 0.5, g of
+the newer one from there on, 1 at rest and when both verdicts are equal. Frame and plate scale by it. The ring keeps its
+size and has the luminance 0.05 + (ringLevel · breath − 0.05) · share. At share 0 nothing is drawn and no lane is named,
+so a mark is dark only while its plate is drawn.
 
 **Dots.** Around the light's centre, height 0.84, offset o = 0.09: one (0, 0); two (−o, +o), (+o, −o); three these two
 and (0, 0); four (±o, ±o), as (x, z). Pip j takes entry j. At 1,024 px ag-081 shows 41, 41 + 42 and 37 + 38 + 40 px in
 separate regions (M); three dots stand about 2 px apart there.
 
-**Camera (R3).** `AuroraGeodeStateUniforms` holds no camera. The level camera is
-`SphereFraming.authoredCamera(centre: (0, top ÷ 2, 0), radius: hypot(bed radius, top ÷ 2))` with yaw 0 and pitch 1.0 as
-in the scene compiler, top = max(1.225, 0.99 + 0.10 · (lights − 1)).
+**Camera (R3).** `AuroraGeodeStateUniforms` holds no camera. `AuroraGeodeStep.levelCamera` is
+`SphereFraming.authoredCamera(centre: (0, top ÷ 2, 0), radius: hypot(bed radius, top ÷ 2), aspect: aspect)` with yaw 0
+and pitch 1.0 as in the scene compiler, top = max(1.225, 0.99 + 0.10 · (lights − 1)).
 
 ## Swift surface: `AuroraGeodeShading.swift`
 
 `enum AuroraGeodeShading` holds the constants and one `static func` per class: `bed`, `slab(…, trace:, colour:,
 facetDistance:)`, `pane(facet:)`, `pin`, `dark`, `badge(band:weight:)`, `source`, `rod(band:share:)`, `sign(band:)`,
-`bead(band:)`, `aurora(band:height:)`, `stray(band:)`, `ring`, `frame`, `plate`; `curtain(…) -> (colour, opacity)` with
-the encoded colour, `over(front:opacity:back:)`, `backdrop(at:)`, `encoded(_:)`, and the vertex twin
+`bead(band:)`, `aurora(band:height:)`, `stray(band:)`, `ring(share:)`, `frame`, `plate`; `curtain(…) -> (colour,
+opacity)` with the encoded colour, `over(front:opacity:back:)`, `backdrop(at:)`, `encoded(_:)`, and the vertex twin
 `moved(position:kind:code:states:)`. All take the look, palette, variety and beat in one `AuroraGeodeShadeInputs` value.
 
 - **Slab (R2)**: cap(glass + t · line · traceCore · trace colour, 0.04 + 0.06 · t · line).
@@ -184,6 +193,8 @@ the encoded colour, `over(front:opacity:back:)`, `backdrop(at:)`, `encoded(_:)`,
 | turns by 1 or 2 eighths; half turns | 53; 19 |
 | step lengths 22 … 27 | 12, 18, 24, 20, 24, 2 levels |
 | least contrast, matched and dark, frame dropped | 3.24, 2.43 (over a beat 3.17, 2.43; on 390 × 844 3.75, 2.41) |
+| the same, level camera | 3.24, 2.43 (over a beat 3.18, 2.43; on 390 × 844 3.75, 2.41) |
+| line contrast at a trace's centre, causticGlow 0.8, 1.0, 1.2 | tiers 0, 1: 1.24, 1.32, 1.40; tier 2: 1.15, 1.19, 1.24; tier 3: 1 |
 | largest red share of a class colour; warning tint | 0.682; 0.611 |
 | overlaps in the order study, wrong ones | 35,367, 0 |
 | base light on a flat top; with the sibling key | 0.809; 0.070 |

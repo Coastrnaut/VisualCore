@@ -1,7 +1,7 @@
 # Contract: SnowflakeFoundryCore curriculum and compiler (R03-G24-03)
 
-Proposed at plan (2026-12-26); names are frozen by the lead before agents start (tasks T-002) and every name below is
-verified against the installed code at implement. Modelled on Phase Garden's installed curriculum (R03-G21-03,
+Planned and installed on 2026-12-26; every name below was verified against the installed code. Modelled on Phase
+Garden's installed curriculum (R03-G21-03,
 `PhaseGardenCurriculum.swift`, `PhaseGardenCompiler.swift`), with Snowflake Foundry's rules and solver (R03-G24-01/02)
 and the shared helpers of VisualCoreSimulation. Every declaration carries `///` docs; `check_documented_api.py` must
 report 0 undocumented.
@@ -32,7 +32,7 @@ report 0 undocumented.
 - VisualCoreMath: `HexCell` (`rotated(by:)` :59), `RingTurns.wrapped(_:count:)`, and `HexSymmetry` (contract
   `hex-symmetry.md`; Branch A installs it, Branch B finds it installed).
 
-## Public declarations (proposed)
+## Public declarations
 
 69 new lines, 136 → 205 by `check_public_api.py --packages Packages/ExperiencesRound03/SnowflakeFoundry`: counted at
 analyze on a stub of this contract that compiled against the shared helpers. `documented-decls` reads the final count.
@@ -163,6 +163,13 @@ candidate's rejection reason, or with "idea" when the level does not use the rec
 idea of the band's position-1 recipe. Moves end at 6 and slack at 10, so every budget is at most 16 and needs no check
 against the level's 40.
 
+**Refusals outside the manifest.** `compileBand` and `compileSlot` with a band outside 0 … 4 throw
+`shape(band:reason: "band")`; `compileSlot` with a slot outside 2 … 19 and `placed` with an index outside the entry's
+band throw `shape(band:reason: "position")`; `authoredEntry` with an index outside the recipes throws
+`recipe(index:reason: "band")`. Each has a test. `placed` also throws `manifest("variety")` without a variety record and
+`recipe(index:reason: "invalidLevel")` for a refused level, and `entry` throws "invalidLevel" or "noContrast"; the
+standard manifest reaches none of these three.
+
 ## Internal surface (module-internal; tests use `@testable import SnowflakeFoundryCore`)
 
 ```swift
@@ -252,8 +259,9 @@ from 0 as the code does.
 
 - `SnowflakeFoundryCompilerTests.swift` (agent E): draw order on hand-built `SeededRandom` states (the first drafts of
   research D3, `PROBE compiler-first-draft`); every draw taken for a one-value range; the counter equals a plain
-  enumeration through `SnowflakeFoundryMould.physicalJudge` on carrier levels for 200 seeded non-`bare` drafts in six
-  cases (45 each in bands 1 … 4, 20 in band 5 as two cases of ten). The carrier has no lock and start `000000`, which
+  enumeration through `SnowflakeFoundryMould.physicalJudge` on carrier levels for 200 seeded non-`bare` drafts in
+  seven cases (45 each in bands 1 … 3, 23 and 22 in band 4, 20 in band 5 as two cases of ten). The carrier has no lock
+  and start `000000`, which
   grows nothing and so never solves: no draft is skipped. `physicalJudge` builds a lattice per call, which costs about
   as much as 9 … 11 ticks of growth (analyze, research D8), so band 5's 14,580 calls take about 8 s serial, 4 s per
   case; a case above 10 s serial is halved by draft range; the repair's choice and tie rule; the walk carrier is valid

@@ -2,7 +2,7 @@
 
 All values are immutable `Sendable` structs or enums, integers only except the variety record. Signatures:
 [contracts/compiler.md](contracts/compiler.md), [contracts/hex-symmetry.md](contracts/hex-symmetry.md),
-[contracts/catalog-resource.md](contracts/catalog-resource.md). Every new type here is proposed.
+[contracts/catalog-resource.md](contracts/catalog-resource.md). Every type here is installed.
 
 ## Existing types used (committed, unchanged)
 

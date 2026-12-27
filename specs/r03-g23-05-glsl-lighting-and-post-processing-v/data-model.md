@@ -18,20 +18,22 @@ All types are proposed immutable values unless marked; declarations in [contract
 | `AuroraGeodeStep` | blend | older 0, newer 1; r, m, g derived |
 | `AuroraGeodeLightPose` | x, z, cosine, sine, growth, newer | unchanged light: (its place, 1, 0, 1, true) |
 | `AuroraGeodeStateUniforms` | lanes, poses, paths, verdict | from records, level and step only |
-| `AuroraGeodeVerdictState` | kind (none, ring, frame, plate), lane, share | share 1 at rest and for a ring in both snapshots |
+| `AuroraGeodeVerdictState` | kind (none, ring, frame, plate), lane, share | share 1 at rest and for an equal verdict in both snapshots; kind none at share 0 |
 | `AuroraGeodeLitDrawing` (class, main actor) | scene cache, coded copies, states, look, beat, step, camera, reasons | owns every GPU object through the shared lifecycle |
 
 ## Derived values
 
 | Value | Formula | Bounds |
 |---|---|---|
-| N | max(20, round(transitionFrames ÷ shimmerPace)), or 0 | 22 … 27 |
+| N | max(20, round(transitionFrames ÷ shimmerPace)), or 0; a given length of 1 … 19 cuts | 22 … 27 |
 | beat period | round(beatPeriod ÷ shimmerPace) | 218 … 267; stored 218 … 266 |
 | r, m, g | windows of p: 1 − (0 … 0.25), (0.25 … 0.75), (0.75 … 1) | r and g never both above 0 |
 | rod length | 0.45 + (full − 0.45) · growth | 0.45 … full; full at least 0.7071 |
 | curtain opacity | (0.10 + 0.80 (1 − v)^2.5) · shimmer gain · weight | 0 … 0.90 |
 | badge level | 0.25 + (0.70 · breath − 0.25) · w | 0.25 … 0.735 |
 | slab cap (R2) | 0.04 + 0.06 · t · line | 0.04 … 0.10 |
+| ring level | 0.05 + (0.66 · breath − 0.05) · share | 0.05 … 0.693 |
+| bead scale, trace weight | changed light: r while p < 0.5, then g; else 1 | 0 … 1 |
 
 ## State of a lane
 
@@ -47,5 +49,6 @@ All types are proposed immutable values unless marked; declarations in [contract
 ## Relationships and lifetime
 
 A snapshot belongs to the scene cache; the drawing holds at most two (older, newer). Coded copies are keyed by the
-scene's part key; the union parts by both aurora masks and the curtain permutation. A setting change ends a running step
-at its newer snapshot, then starts the new one. All copies and GPU objects go on `releaseGPU`.
+scene's part key; the union parts by both aurora masks and the curtain permutation. A new request ends a running step at
+the snapshot it was going to (the older one in an undo), then starts the new one. All copies and GPU objects go on
+`releaseGPU`.

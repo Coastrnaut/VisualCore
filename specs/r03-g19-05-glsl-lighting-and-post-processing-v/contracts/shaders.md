@@ -2,9 +2,8 @@
 
 Internal `enum PendulumTimeglassShaders` (tests use `@testable import`). GLSL ES 3.00 bodies; no `#version` line (the
 shared `ShaderLibrary` writes it), no `vc_` definition (row `pt-no-vc-copy`), every constant interpolated from
-`TimeglassShading` through `GLSLLiteral`. **Proposed**, except the `vc_*` functions, which exist (`vc_litLevelled` comes
-with R03-G17-05's lift). The Swift members were compiled at analyze for the iOS simulator with short GLSL texts; the
-GLSL below has not been compiled by any tool. Row 26 is its first proof.
+`TimeglassShading` through `GLSLLiteral`. Implemented on 2026-12-26 and proved by row 26 on iOS 27.2;
+`vc_litLevelled` came with R03-G17-05's lift.
 
 ## Programs
 

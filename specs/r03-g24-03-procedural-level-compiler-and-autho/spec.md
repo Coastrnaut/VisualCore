@@ -397,8 +397,8 @@ caught by a test.
   split by level or attempt ranges (the full probe of 1,000 attempts per band runs as 13 range cases, research D9).
   Per level the work is bounded by arithmetic: at most 729 growths for the count, each at most 8 ticks × 127 cells × 6
   neighbours (about 6,100 neighbour reads), so at most about 4.4 million reads per level, and at most 1,093 solver
-  nodes; the whole compile is estimated at about 33 s serial in a debug build, band 5 about 31 s of it (research D2,
-  D8), so no test case compiles the whole catalog.
+  nodes; the whole compile takes about 32 s serial in a debug build, band 5 about 27 s of it (`recompile-measure`), so
+  no test case compiles the whole catalog.
 - The compile is recompiled byte for byte in host tests: nine cases, one for each of bands 1 … 4 and five slot ranges
   of band 5 (research D8), through `CurriculumBandFiller.fillOne`. A write path that compiles
   the whole catalog only under `VC_WRITE_CURRICULUM=1`, as a tool run alone in the foreground bounded by `timeout
@@ -530,7 +530,7 @@ hash (the commit a check ran on, the pinned digest) and simulator xcresult (iOS 
 render screenshots are not applicable (this feature draws nothing; they belong to the scene features of R03-G24); signed
 device samples come only after ImplementationLock-100. A ticked box is never evidence by itself.
 
-## Proposed files (not yet built)
+## Files
 
 - `Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundryCurriculum.swift` (manifest, bands, ideas,
   error, entry).
@@ -552,7 +552,7 @@ device samples come only after ImplementationLock-100. A ticked box is never evi
 ## Assumptions
 
 The R03-G24-01/02 rules and solver are final. The Swift compiler mirrors the plan's model's draw order exactly.
-Counts are the plan's model's and times are estimates; both must be measured in Swift.
+The plan's model gave the counts and estimated the times; Swift confirmed the counts and measured the times.
 
 ## Dependencies
 

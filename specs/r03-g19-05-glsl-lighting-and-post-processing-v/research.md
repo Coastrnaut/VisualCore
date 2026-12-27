@@ -65,7 +65,9 @@ There is no experience core, no `qualityTiers` and no package manifest for this 
   0.22); the cube is steel and has no film. The model swept 240, 360 and 480 nm and no cap broke. Checked at checklist
   over the sphere with the height mapping: 240, 360 and 480 nm at y 0.40, 0.62 and 0.84; luminance on the visible half
   0.1259 … 0.25 (tiers 0, 1), at least 0.0908 (tier 2) and 0.0185 (tier 3).
-- **Probe results (fill at implement)**: …
+- **Probe results (2026-12-26)**: 407,978, 316,058, 245,634 and 190,818 coded vertices on rows 0 … 3 over 200 scenes, 0
+  mismatches; the echo band is one tick on every row (113,028 and 72,948 echo vertices); the camera changed at 0 of 40
+  ticks; the deformed centres stay within 0.3256 px; glow band 0.0223 … 0.0527 at 1,024 px and 0.0073 … 0.0299 at 512.
 
 ## D4 — Vertex deformation (clarify Q2, Q4)
 

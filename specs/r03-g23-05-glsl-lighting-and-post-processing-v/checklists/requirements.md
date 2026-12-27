@@ -7,7 +7,7 @@
 **Feature**: [spec.md](../spec.md)
 
 A ticked item was checked by the drafting agent on the text of spec.md; the lead repeats the check before installing it.
-One item is open until the clarify step has ruled.
+No item is open: the clarify step ruled O1 … O5 and the plan step R1 … R6 (2026-12-27).
 
 ## Content Quality
 
@@ -64,9 +64,9 @@ Result: 16 of 16 items ticked (the last one after clarify, 2026-12-27).
 
 ## Notes
 
-- The (C) figures come from a drafting model that is not stored in this directory. The plan's own model must re-derive
-  them before a test relies on one.
-- That model ignores what rods, lights, dots, panes and the verdict's plate hide of a badge. The plan's model adds them;
-  if a badge then misses its limit in SC-003, the finding goes to the lead before a test is written.
-- The glow band of SC-007 is a sibling bound, not a prediction: only the lower part of a curtain glows. If it misses
+- The (C) figures come from a drafting model that is not stored in this directory. The plan's own model derived every
+  accepted one again (research.md); its figures are marked (M).
+- That model ignores what rods, lights, dots, panes and the verdict's plate hide of a badge. The plan's model added
+  them: the verdict's frame hid its own badge, and R1 lowers it. Now no badge misses its limit.
+- The glow band of SC-007 is a sibling bound; the model predicts 0.026 … 0.033 against 0.02. If the simulator misses
   0.02, the value is explained and no level is raised without a ruling.

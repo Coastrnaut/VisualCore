@@ -1,6 +1,6 @@
 # Contract: the stored catalog (R03-G25-03)
 
-Resource `GeodeLocksmithCurriculum.json` (proposed), schema 1, in
+Resource `GeodeLocksmithCurriculum.json`, schema 1, in
 `Packages/ExperiencesRound03/GeodeLocksmith/Core/Resources/`, written only by the `writeCurriculum` tool run and read
 only by `GeodeLocksmithCurriculum.load()`.
 

@@ -19,9 +19,10 @@ through `migration_ledger.py run-check`. `<export>` is defined in plan §Simulat
 4. **Simulator** (rows 21 … 24): build once in the export; push only after it passed. Then look (13 and 5 tests),
    readable (1) and safety (11), without the write switch.
 5. **Stills** (rows 25 … 28): set `TEST_RUNNER_VC_WRITE_STILLS` in that shell to the export's
-   `docs/apps/aurora-geode/stills-lit/ios27` and run `AuroraGeodeLitStillTests` alone (4 tests). Copy the PNGs, write
-   `SHA256SUMS`, compare with limit 0.
-6. **Look at the five stills** at full size and at the two unsolved scenes of the log; one sentence each:
+   `docs/apps/aurora-geode/stills-lit/ios27` and run `AuroraGeodeLitStillTests` alone (4 tests). Copy the five PNGs by
+   name, write `SHA256SUMS`, compare with limit 0.
+6. **Look at the five stills** at full size and at the two unsolved scenes, which the write switch leaves in the export
+   as `ag-001-start.png` and `ag-082-start.png`; one sentence each:
 
    | Still | Must be readable |
    |---|---|
@@ -47,9 +48,11 @@ out bevels; a larger difference is explained first.
 
 - A different look digest: compare `lines()` line by line with the model's `aglook.lines()`; do not pin.
 - A dark badge below 2.4 : 1 at a start scene: the frame has not dropped (R1).
-- Curtains that shift during a step: the still camera is used instead of the level camera (R3).
+- Curtains that shift during a step: the still camera is used instead of the level camera (R3). A picture that shifts
+  once and sets `fallbackReason`: the flat drawing has its own camera.
 - A curtain brighter from behind: the order is reversed. A curtain that blinks: its lane is missing in the union.
 - Three dots counted as one region: the draw has smoothing or the size is not 1,024 px.
+- Rows 1 and 28 fail at once: `<base>` is older than the stored flat stills.
 - A bed that looks like a dome: the mesh normals are used on its top.
 
 ## Device note

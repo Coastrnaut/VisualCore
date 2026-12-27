@@ -289,8 +289,10 @@ pins, which stay equal.
   … 2); beamCore (0 … 4); pointerCore, badgeCore (0 … 1); tailLevel (0 … 0.5); filmMin, filmMax (100 … 800),
   "filmOrder"; filmIndex (1.2 … 2.0: `SurfaceShading.thinFilm` refuses outside it while `vc_thinFilm` clamps, so a wider
   range would split the twins); filmShare (0 … 1); pulseLength (0.05 … 1), pulseAmplitude (0 … 0.5), rhythmAmplitude (0
-  … 0.3), "amplitudeSum" (≤ 0.8); beatPeriod (60 … 720); backdrops per palette (`backdrop.<palette>.` prefix, then any
-  channel above 0.05; a number of palettes other than five is "backdrops" with that number, checked before them); glow
+  … 0.3), "amplitudeSum" (≤ 0.8; cannot fire, because the two ranges end there); beatPeriod (60 … 720); backdrops per
+  palette (`backdrop.<palette>.` prefix, then any
+  channel above 0.05, then `outer.r`, `outer.g`, `outer.b`, `radius` or `falloff` unlike the first palette's; a number
+  of palettes other than five is "backdrops" with that number, checked before them); glow
   (`glow.` prefix, soft start above 0.25, intensity ≤ 1.5). Variety (`OrchardVariety`):
   "variety.fruitGlow" 0.8 … 1.2, "variety.glassSheen" 0.85 … 1.15, "variety.beamPulse" 0.9 … 1.1. Codes:
   `.codes(part:)`; knots: `.knots(beam:)`.

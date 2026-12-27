@@ -842,7 +842,7 @@ an API baseline update and the reference regression.
   measurement.
 - The gate is sealed and recorded; README.md and `docs/automatedtesting.md` updated with the record.
 
-## Proposed files (not yet built)
+## Files
 
 - `Packages/ExperiencesRound03/WavefrontWeaver/Scene/WavefrontWeaverLook.swift`: look, palettes, variety, table,
   digest, refusals.
