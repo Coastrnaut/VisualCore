@@ -185,8 +185,8 @@ used for is a proposal until implement.
 Decided by the lead under the owner's standing delegation, each as the draft recommended.
 
 - Q1: How large are the dials and where do they stand? → A: two rows, pitch P as in D5, so neighbouring dial centres are
-  at least 44.4 points apart on a 390 × 844 screen for every legal sky and layer count. Accepted cost: with four layers
-  on a 12 × 12 sky a cell is only 8.6 points wide; the player can zoom, and the sky needs no exact touch. Rejected: a
+  at least 44.7 points apart on a 390 × 844 screen for every legal sky and layer count. Accepted cost: with four layers
+  on a 12 × 12 sky a cell is only 8.48 points wide; the player can zoom, and the sky needs no exact touch. Rejected: a
   fixed pitch of 2.4 (dials as near as 28.3 points); one row with both dials as rings round one centre (two controls in
   one place).
 - Q2: Upright instrument or flat table? → A: upright as in D1, shared camera unchanged; Polar Waveglass already turns
@@ -212,7 +212,7 @@ stood upright as in D1.
 | Kind | What the player sees | Shared primitive | New here |
 |---|---|---|---|
 | `board` 0 | the sky board (W + 1) × (H + 1), z −0.10 … 0; the console board n·P × 2 P below it, 0.10 apart; the foot on the ground below, max(W + 1, n·P) × 0.10, z −0.60 … 1.00 | `LatticeLayout.bed` (margin 0.5) up; `Mesh.extrusion`, twice | sizes |
-| `frame` 0 | the frame that carries the gratings: 4 corner posts of 0.04 toward the player and 4 thin rails of 0.025 per layer, 0.42 outside the sky's half size | `Mesh.capsule` | sizes |
+| `frame` 0 | the frame that carries the gratings: 4 corner posts of 0.04 toward the player and 4 thin rails of 0.025 per layer, 0.42 outside the outermost sky points (sizes in contracts/scene.md §3) | `Mesh.capsule` | sizes |
 | `marks` 0 | the target pattern on the board: a round ring (0.30 … 0.38) per target, a four-cornered frame (0.30 … 0.40) per forbidden point, z 0 … 0.05 | `Mesh.band` (ring segments, or 4) up | sizes |
 | `field` 0 | the interference field: a square post of 0.16 at every sky point, 0.03 + 0.03 c high, c the number of layers that light it | `Mesh.extrusion` | the height rule |
 | `grating` k | layer k: its bars (0.09 wide, 0.04 deep), a ball of 0.07 at every lit point, its glyph tag of 0.16 at the left | `Mesh.extrusion`; `Mesh.beads` with `.sphere`; `MeshOutline.glyphShape` | the bar rule D3 |
@@ -522,7 +522,8 @@ in the curriculum is a `field` of 3,456 vertices (144 posts).
   3; 9 … 15 parts per scene. The least scenes on row 3 are the starts of mo-004 and mo-015 (2,487). The digest over
   the 200 records texts, start before target in catalog order, is `0fd8ae84…`.
 - **Witnesses on tier 3:** 491 scenes, 2,905,432 vertices, the largest again mo-082's target. Distinct keys per row:
-  691 gratings, 691 dials, 491 fields and 324 star sets, 2,197 in all and at most 33 in one level, so 132 cache
+  691 gratings, 691 dials, 491 fields and 333 star sets (324 distinct star texts), 2,206 in all and at most 33 in one
+  level, so 132 cache
   entries on four rows.
 - **Memory:** at 64 bytes per CPU vertex and 12 per triangle the rules bound at row 0 is 3,082,288 bytes and mo-082's
   target 1,392,576 bytes. The cache keeps its shared limit of 32 MiB, with 256 entries.
@@ -547,8 +548,9 @@ in the curriculum is a `field` of 3,456 vertices (144 posts).
   judgement solved:2
   ```
 
-- **Dial distances** (390 × 844 points, shared first view, least distance of two dial centres): over all skies 46.8,
-  45.1 and 44.4 points for 2, 3 and 4 layers; over the curriculum 48.3, 45.1 and 44.4. A phone held sideways does not
+- **Dial distances** (390 × 844 points, shared first view, least distance of two dial centres): over all skies
+  47.60, 45.76 and 44.70 points for 2, 3 and 4 layers; over the curriculum 49.67, 45.76 and 44.70. A phone held sideways
+  does not
   reach 44 points with any of the options, so R03-G22-06 needs its panel controls there.
 - **Scene digests** are unknown until the Swift compiler runs.
 
@@ -558,8 +560,8 @@ Found by the model in the committed curriculum. The scene tests reproduce them o
 
 1. **A crossing that is no star.** At mo-066's target `6/3,2/3,2/3` (11 × 12) lines of all three layers meet at six
    places that are not sky points, for example (1/2, 3/2) and (11/2, 13/2), beside its seven stars. A compiler that
-   puts a star where all drawn lines cross would show thirteen. Four of the 100 targets (mo-045, mo-049, mo-066,
-   mo-095) and 16 starts have such crossings. The compiler places masts on `readout.stars` only.
+   puts a star where all drawn lines cross would show thirteen. Five of the 100 targets (mo-045, mo-049, mo-066,
+   mo-077, mo-095) and 16 starts have such crossings. The compiler places masts on `readout.stars` only.
 2. **The offset with the wrong sign.** A layer lights a·x + b·y + o ≡ 0, so its lines lie at −o, not at +o. At
    mo-001's target `4/1,0/0` the horizontal lines of layer 0 pass rows 2 and 5; with the sign turned they pass rows 1
    and 4, and the solved sky would look like `missing:0.2`. In 84 of the 100 targets the turned sign gives a sky that
@@ -606,8 +608,9 @@ snapshot.
 - Stills: mo-001, mo-021, mo-041, mo-061 and mo-081 (the first level of each band) at their target settings, tier 0,
   256 × 256, drawn off screen through the shared render host with `PartMeshDrawing`, black clear colour and
   `SphereFraming.authoredCamera`.
-- Estimated bounding radii are 7.1, 8.3, 9.3, 10.2 and 16.5, so one world unit is about 14.2 … 6.1 px and a bar 1.3 …
-  0.6 px wide. The coverage reference is the CPU projection of the same meshes (`ProjectedCoverage`), so thin bars
+- The model's bounding radii are 6.845, 8.118, 9.032, 9.946 and 16.416, so one world unit is about 14.7 … 6.1 px and a
+  bar 1.33 … 0.55 px wide. The coverage reference is the CPU projection of the same meshes (`ProjectedCoverage`), so
+  thin bars
   count on both sides alike. The plan measures the radii.
 - Colour roles (linear RGBA, for this gate): board (0.08, 0.10, 0.16, 1), frame (0.45, 0.42, 0.36, 1), marks (0.95,
   0.80, 0.40, 1), field (0.30, 0.38, 0.55, 1), gratings (0.55, 0.75, 0.95, 1), dials (0.70, 0.66, 0.52, 1), stars

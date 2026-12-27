@@ -1,0 +1,76 @@
+# Quickstart: R03-G22-04 — verify the Moire Observatory scene
+
+Run from the repository root. Row numbers are those of plan.md §Run-checks; the lead records each row through
+`python3 scripts/migration_ledger.py run-check --gate R03-G22-04 --name <name> -- <argv>`.
+
+## 1. The model
+
+```bash
+python3 -I -B .autonomy/private/lead-scripts/g2204/run_all.py
+```
+
+Expected last lines, after about 20 s:
+
+```text
+probe lines 354, SHA-256 29ae04731107f0055b7eae352e2c298c1396d50f436cf92a42f37438b1130ed4
+PASS 80 FAIL 0 DIFF 15
+```
+
+`--write` stores `out.txt` and `probe.txt` beside the script. The 15 DIFF lines are the figures of research §2.
+
+## 2. The star outline and its callers
+
+```bash
+timeout 540 swift test --package-path Packages/VisualCore --filter MeshOutlineStarTests
+python3 scripts/check_public_api.py
+timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardSceneTests
+timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsSceneTests
+```
+
+Expected: the API baseline grew by one line; both games pass with unedited pins. Then rows 14 and 15.
+
+## 3. The scene
+
+```bash
+timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatorySceneProbeTests
+timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatorySceneTests \
+    --skip MoireObservatoryScenePinSetTests
+timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatorySceneTests
+```
+
+The second command prints five lines `PROBE scene-digest mo-0?1 <hex>`. They are pinned after two agreeing runs with
+exit 0. Compare the probe with the model in a shell step; no output means equal:
+
+```bash
+grep -a '^PROBE ' .autonomy/logs/migration/R03-G22-04.probe-r2.log \
+    | grep -v -e '^PROBE compile-ms ' -e '^PROBE scene-digest ' | sort > <scratch>/swift-probe.txt
+sort .autonomy/private/lead-scripts/g2204/probe.txt | diff <scratch>/swift-probe.txt -
+```
+
+## 4. CI group
+
+Row 27 with the filter that ci.yml holds at that moment. Above 432 s: a recorded warning. Above 459 s: the move to
+group h with rows F1 and F2.
+
+## 5. Simulator and stills
+
+Commit, export, clone the ANGLE frameworks, warm up, then rows 29, 30 and 31 (plan §Simulator route). Look at each still
+for the three points of the pre-mortem. iOS 26.5 is X-R03-G22's.
+
+## 6. Close
+
+Rows 32 … 51, converge until nothing is appended, `python3 scripts/planning_index.py build`, row 52 last, seal, and
+record after R03-G22-03 is recorded.
+
+## Measured values (filled at implement)
+
+| Value | Result |
+|---|---|
+| Scene digests mo-001, mo-021, mo-041, mo-061, mo-081 | after `host-scene` |
+| Tests in the scene suites, seconds | after `host-scene` |
+| Probe lines equal to the model | after `probe-r2` |
+| Group g, seconds | after `ci-mirror-g` |
+| Digests on iOS 27.2 | after `sim-27-x` |
+| Coverage of the stills | after `sim-27-x` |
+| Public declarations | after `documented-decls` |
+| Compile time of mo-082's target, release | after `compile-time` |
