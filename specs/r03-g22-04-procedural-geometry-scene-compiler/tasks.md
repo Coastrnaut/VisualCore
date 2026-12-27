@@ -728,7 +728,7 @@ and the frames are kept as PNGs with their SHA-256.
   - Expected: row 28a prints nothing; 41 scene-target and 4 still tests; five scene digests equal the pins; the log's
     distinct promised lines equal `probe.txt` (left out: `compile-ms`, `scene-digest`, `still`, `still-coverage` and
     `still-without` lines); 10, 12, 12, 13 and 14 renderers; coverage at least 95 %, stray at most 2 %; no PNG written.
-    Pixels without a kind: at least 100 for `grating` (predicted 462 … 877), at least 10 otherwise (least predicted 19,
+    Pixels without a kind: at least 100 for `grating` (predicted 463 … 869), at least 10 otherwise (least predicted 18,
     `stars` at mo-081). A number below its bound is a finding to trace, never a bound to lower.
   - Check: `export-equal` (row 28a): `git diff --no-index --exit-code --stat
     Packages/ExperiencesRound03/MoireObservatory <export>/Packages/ExperiencesRound03/MoireObservatory`.
