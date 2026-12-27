@@ -9,7 +9,8 @@ Last updated: 2026-12-26 (R04-F03 Round 4 math audit and four exact kernels with
 R03-G17-03, R03-G20-03 and R03-G21-03 curricula, R03-G20-03 with the `CellGrid.stepImage` and `ShuttleStep.starts`
 lifts, R03-G21-03 with `IndexPermutations`; R03-G19-02, R03-G20-02, R03-G21-02, R03-G22-02, R03-G23-02, R03-G24-02 and
 R03-G25-02 solvers, two block-search lifts and the unit-cost dial search; R03-G16-04, R03-G17-04, R03-G18-04 and
-R03-G19-04 scenes, `Mesh.sectorRing`, `MeshOutline.hueGlyph`, `LatticeLayout` and `MeshOutline.glyphShape`; R03-G16-05's
+R03-G19-04 scenes, `Mesh.sectorRing`, `MeshOutline.hueGlyph`, `LatticeLayout` and `MeshOutline.glyphShape`; R03-G16-06's
+touch input, R03-G21-04's scene with `Mesh.beads` and R03-G22-03's curriculum; R03-G16-05's
 GLSL look and `LitShading.lamp`; Polar Waveglass and Color Vaults in CI group d, Photon Orchard, Aurora Geode, Snowflake
 Foundry and Geode Locksmith in group a, Pendulum Timeglass in a new group e; group c at 398 s, group e at 143 s, group a
 at 335 s).
@@ -1287,6 +1288,35 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
     `compare_stills.py` (`stills-compare-sums`, worst 0/255).
   - CI: `ci-mirror-d` took 442.8 s locally, inside the 432 … 459 s warning band, so nothing moved; the next group-d
     feature measures the group before adding suites.
+- **Touch, keys and a highlight on a lit game; frames are drawn at display scale** (R03-G16-06, 2026-12-26).
+  - Host: `ColorVaultsInteractionTests` (39 tests) prints `PROBE cv-interaction-digest`; the simulator prints the same
+    digest. Ten `PROBE` lines are compared between host and simulator. Four of them print a dictionary, whose order
+    Swift changes per process, so their entries are sorted before the comparison; new probes print sorted lists.
+  - Simulator from a `git archive` export outside ~/Documents: `sim-build-27-x` (build only), then `sim-27-x-r2` with
+    `ColorVaultsInputTests` (9) and `ColorVaultsHighlightParityTests` (5): highlight parity at most 1/255 on 11 grids,
+    44, 32 and 31 uniform vectors for the three variant programs, nine stills, five older lit stills unchanged.
+  - Lesson: `sim-27-x` failed because one test expected a 64 × 64 frame. A hosted view is drawn at display scale (3 on
+    this simulator, 192 × 192 pixels). Tests read `frame.width`; only `RenderHost.renderOffscreen` keeps exact sizes.
+  - `check_documented_api.py` on the drawing found `LitBackdropProgram`, in use since R03-G16-05, in no README. A gate
+    that adds a shared type runs this check on its first consumer.
+- **A scene compiler over the bead and spoke lifts** (R03-G21-04, 2026-12-26).
+  - VisualCoreScenes gains `Mesh.beads` and `SpokeLayout.point` (API baseline 6,560 declarations;
+    `host-visualcore-scenes` 858 tests in 87 suites). Pendulum Timeglass forwards its echo beads and dial pointer to
+    them; `pt-unchanged` (34 tests in 3 suites) keeps its five digests.
+  - Phase Garden's scene: seven part kinds; RECORD path (`host-scene-b`, `host-scene-a2-b`, five agreeing
+    `PROBE scene-digest` values, pinned, `host-scene-r2` with 38 tests in 3 suites, `pin-set`). Two early runs failed
+    and stay on record; the reruns carry `-b`. The probe's 342 promised lines equal the Python model's.
+  - Mesh digests are values of the debug build: the optimiser changes the last bit of some sines. Pins are compared
+    only in debug.
+  - Simulator from the export: `sim-27-x` (38 + 3 tests) and `stills-27-x`; five stills in
+    `docs/apps/phase-garden/stills/ios27`. iOS 26.5 follows at X-R03-G21.
+- **A stored curriculum whose oracles are split to stay under ten seconds** (R03-G22-03, 2026-12-26).
+  - Path: `build` with a `{}` resource, `probe-full` (`VC_PROBE_FULL=1`, 1,000 attempts per band equal to the model),
+    `resource-write` (`VC_WRITE_CURRICULUM=1`, 2.6 s), `load-measure` (0.10 s for 100 levels), `recompile-measure`,
+    `oracle-measure`, two RECORD runs (`host-core`, `host-core-r2`), `pin`, `pin-set`, `host-core-r3` (175 tests in 14
+    suites, 27 s).
+  - The plain oracles walk up to 76,800 settings a level. The planned 12 ranges became 22 so that no case passes 10 s
+    serial (the longest printed 7.6 s; the whole suite 107 s with `--no-parallel`).
 - **A fourth scene compiler over a glyph-shape lift; Pendulum Timeglass moves to CI group e** (R03-G19-04,
   2026-12-26).
   - VisualCoreScenes gains `MeshOutline.glyphShape(_:circumradius:)`, the colour-free glyph outline by shape index;

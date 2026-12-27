@@ -530,7 +530,7 @@ and the fingerprint.
     Packages/ExperiencesRound03/ColorVaults/Experience`.
   - Check: `documented-api-pw-scene` (row 33): `python3 scripts/check_documented_api.py --sources
     Packages/ExperiencesRound03/PolarWaveglass/Scene`. — Verified 2026-12-26: `documented-decls` exit 0: 486 declarations (390 before, +96), 0 undocumented; the 92 distinct new names all occur in the contract or data model. `documented-api-cv-scene`, `documented-api-pw-scene` and `documented-api-cv-experience-r2` exit 0. The first `documented-api-cv-experience` (exit 1) found `LitBackdropProgram`, used since R03-G16-05, in no README; the rendering README now describes it.
-- [ ] T-R03G1606-040 (lead) Docs, with counts as the logs print them:
+- [X] T-R03G1606-040 (lead) Docs, with counts as the logs print them:
   - `README.md`: the R03-G16 row "R03-G16-06 implemented, close pending" and the date. The edit is made on a copy of
     `git show HEAD:README.md`, stored with `git hash-object -w` and staged with `git update-index --cacheinfo`; the
     same edit goes into the working tree, and foreign hunks stay unstaged;
@@ -538,7 +538,7 @@ and the fingerprint.
   - `Packages/VisualCore/README.md`: the L1 paragraph.
   - Expected: exit 0 twice. Docs commit; push.
   - Check: `docs` (row 38): `python3 scripts/validate_docs.py`.
-  - Check: `autocreator` (row 42): `python3 scripts/validate_autocreator.py`.
+  - Check: `autocreator` (row 42): `python3 scripts/validate_autocreator.py`. — Verified 2026-12-26: `docs-a2` and `autocreator` exit 0 (`docs`, exit 1, had found one mis-worded tick of R03-G24-03, since corrected); the README row and the testing entry are written; the L1 paragraph of the VisualCore README was committed with the lift.
 - [ ] T-R03G1606-041 (lead) The script tests alone, one after the other. No other build, run-check, tick, ledger write
   or agent write runs meanwhile, in this or another gate. Each takes `--timeout 900`. Expected: OK three times.
   - Check: `script-tests-a` (row 39): `python3 scripts/test_scripts.py -k '__main__.[A-L]*'`.

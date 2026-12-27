@@ -170,7 +170,7 @@ serial ("tasks"; seconds at 390 ns per cell-tick, an estimate):
   later count, so no document names an absolute figure. Expected: `api-before` PASS with "public declarations: N;
   undocumented: 0"; HEAD, the branch, the base commit of the lift under B and every foreign path are written into the
   tick; at tasks time (HEAD e7816844f) the answer is A. Check: run-checks `docs-plan` and `api-before`. After: none.
-  Refs: SC-R03G2403-008, contract `hex-symmetry.md` (branch rule), clarify Q2. — Verified 2026-12-26 at bc31ea373: `docs-plan` and `api-before` exit 0, N = 6,571 declarations, 0 undocumented. **Branch A**: `HexSymmetry.swift` is absent at HEAD and in the working tree. Foreign path: `README.md` hunks only.
+  Refs: SC-R03G2403-008, contract `hex-symmetry.md` (branch rule), clarify Q2. — Verified 2026-12-26: read at bc31ea373; `docs-plan` and `api-before` exit 0, N = 6,571 declarations, 0 undocumented. **Branch A**: `HexSymmetry.swift` is absent at HEAD and in the working tree. Foreign path: `README.md` hunks only.
 - [X] T-R03G2403-002 (Lead) Freeze the names. In a scratch copy, compile stubs of `contracts/compiler.md` (and of
   `hex-symmetry.md`) with one test file per agent, then write `<scratch>/snowflake-names.md`: the public names as in
   the contract; the internal surface as in the contract §Internal surface, `Repaired`, `Accepted`, `keyLevel`,

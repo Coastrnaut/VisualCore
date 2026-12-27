@@ -574,7 +574,7 @@ record equals the rules.
   | 44 | `manifest-none-prism-symphony` | `docs/apps/prism-symphony/package-manifest.json` |
   | 45 | `manifest-none-ripple-clockwork` | `docs/apps/ripple-clockwork/package-manifest.json` |
 
-- [ ] T-R03G2104-043 (lead) Docs, with counts as the logs print them:
+- [X] T-R03G2104-043 (lead) Docs, with counts as the logs print them:
   - `README.md`: the R03-G21 row "R03-G21-04 implemented, close pending" and the date, with the installed kind names
     (`ground`, `loop`, `pollen`, `flower`, `trail`, `cursor`, `verdict`) and suite names; still tests named as
     simulator-only. The edit is made on a copy of `git show HEAD:README.md`, stored with `git hash-object -w` and
@@ -584,7 +584,7 @@ record equals the rules.
     "Last updated";
   - `Packages/VisualCore/README.md`: the two sentences of T-010 re-read; Pendulum Timeglass named as an adopter of both.
   - Expected: exit 0. Docs commit; push.
-  - Check: `docs` (row 31): `python3 scripts/validate_docs.py`.
+  - Check: `docs` (row 31): `python3 scripts/validate_docs.py`. — Verified 2026-12-26: `docs` exit 0; README row, testing entry and the two README sentences re-read. The CI group's seconds are added with T-036.
 - [ ] T-R03G2104-044 (lead) The script tests alone, one after the other. No other build, run-check, tick, ledger write
   or agent write runs meanwhile, in this or another gate. Each takes `--timeout 900`. Expected: OK three times.
   - Check: `script-tests-a` (row 32): `python3 scripts/test_scripts.py -k '__main__.[A-L]*'`.
