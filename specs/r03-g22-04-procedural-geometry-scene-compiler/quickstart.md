@@ -72,11 +72,11 @@ record after R03-G22-03 is recorded.
 
 | Value | Result |
 |---|---|
-| Scene digests mo-001, mo-021, mo-041, mo-061, mo-081 | after `host-scene` |
-| Tests in the scene suites, seconds | after `host-scene` |
-| Probe lines equal to the model | after `probe-r2` |
-| Group g, seconds | after `ci-mirror-g` |
-| Digests on iOS 27.2 | after `sim-27-x` |
-| Coverage of the stills (outline; `PROBE still-coverage`), pixels that change without a kind (`still-without`) | after `sim-27-x` |
-| Public declarations | after `documented-decls` |
-| Compile time of mo-082's target and the records digest, release | after `compile-time` |
+| Scene digests mo-001, mo-021, mo-041, mo-061, mo-081 | `1341ed16…`, `9065bf95…`, `7b2ac1d4…`, `0cd6628b…`, `e93f2801…`; equal in `host-scene`, `host-scene-a2`, `host-scene-r2` |
+| Tests in the scene suites, seconds | 40 tests in 2 suites, 120.9 s; with the pins 41 tests in 3 suites, 114.0 s |
+| Probe lines equal to the model | 354 of 354 on macOS (`probe-r2`) and on iOS 27.2 (`sim-27-x`) |
+| Group g, seconds | 277.5 (38, 165, 41 and 175 tests); no move |
+| Digests on iOS 27.2 | equal the five pins; 41 scene and 4 still tests |
+| Coverage of the stills (outline; `PROBE still-coverage`), pixels that change without a kind (`still-without`) | drawn 100 %, stray 0 % in all five; `grating` 463 … 869 (mo-081: see the log), least 18 (`stars` at mo-081) |
+| Public declarations | 289, 0 undocumented |
+| Compile time of mo-082's target and the records digest, release | 21.609 ms (limit read against: 50 ms; estimate 15 ms); the records digest holds in release |

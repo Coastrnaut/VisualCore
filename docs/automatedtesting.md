@@ -11,11 +11,11 @@ R03-G17-03, R03-G20-03 and R03-G21-03 curricula, R03-G20-03 with the `CellGrid.s
 lifts, R03-G21-03 with `IndexPermutations`; R03-G19-02, R03-G20-02, R03-G21-02, R03-G22-02, R03-G23-02, R03-G24-02 and
 R03-G25-02 solvers, two block-search lifts and the unit-cost dial search; R03-G16-04, R03-G17-04, R03-G18-04 and
 R03-G19-04 scenes, `Mesh.sectorRing`, `MeshOutline.hueGlyph`, `LatticeLayout` and `MeshOutline.glyphShape`; R03-G16-06's
-touch input, R03-G20-04's, R03-G21-04's and R03-G23-04's scenes with `Mesh.beads`, R03-G22-03's and
+touch input, R03-G20-04's, R03-G21-04's, R03-G22-04's and R03-G23-04's scenes with `Mesh.beads` and `MeshOutline.star`, R03-G22-03's and
 R03-G23-03's curricula; R03-G16-07's marks and guide; R03-G16-05's
 GLSL look and `LitShading.lamp`; Polar Waveglass and Color Vaults in CI group d, Photon Orchard, Snowflake
 Foundry and Geode Locksmith in group a, Pendulum Timeglass and Time-Lock Labyrinth in group e, Aurora Geode in group h (132 s); on 2026-12-26 group a took 337 s, d 329 s,
-e 290 s and f 94 s; group c reached 455 s, so Phase Garden and Moire Observatory moved to a new group g; then c 315 s and g 150 s).
+e 290 s and f 94 s; group c reached 455 s, so Phase Garden and Moire Observatory moved to a new group g; then c 315 s and g 150 s, 277 s with Moire Observatory's scene).
 games with unchanged pins, reason-coded catalog errors, witness-built save states; R03-G05-06: shared carry flow, selection highlight, input ranges and input host adopted by
 four games with unchanged probes, a test entry with touch keys, a fixture of named parts; R03-G05-05: lit-game lifts with byte-equal probes, sheen at the edges; shared radial gradient and flash counter, disc codes in uv.x, hue by chroma angle, a
 probe of the class constants first; R03-G05-04: five shared scene helpers proven byte-identical by four pinned scene digests, a
@@ -4307,6 +4307,17 @@ other: the runner holds a lock), the experience's UI chunk and the reference reg
   point itself.
 - **`xcodebuild_package.py --only-testing` takes Target/Class only.** A Swift Testing function id
   (`Class/test()`) is refused and `Class/test` without parentheses runs 0 tests; run the whole (short) class.
+- **A lift, its callers and its first new user are three proofs** (R03-G22-04, 2026-12-26).
+  - `MeshOutline.star` came first with its own tests and the API baseline, then both callers forwarded to it with
+    unchanged pins, then the reference regression ran from a fresh clone, and only then the scene used it.
+  - Moire Observatory's scene has nine part kinds. Probe in two phases (8, then 354 lines equal the Python model), RECORD
+    path (`host-scene`, `host-scene-a2`, five agreeing digests, `host-scene-r2` with 41 tests in 3 suites, `pin-set`).
+  - `sim-27-x` (41 + 4 tests) passed at the first try: 100 % drawn, 0 % stray. A board behind thin bars fills the
+    coverage mask, so the test `everyKindReachesThePixels` leaves out one kind at a time and counts changed pixels. The
+    least is 18 (stars at mo-081). The number passes and the picture still shows the stars lost in the lattice: look.
+  - A type-check scan after a build compiles nothing. Remove the module folders first and count the objects
+    (`type-check-scan-r2`: 38 objects for 33 files).
+  - Five stills in `docs/apps/moire-observatory/stills/ios27` (simulator frames). iOS 26.5 follows at X-R03-G22.
 
 ## 6. Keeping this file current
 

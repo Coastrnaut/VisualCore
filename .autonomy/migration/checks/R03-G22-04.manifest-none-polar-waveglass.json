@@ -1,0 +1,32 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-F",
+    "-e",
+    "MoireObservatory",
+    "-e",
+    "PhotonOrchard",
+    "-e",
+    "ColorVaults",
+    "-e",
+    "VisualCoreScenes",
+    "-e",
+    "MeshOutline",
+    "--",
+    "docs/apps/polar-waveglass/package-manifest.json"
+  ],
+  "command": "git grep --no-index -L -F -e MoireObservatory -e PhotonOrchard -e ColorVaults -e VisualCoreScenes -e MeshOutline -- docs/apps/polar-waveglass/package-manifest.json",
+  "elapsed_seconds": 0.016,
+  "exit_code": 0,
+  "finished": "2026-12-27T04:51:32+00:00",
+  "gate": "R03-G22-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G22-04.manifest-none-polar-waveglass.log",
+  "log_sha256": "ea4ae2454c1775d05ab33786b3d7ecd13f2519b5c809daac75035ffe5d079491",
+  "name": "manifest-none-polar-waveglass",
+  "started": "2026-12-27T04:51:32+00:00",
+  "timed_out": false
+}

@@ -34,7 +34,7 @@ script tests in three parts.
 **Target Platform**: iOS 26.5 and 27.x inside the one app; the scene target is pure Swift and is tested on macOS.
 **Project Type**: a shared-package lift plus two library targets in `Packages/ExperiencesRound03`.
 **Performance Goals**: one tier-0 compile of mo-082's target, printed by a release run and read against 50 ms, never
-asserted; the value is known after `compile-time`.
+asserted; measured 21.609 ms in release (`compile-time`).
 **Constraints**: every part closed and not degenerate; at most 15 draw calls of 48; bit-equal meshes in debug builds on
 host and simulator; no clock, random number or global state; no new GLSL; no device run before ImplementationLock-100.
 **Scale/Scope**: 100 levels, 200 scenes per row, 491 witness settings, 12 fixtures; 68 new counted public declarations

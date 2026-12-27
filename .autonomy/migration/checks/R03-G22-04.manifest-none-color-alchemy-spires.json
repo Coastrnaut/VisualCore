@@ -1,0 +1,32 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-F",
+    "-e",
+    "MoireObservatory",
+    "-e",
+    "PhotonOrchard",
+    "-e",
+    "ColorVaults",
+    "-e",
+    "VisualCoreScenes",
+    "-e",
+    "MeshOutline",
+    "--",
+    "docs/apps/color-alchemy-spires/package-manifest.json"
+  ],
+  "command": "git grep --no-index -L -F -e MoireObservatory -e PhotonOrchard -e ColorVaults -e VisualCoreScenes -e MeshOutline -- docs/apps/color-alchemy-spires/package-manifest.json",
+  "elapsed_seconds": 0.014,
+  "exit_code": 0,
+  "finished": "2026-12-27T04:51:32+00:00",
+  "gate": "R03-G22-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G22-04.manifest-none-color-alchemy-spires.log",
+  "log_sha256": "c85fd692b292468c7025baaaf7c1636cc797d091a6c441f5c29fa28b730bb14e",
+  "name": "manifest-none-color-alchemy-spires",
+  "started": "2026-12-27T04:51:32+00:00",
+  "timed_out": false
+}

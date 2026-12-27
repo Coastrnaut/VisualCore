@@ -1,0 +1,32 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-F",
+    "-e",
+    "MoireObservatory",
+    "-e",
+    "PhotonOrchard",
+    "-e",
+    "ColorVaults",
+    "-e",
+    "VisualCoreScenes",
+    "-e",
+    "MeshOutline",
+    "--",
+    "docs/apps/bessel-fountain/package-manifest.json"
+  ],
+  "command": "git grep --no-index -L -F -e MoireObservatory -e PhotonOrchard -e ColorVaults -e VisualCoreScenes -e MeshOutline -- docs/apps/bessel-fountain/package-manifest.json",
+  "elapsed_seconds": 0.011,
+  "exit_code": 0,
+  "finished": "2026-12-27T04:51:20+00:00",
+  "gate": "R03-G22-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G22-04.manifest-none-bessel-fountain.log",
+  "log_sha256": "51d5c7b1d1069ebb599641418608ee5a3d2b58aa8be670db5257d3cc4e26a91a",
+  "name": "manifest-none-bessel-fountain",
+  "started": "2026-12-27T04:51:20+00:00",
+  "timed_out": false
+}

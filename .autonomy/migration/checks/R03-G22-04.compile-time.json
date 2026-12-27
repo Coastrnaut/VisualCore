@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "-c",
+    "release",
+    "-Xswiftc",
+    "-DVISUALCORE_AUTOMATION",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--no-parallel",
+    "--filter",
+    "MoireObservatorySceneTests.(probeCompileTimeOfTheLargestLevel|recordsDigestOfTheCurriculum)"
+  ],
+  "command": "timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --no-parallel --filter 'MoireObservatorySceneTests.(probeCompileTimeOfTheLargestLevel|recordsDigestOfTheCurriculum)'",
+  "elapsed_seconds": 64.516,
+  "exit_code": 0,
+  "finished": "2026-12-27T04:51:20+00:00",
+  "gate": "R03-G22-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G22-04.compile-time.log",
+  "log_sha256": "118b795e050e9ab32dedf585d5e7ab4551fc9d18a34e9a1f9c873b7fa04fde6b",
+  "name": "compile-time",
+  "started": "2026-12-27T04:50:16+00:00",
+  "timed_out": false
+}

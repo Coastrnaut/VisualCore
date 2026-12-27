@@ -708,7 +708,7 @@ and the frames are kept as PNGs with their SHA-256.
 
 ## Phase 9: The first iOS compile, the simulator and the stills (iOS 27.2 only)
 
-- [ ] T-R03G2204-034 (lead) The first iOS compile, then the push.
+- [X] T-R03G2204-034 (lead) The first iOS compile, then the push.
   - Files: `<export>` only.
   - Work: replace `<export>` with `git archive HEAD`; APFS-clone `External/projectm-ios/Build/ANGLEFrameworks` into it;
     run its `scripts/xcodebuild_package.py` for the package, scheme and destination of row 29 with `--action
@@ -718,8 +718,8 @@ and the frames are kept as PNGs with their SHA-256.
   - Expected: the drawing and the still tests compile for iOS 27.2 before either is on `origin/main`. No run-check: row
     29 attests the same tree. W5 closes.
   - Requirements: FR-R03G2204-012.
-  - Depends on: T-R03G2204-033.
-- [ ] T-R03G2204-035 (lead) The one simulator pass, alone.
+  - Depends on: T-R03G2204-033. — Verified 2026-12-26: deviation A2: build-for-testing of the export of 82c51681f exits 0 (all targets, iOS 27.2); not pushed, nothing on origin/main is uncompiled
+- [X] T-R03G2204-035 (lead) The one simulator pass, alone.
   - Files: none.
   - Work: `TEST_RUNNER_VC_WRITE_STILLS` is unset. Row 28a, then row 29 on the warm export. The tick names the exported
     commit and the tree hashes of `Packages/ExperiencesRound03`, `Packages/VisualCore` and
@@ -736,8 +736,8 @@ and the frames are kept as PNGs with their SHA-256.
     --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatorySceneTests
     MoireObservatoryExperienceTests --result-name r03g2204-sim-27-x`.
   - Requirements: FR-R03G2204-012, SC-R03G2204-005, SC-R03G2204-006; US4-1, US4-2, US5-1, US5-2, US5-3; E10, E13.
-  - Depends on: T-R03G2204-034.
-- [ ] T-R03G2204-036 (lead) The five stills, looked at.
+  - Depends on: T-R03G2204-034. — Verified 2026-12-26: export of 82c51681f, trees R03 , VC , VCR ; export-equal empty; sim-27-x 41 + 4 tests, digests equal the pins, 354 lines equal the model, drawn 1.0, stray 0.0; gratings 463 to 869 pixels, least 18 (stars, mo-081)
+- [X] T-R03G2204-036 (lead) The five stills, looked at.
   - Files: `docs/apps/moire-observatory/stills/ios27/` (five PNGs, `SHA256SUMS`).
   - Work: `TEST_RUNNER_VC_WRITE_STILLS` is exported for row 30 alone as the export's own stills folder, then unset.
     Because that folder is shared by several gates' exports, copy only `mo-001.png`, `mo-021.png`, `mo-041.png`,
@@ -753,19 +753,19 @@ and the frames are kept as PNGs with their SHA-256.
   - Check: `stills-copy-equal-27` (row 31): `python3 scripts/compare_stills.py --a
     docs/apps/moire-observatory/stills/ios27 --b <export>/docs/apps/moire-observatory/stills/ios27 --limit 0`.
   - Requirements: SC-R03G2204-006; US5-1, US5-2.
-  - Depends on: T-R03G2204-035.
+  - Depends on: T-R03G2204-035. — Verified 2026-12-26: stills-27-x 4 tests, stills-copy-equal-27 worst 0/255. Seen: mo-001 four stars in rings, needles and mark shapes clear; mo-021 the same with six dials; mo-041 oblique lines, stars on the right, ring and diamond of the forbidden point clear; mo-061 star caps clearly larger than the two stray ball caps, three tally pips; mo-081 needles clear, bars dotted, stars nearly lost in the lattice (finding for R03-G22-05). The rings show through in all five, partly covered by bars
 
 ## Phase 10: Polish, evidence and close
 
-- [ ] T-R03G2204-037 (lead) Documented declarations.
+- [X] T-R03G2204-037 (lead) Documented declarations.
   - Files: contracts/scene.md, if a name differs.
   - Work: every public declaration of the four library files is in the contract under its installed name.
   - Expected: 289 public declarations (221 + 57 + 11), 0 undocumented.
   - Check: `documented-decls` (row 32): `python3 scripts/check_public_api.py --packages
     Packages/ExperiencesRound03/MoireObservatory --baseline .build/r03g2204-mo-api.txt --update`.
   - Requirements: FR-R03G2204-001.
-  - Depends on: T-R03G2204-036.
-- [ ] T-R03G2204-038 (lead) The slow-expression scan and the release run.
+  - Depends on: T-R03G2204-036. — Verified 2026-12-26: 289 public declarations, 0 undocumented
+- [X] T-R03G2204-038 (lead) The slow-expression scan and the release run.
   - Files: none.
   - Work: `touch` every Swift file of this gate before row 33, since only a compiled file can warn; afterwards compare
     the object files with the time of the `touch` (plan §Run-checks). Search the log for a Moire Observatory file name;
@@ -779,8 +779,8 @@ and the frames are kept as PNGs with their SHA-256.
     Packages/ExperiencesRound03 --no-parallel --filter
     'MoireObservatorySceneTests.(probeCompileTimeOfTheLargestLevel|recordsDigestOfTheCurriculum)'`.
   - Requirements: SC-R03G2204-004, SC-R03G2204-008; US4-1.
-  - Depends on: T-R03G2204-037.
-- [ ] T-R03G2204-039 (lead) One CI group, no stale manifest, nothing else touched.
+  - Depends on: T-R03G2204-037. — Verified 2026-12-26: type-check-scan-r2 after removing the module folders: 38 objects for 33 files, none slow; compile-time 2 tests, PROBE compile-ms 21.609 in release, below 50
+- [X] T-R03G2204-039 (lead) One CI group, no stale manifest, nothing else touched.
   - Files: none.
   - Work: read `git show --stat` of the gate's commits for a path of §Conventions "Not touched".
   - Expected: row 40 prints exactly one filter line, of the group measured in T-033; each of rows 41 … 49 prints its
@@ -808,7 +808,7 @@ and the frames are kept as PNGs with their SHA-256.
   - Check: `manifest-none-ripple-clockwork` (row 49): `git grep --no-index -L -F -e MoireObservatory -e PhotonOrchard -e
     ColorVaults -e VisualCoreScenes -e MeshOutline -- docs/apps/ripple-clockwork/package-manifest.json`.
   - Requirements: none (repository hygiene).
-  - Depends on: T-R03G2204-038.
+  - Depends on: T-R03G2204-038. — Verified 2026-12-26: group g alone holds the game; nine manifest rows print their file; no commit of the gate touches a path under Not touched (git show --stat read)
 - [ ] T-R03G2204-040 (lead) Documents, with counts as the logs print them.
   - Files: `README.md`, `docs/automatedtesting.md`.
   - Work: the R03-G22 row says "R03-G22-04 implemented, close pending", with the date, the nine installed kind names and
@@ -1031,3 +1031,22 @@ P1, P2, P3, P6 and P7 follow the rulings P2, P1, P3, P5 and P7 of R03-G23-04; th
 - **P12: FR-R03G2204-001 forbids reading the variety record, and no test names it.** `compile` takes a level, and a
   level holds no palette or variety. *Recommendation:* cite the signature as the proof, so that analyze and converge
   append no task for it.
+
+## Amendments (2026-12-26)
+
+- **A1 (T-002).** No stub export was built. The four drafts were compiled together in the repository; `build-scene`
+  exited 0 at the first try.
+- **A2 (T-034).** Nothing was pushed at this step. The first iOS compile passed in the export; the push follows when it
+  is allowed, after a visible pass of the pre-push scan.
+- **A3 (row 33).** The attested scan is `type-check-scan-r2`: the module folders were removed first, so that all 33
+  files were really compiled.
+
+## Hand-overs (2026-12-26)
+
+- **R03-G22-05**: line width in pixels, fading and bloom; the stars of mo-081, which change only 18 pixels at 256 px and
+  are lost in the lattice; a second cue for the raised sector of the offset dial (2.6 … 4.7 points); the motion between
+  two settings (spec D9).
+- **R03-G22-06**: `dials` as touch places of free layers, panel controls on a phone held sideways, zoom, and whether the
+  verdict is drawn before a commit (clarify Q3).
+- **R03-G22-07**: the dial values in words.
+- **X-R03-G22**: the scene suites and stills on iOS 26.5, `stills/ios26`, both runtimes compared.

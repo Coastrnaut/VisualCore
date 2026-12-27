@@ -27,7 +27,7 @@ every target solved, every witness reaching its target.
 
 **What the model proves and what it does not.** Truth is integer or exact rational arithmetic. The builder twins check
 counts, closure, winding, degenerate triangles, shared positions and bounds over 4,508 distinct parts. They are a second
-writing of the builders, not the builders: closure of the Swift meshes is known after `host-scene`. Mesh digests are not
+writing of the builders, not the builders: the Swift meshes are closed as well (`everyPartIsClosed` in `host-scene`). Mesh digests are not
 predicted, because the last bits of sine and cosine depend on the library.
 
 The spec's own drafting script was not kept, so this model is new. It shares only the rule files with R03-G22-03.
@@ -134,7 +134,7 @@ No legal scene steps down, so the step-down is tested through the internal budge
 | group g | 149.2 s before this gate, plus the scene suites and the probe | 270 … 340 s |
 | release compile of mo-082's target | Pendulum Timeglass: 7.0 ms for 8,312 vertices; scaled to 17,943 | about 15 ms |
 
-These are estimates. The measured values come after `host-scene`, `ci-mirror-g` and `compile-time`.
+These are estimates. Measured: 120.9 s (`host-scene`), 277.5 s (`ci-mirror-g`), 21.609 ms (`compile-time`).
 
 ## 8. Unknown until Swift runs
 

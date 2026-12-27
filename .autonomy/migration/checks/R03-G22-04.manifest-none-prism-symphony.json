@@ -1,0 +1,32 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-F",
+    "-e",
+    "MoireObservatory",
+    "-e",
+    "PhotonOrchard",
+    "-e",
+    "ColorVaults",
+    "-e",
+    "VisualCoreScenes",
+    "-e",
+    "MeshOutline",
+    "--",
+    "docs/apps/prism-symphony/package-manifest.json"
+  ],
+  "command": "git grep --no-index -L -F -e MoireObservatory -e PhotonOrchard -e ColorVaults -e VisualCoreScenes -e MeshOutline -- docs/apps/prism-symphony/package-manifest.json",
+  "elapsed_seconds": 0.015,
+  "exit_code": 0,
+  "finished": "2026-12-27T04:51:32+00:00",
+  "gate": "R03-G22-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G22-04.manifest-none-prism-symphony.log",
+  "log_sha256": "ce5ef17a7e116de5b57ac5c85a54fac8df300fdcaa9fbfdab34588f29afeb386",
+  "name": "manifest-none-prism-symphony",
+  "started": "2026-12-27T04:51:32+00:00",
+  "timed_out": false
+}

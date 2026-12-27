@@ -1,0 +1,32 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-F",
+    "-e",
+    "MoireObservatory",
+    "-e",
+    "PhotonOrchard",
+    "-e",
+    "ColorVaults",
+    "-e",
+    "VisualCoreScenes",
+    "-e",
+    "MeshOutline",
+    "--",
+    "docs/apps/harmonic-helix/package-manifest.json"
+  ],
+  "command": "git grep --no-index -L -F -e MoireObservatory -e PhotonOrchard -e ColorVaults -e VisualCoreScenes -e MeshOutline -- docs/apps/harmonic-helix/package-manifest.json",
+  "elapsed_seconds": 0.019,
+  "exit_code": 0,
+  "finished": "2026-12-27T04:51:32+00:00",
+  "gate": "R03-G22-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G22-04.manifest-none-harmonic-helix.log",
+  "log_sha256": "d8b550dfaa57a6293e3d9c08393b9b92cfba0863301fd0f09c25e4c13a523118",
+  "name": "manifest-none-harmonic-helix",
+  "started": "2026-12-27T04:51:32+00:00",
+  "timed_out": false
+}

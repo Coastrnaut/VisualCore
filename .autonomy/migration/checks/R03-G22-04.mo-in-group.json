@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-n",
+    "-E",
+    "-e",
+    "filter: '.*MoireObservatory",
+    "--",
+    ".github/workflows/ci.yml"
+  ],
+  "command": "git grep --no-index -n -E -e 'filter: '\"'\"'.*MoireObservatory' -- .github/workflows/ci.yml",
+  "elapsed_seconds": 0.013,
+  "exit_code": 0,
+  "finished": "2026-12-27T04:51:20+00:00",
+  "gate": "R03-G22-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G22-04.mo-in-group.log",
+  "log_sha256": "484544f0ca1168ea1dd7ea09259317e309549196dd28ecbb19a3508c2699d6c9",
+  "name": "mo-in-group",
+  "started": "2026-12-27T04:51:20+00:00",
+  "timed_out": false
+}
