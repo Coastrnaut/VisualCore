@@ -137,7 +137,8 @@ belong to R03-G23-06 … 08. Five further points were ruled at clarify (O1 … O
   facet. This adds no secret: badge and curtain already show it by place. Rejected: a red stray curtain (three or more
   stray curtains at once would fill the picture with red); no pattern (brightness alone would carry the state).
 - **C4: How opaque is a curtain?** → Like light: dense at the foot, thin at the top. With v = (y − 0.12) ÷ 0.90 the
-  opacity is alphaTop + (alphaFoot − alphaTop) · (1 − v)^alphaPower with 0.90, 0.10 and 2.5. The line of sight to a
+  opacity is alphaTop + (alphaFoot − alphaTop) · (1 − v)^alphaPower with 0.90, 0.06 (R12) and 2.5. The line of sight to
+  a
   badge crosses its own N curtain in its upper half, where the opacity is below 0.35. Rejected: one opacity for the
   whole curtain (0.45 leaves about 1.8 : 1 between badge and bed, E); lower curtains (it changes C2 of R03-G23-04).
 - **C5: In which order are curtains drawn?** → By `farToNear` of the curtain centres, over all curtains of the frame.
@@ -233,6 +234,15 @@ Figures marked "model" or (M) come from the stand-alone model of the plan (resea
 - **R6: The plate** is scaled in width only and keeps its depth of 0.05, so its top (1.415) stays below the mark
   (1.435). At 6 of the 224 stray places it would cover a badge on more than 4 points; the plates of the 200 scenes cover
   none (model).
+- **R12: The triangle badge is measured on its own area, and the curtain's top is fainter** (found on iOS 27.2,
+  `sim-27-readable-x`: 3 of 48 badges missed). The badge of band 1 is a triangle with inner radius 0.06, so 5 of the 9
+  sample points at 0.072 lie beside it. The model counted them as badge; the picture shows the bed there. Measured on
+  1,600 equal parts of the triangle the least dark badge (ag-061's start, facet 3) had 2.400 : 1, no margin at all.
+  Ruled: a
+  triangle is sampled at the centres of its 64 equal sub-triangles, disc and square keep their nine points, "4 of 9
+  points" means four ninths; and alphaTop falls from 0.10 to 0.06, which gives at least 2.50 dark and 3.46 matched in
+  every view and over a beat (M). Rejected: a softer limit; a smaller ring in the triangle, which measures its middle
+  only; signLevel above 0.25, where a sign would begin to glow. The look digest changes.
 
 ## Product meaning
 
@@ -422,7 +432,8 @@ after drawing; five lit PNGs with their SHA-256.
   strayLevel and be broken into strayBars bars. The shimmer MUST change the opacity only, and by at most 15 %.
 - **FR-R03G2305-005**: In the authored view at tiers 0 … 3 and at rest, a matched badge MUST have a contrast of at least
   3 : 1 and a dark badge of at least 2.4 : 1 against the bed seen through the same curtains, (L1 + 0.05) ÷ (L2 + 0.05)
-  before the glow, and no badge may be covered by a mark on more than 4 of its 9 sample points. In the 200 start and
+  before the glow, and no badge may be covered by a mark on more than 4 of its 9 sample points, on a triangle four
+  ninths of its 64 (R12). In the 200 start and
   target scenes this MUST also hold for the frame and the plate; in another setting the plate, which stands only at a
   stray verdict, may cover a badge (at 6 of 224 stray places, M). The same limits MUST hold with the level camera of
   FR-007 and in a view of 390 × 844. Marks MUST be drawn at height 1.45 (O1) and the verdict's frame on the bed, 0.10
@@ -510,7 +521,7 @@ Proposed values: light key (0.35, 0.82, 0.45), intensity 0.9, sky (0.10, 0.11, 0
 specular 48 / 0.35 (all but the key as in the sibling looks, S). bedAlbedo 0.25, bedCore 0.33, slabTint 0.5, traceCore
 0.6, traceWidth 0.18, causticPitch 0.16, causticSharp 4, causticShare 0.6; film 240 … 480 nm at index 1.45; signLevel
 0.25, rodLevel 0.25, strayLevel 0.22; badgeLevel 0.70, sourceLevel 0.62, beadLevel 0.62, ringLevel 0.66, auroraLevel
-0.74; alphaFoot 0.90, alphaTop 0.10, alphaPower 2.5; strayBars 5, barShare 0.5; beatPeriod 240; transitionFrames 24.
+0.74; alphaFoot 0.90, alphaTop 0.06, alphaPower 2.5; strayBars 5, barShare 0.5; beatPeriod 240; transitionFrames 24.
 Backdrop inners: amethyst (0.022, 0.012, 0.034), citrine (0.034, 0.024, 0.008), quartz (0.018, 0.022, 0.028), tourmaline
 (0.006, 0.028, 0.018), obsidian (0.010, 0.012, 0.022); outer (0.002, 0.002, 0.004), radius 1, falloff 1.5.
 
@@ -601,7 +612,7 @@ test on, depth writes off, back faces culled.
 and the 24 constants of §Input schema (`LookEncoding`); then one line per tier: the tier, the light's fields, the 29
 fields in the order of the input schema, all stops of the five palettes, then all five backdrops, both in the order
 amethyst, citrine, quartz, tourmaline, obsidian (the order of `varietySpec`), and the glow's fields, or the word `none`
-on tier 3. Every line ends in LF. The digest is the SHA-256 of the text; the model predicts `346e1aa9…b3a4b3` (M).
+on tier 3. Every line ends in LF. The digest is the SHA-256 of the text; the model predicts `605423a7…0ad07d` (M).
 
 ### Nonfunctional guardrails
 
@@ -646,7 +657,8 @@ on tier 3. Every line ends in LF. The digest is the SHA-256 of the text; the mod
   causticGlow 0.8, 1.0 and 1.2.
 - **SC-R03G2305-003**: Readability. In the twin, with every opaque piece as an occluder (a hidden sample point counts as
   1 : 1), over the 200 start and target scenes and tiers 0 … 3 at causticGlow 0.8 and 1.2, 1,289 of 1,289 matched badges
-  reach at least 3.0 : 1 and 343 of 343 dark badges at least 2.4 : 1 (mean of 9 sample points), and 0 badges are covered
+  reach at least 3.0 : 1 and 343 of 343 dark badges at least 2.4 : 1 (mean of the sample points of R12), and 0 badges
+  are covered
   on more than 4 points by a mark, the frame or the plate. At tier 0 the same holds with the level camera, over 12
   phases of a beat with shimmer and rhythm on, and in a view of 390 × 844. On iOS 27.2, in the authored view at 1,024 ×
   1,024 px, the targets of ag-021, ag-061 and ag-081 and the starts of ag-001 and ag-082, before the glow and with
@@ -688,7 +700,8 @@ plan's model, which counts every opaque piece as an occluder and has the exact b
 (research.md). Curtains are boxes without bevels in both. In the drafting model the marks are discs and the bounding
 sphere is an approximation (centre height 0.532).
 
-**Readability in the authored view** (200 scenes; contrast is the mean of 9 points per badge):
+**Readability in the authored view** (200 scenes; contrast is the mean of 9 points per badge; (M) rows
+"as specified" follow R12, the rows above them the drafted alphaTop of 0.10 and nine points):
 
 | Variant | Matched below 3 : 1 (of 1,289) | Least | Dark below 2.4 : 1 (of 343) | More than half under a mark |
 |---|---|---|---|---|
@@ -698,18 +711,19 @@ sphere is an approximation (centre height 0.532).
 | translucent, marks at 1.45, badge light 0.70, no verdict part | 0 | 3.50 | 0 (least 2.44) | 0 |
 | the same on a 390 × 844 view | 0 | 4.08 | 0 (least 2.43) | 0 |
 | with every opaque piece, frame at its built height (M) | 0 | 3.49 | 83 (least 1.89) | 0; 12 under the frame |
-| **with every opaque piece, frame on the bed, as specified (M)** | **0** | **3.24** | **0** (least 2.43) | **0** |
-| as specified, level camera (M) | 0 | 3.24 | 0 (least 2.43) | 0 |
-| as specified, level camera, over a beat (M) | 0 | 3.24 | 0 (least 2.43) | 0 |
-| as specified, 390 × 844 view, either camera (M) | 0 | 3.75 | 0 (least 2.41) | 0 |
+| with every opaque piece, frame on the bed, before R12 (M) | 0 | 3.24 | 0 (least 2.43; 2.400 on the area of a triangle) | 0 |
+| **with every opaque piece, frame on the bed, as specified (M)** | **0** | **3.49** | **0** (least 2.50) | **0** |
+| as specified, level camera (M) | 0 | 3.50 | 0 (least 2.50) | 0 |
+| as specified, level camera, over a beat (M) | 0 | 3.47 | 0 (least 2.50) | 0 |
+| as specified, 390 × 844 view, authored camera (M) | 0 | 4.08 | 0 (least 2.53) | 0 |
 
 All translucent rows use the opacity of C4. 31 of the 343 dark badges stand behind a curtain of another lane and lie
 between 2.44 and 3; the others have 3.0. With the frame on the bed a named badge can lose a sample point to it: the
-least in ag-001's start is 2.78 (M). Without the badge's own light 507 matched badges stay below 3 : 1, which is why a
+least in ag-001's start is 2.87 (M). Without the badge's own light 507 matched badges stay below 3 : 1, which is why a
 lit badge glows (C8).
 
-- **Curtain over the bed**, composite luminance at v = 0, 0.2, 0.4, 0.6 and 0.8: 0.505, 0.265, 0.150, 0.098 and 0.078 at
-  the lowest level (0.592); 0.746, 0.366, 0.191, 0.116 and 0.088 at the highest (0.888). So the lower fifth of a curtain
+- **Curtain over the bed**, composite luminance at v = 0, 0.2, 0.4, 0.6 and 0.8: 0.505, 0.256, 0.139, 0.087 and 0.068 at
+  the lowest level (0.592); 0.746, 0.351, 0.174, 0.100 and 0.073 at the highest (0.888). So the lower fifth of a curtain
   passes the soft start 0.275, and only strong curtains pass the threshold 0.55 at their foot.
 - **Rays**: a rod has 3.3 : 1 against the bare slab and 2.0 : 1 against the brightest trace (E).
 - **Aurora per scene**: at most 15 curtains in a stored setting, at most 16 in the union of a step. Over the 311 edits

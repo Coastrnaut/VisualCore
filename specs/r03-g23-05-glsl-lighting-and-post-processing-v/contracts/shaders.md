@@ -141,7 +141,7 @@ second edit at frames 0, 4, 11, 18 and 22 projects within 0.5 px of the twin at 
 | far backdrop | five targets | below 0.05; model at most 0.0174 |
 | dots | ag-081 | 1, 2, 3 regions of at least 9 px; model 37 … 42 |
 | bed | five targets | nearest and farthest pixel within 2/255; model at most 1.85 over the whole top |
-| readable | ag-021, ag-061, ag-081 targets; ag-001, ag-082 starts | model least 3.86, 3.78, 4.02; dark 2.78; 3.66 |
+| readable | ag-021, ag-061, ag-081 targets; ag-001, ag-082 starts | model least 4.15, 4.05, 4.33; dark 2.87; 3.93 |
 | step | ag-021 edit 2, N 22, frames 4, 11, 18 | forward and undo byte-equal |
 | alternation | ag-021 edit 2, N 20, 180 frames from the 21 drawn, 128 px | at most 3 flashes in any 60; largest change at least 0.1; model 2 and 0.138 |
 | beat | ag-021 target, 224 frames, 128 px | 0 flashes; model change 0.017 |
@@ -149,8 +149,9 @@ second edit at frames 0, 4, 11, 18 and 22 projects within 0.5 px of the twin at 
 | Reduce Flashing | ag-021 target | 0.3 … 0.7 of the band's gain |
 
 `signsAreReadable` draws each scene twice, before the glow, with shimmer and rhythm 0, with and without the target part,
-and reads both frames at the nine projected sample points of every badge. A point whose colour does not change is hidden
-and counts as 1 : 1; the mean of nine is compared. The probe line `badge-contrast` holds every badge.
+and reads both frames at the projected sample points of every badge (nine; 64 on a triangle, R12). A point whose colour
+does not change is hidden
+and counts as 1 : 1; the mean is compared. The probe line `badge-contrast` holds every badge.
 
 ## GLSL function list
 

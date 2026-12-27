@@ -15,7 +15,7 @@ through `migration_ledger.py run-check`. `<export>` is defined in plan §Simulat
 1. **Model** (row 2): `python3 -I -B .autonomy/private/lead-scripts/g2305/run_all.py`. Expect `99 checks, 0 missed` and
    three lines that begin with `FINDING`. With the argument `0` it leaves out the ray cast and takes about 20 s.
 2. **Look on the host** (rows 8 … 10): 34 tests twice, the same `PROBE ag-look-digest`, then the pin and 1 test. The
-   model predicts `346e1aa9…b3a4b3`.
+   model predicts `605423a7…0ad07d`.
 3. **Scene unchanged** (rows 11 … 13): 74 tests of the scene target pass, the five scene digests stand.
 4. **Simulator** (rows 21 … 24): build once in the export; push only after it passed. Then look (13 and 5 tests),
    readable (1) and safety (11), without the write switch.
@@ -37,7 +37,7 @@ through `migration_ledger.py run-check`. `<export>` is defined in plan §Simulat
 
 ## Expected probe lines
 
-`PROBE ag-look-digest 346e1aa9…`; `PROBE codes <vertices> 0`; `PROBE curtain-order 35367 0`; `PROBE reversible <pairs>
+`PROBE ag-look-digest 605423a7…`; `PROBE codes <vertices> 0`; `PROBE curtain-order 35367 0`; `PROBE reversible <pairs>
 0`; `PROBE contrast-least matched <tier> 3.24 1289` and `PROBE contrast-least dark <tier> 2.43 343` for tiers 0 … 3;
 `PROBE red-share classes 0.68`. On the simulator also `lit-still`, `badge-contrast`, `lit-order`, `glow-band`, `flash`,
 `red-share` and `uniform-vectors`. The contrast may differ from the model in the second decimal, since the model leaves

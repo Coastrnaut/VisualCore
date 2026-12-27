@@ -96,7 +96,7 @@ a physical destination, and no simulator figure is a device figure. Every iOS 26
 - The pin literal of `AuroraGeodeLookPinTests` is "RECORD" until rows 8 and 9, two exit-0 runs on one tree, print the
   same `PROBE ag-look-digest <hex>`. The lead then writes the agreed hex and runs row 10. `digestIsStable` prints the
   line, because rows 8 and 9 do not run the pin suite.
-- The model predicts `346e1aa9b8345dd952058ebfc88ab03dd945f745ec4d15f7cce523bf1bb3a4b3`. Another value is a finding:
+- The model predicts `605423a7b559ce004d94ce4b4e3f50dbd0d405cd861374d03517aa8e440ad07d`. Another value is a finding:
   `lines()` is compared line by line with the model's `aglook.lines()` before anything is pinned.
 - A later change of a look value goes through the model first, then resets the literal and repeats rows 8 … 11, the
   export and rows 21 … 27.
@@ -636,7 +636,7 @@ targets, witness edits, palettes and varieties come from the public curriculum l
   - Depends on: T-R03G2305-038. — Verified 2026-12-27: pin 346e1aa9…a4b3 after two agreeing runs; `host-look-pin` 1,
     `host-scene` 74 tests in 8 suites; scene pins and sources unchanged since 31456159d; the three copy rows as
     expected.
-- [ ] T-R03G2305-040 (lead) Manifest step 2 and the files of D; commit, not pushed.
+- [X] T-R03G2305-040 (lead) Manifest step 2 and the files of D; commit, not pushed.
   - Files: `Packages/ExperiencesRound03/Package.swift`; `AG/Experience/AuroraGeodeShaders.swift`,
     `AG/Experience/AuroraGeodeLitDrawing.swift`; `AG/ExperienceTests/AuroraGeodeLookParityTests.swift`,
     `AuroraGeodeLitStillTests.swift`, `AuroraGeodeLitSafetyTests.swift` beside it.
@@ -649,11 +649,11 @@ targets, witness edits, palettes and varieties come from the public curriculum l
   - Check: `ag-no-own-sort` (row 16), `ag-no-vc-copy` (row 17), `ag-no-own-pass` (row 18), `shared-untouched` (row 20).
   - Requirements: FR-R03G2305-001, FR-R03G2305-004, FR-R03G2305-009, FR-R03G2305-011, FR-R03G2305-012;
     SC-R03G2305-008.
-  - Depends on: T-R03G2305-037, T-R03G2305-039.
+  - Depends on: T-R03G2305-037, T-R03G2305-039. — Verified 2026-12-27: manifest step 2 and D's five files in 49c58d839; the three grep rows list their files, `shared-untouched` prints nothing; every test seam stands inside its `#if`.
 
 ### The iOS 27.2 pass
 
-- [ ] T-R03G2305-041 (lead) Export exactly that commit, compile the iOS files for the first time, then push.
+- [X] T-R03G2305-041 (lead) Export exactly that commit, compile the iOS files for the first time, then push.
   - Files: none in the repository.
   - Work: refresh `<export>`, put the ANGLE frameworks folder into it as R03-G19-05 does, write `.export-head`. No write
     switch is set. After exit 0 read the pre-push scan and push.
@@ -661,7 +661,7 @@ targets, witness edits, palettes and varieties come from the public curriculum l
     fixed, committed, exported again and built as the next `-rN`. Nothing is pushed before an exit 0.
   - Check: `sim-build-27-x` (row 21).
   - Requirements: FR-R03G2305-001, FR-R03G2305-009.
-  - Depends on: T-R03G2305-040.
+  - Depends on: T-R03G2305-040. — Verified 2026-12-27: `sim-build-27-x` `TEST BUILD SUCCEEDED` at 49c58d839, first attempt; the push is deferred with the CI read.
 - [ ] T-R03G2305-042 (lead) Look and parity on iOS 27.2.
   - Files: none.
   - Work: `pgrep` prints no build or test; no write switch in the shell; read `.export-head` first.
@@ -673,7 +673,7 @@ targets, witness edits, palettes and varieties come from the public curriculum l
   - Depends on: T-R03G2305-041.
 - [ ] T-R03G2305-043 (lead) The five check scenes on iOS 27.2.
   - Files: none.
-  - Work: as T-042. Compare the least values with the model's 3.86, 3.78, 4.02, 2.78 and 3.66.
+  - Work: as T-042. Compare the least values with the model's 4.15, 4.05, 4.33, 2.87 and 3.93.
   - Expected: 1 test; 45 matched badges at least 3 : 1 and 3 dark ones at least 2.4 : 1.
   - Check: `sim-27-readable-x` (row 23).
   - Requirements: FR-R03G2305-005; SC-R03G2305-003.

@@ -81,7 +81,7 @@ struct AuroraGeodeLookFields {
     typealias LookError = AuroraGeodeLookError
 
     /// The pinned digest of `AuroraGeodeLookTable.standard` (tasks.md §RECORD rule); read by the pin suite only.
-    static let pinnedLookDigest: String = "346e1aa9b8345dd952058ebfc88ab03dd945f745ec4d15f7cce523bf1bb3a4b3"
+    static let pinnedLookDigest: String = "605423a7b559ce004d94ce4b4e3f50dbd0d405cd861374d03517aa8e440ad07d"
     static let reasonCode: String = "r3-g23.look"
 
     // MARK: Literals of the spec
@@ -140,7 +140,7 @@ struct AuroraGeodeLookFields {
     static func numbers(tier: Int) -> [Double] {
         var numbers: [Double] = [0.25, 0.33, 0.5, 0.6, 0.18, 0.16, 4, causticShares[tier]]
         numbers += [240, 480, 1.45, filmShares[tier], 0.25, 0.25, 0.22]
-        numbers += [0.70, 0.62, 0.62, 0.66, 0.74, 0.90, 0.10, 2.5, 5, 0.5, shimmers[tier], 0.05, 240, 24]
+        numbers += [0.70, 0.62, 0.62, 0.66, 0.74, 0.90, 0.06, 2.5, 5, 0.5, shimmers[tier], 0.05, 240, 24]
         return numbers
     }
 

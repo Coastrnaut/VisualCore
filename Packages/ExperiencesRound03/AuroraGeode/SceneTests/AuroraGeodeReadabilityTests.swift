@@ -3,8 +3,9 @@
 // values; research D8, D9, D12). Host tests of the CPU twin `AuroraGeodeShading`: caps, caustic lines, glow ranges and
 // red share of every class, and the contrast of every wanted badge of the 200 start and target scenes.
 //
-// The sight study: nine points on the top of a badge (its centre and eight at 0.072, height 0.14) are looked at from
-// the eye. Every opaque piece but the bed, the badges and the ring is an exact occluder (ball, capsule, prism or hollow
+// The sight study: points on the top of a badge (height 0.14) are looked at from the eye: nine on the disc of band 0
+// and the square of band 2 (centre and eight at 0.072), 64 of equal area on the triangle of band 1, whose inner radius
+// of 0.06 is less than that ring (ruling R12). Every opaque piece but the bed, the badges and the ring is an exact occluder (ball, capsule, prism or hollow
 // square; no raster, no bevels); a hidden point counts as 1 : 1. A point in sight has the contrast (L1 + 0.05) ÷ (L2 +
 // 0.05) between the badge and the bed, both seen through the same curtains, composited far to near in encoded colour.
 // The pieces stand where the scene compiler builds them and where `AuroraGeodeShading.moved` then puts them, so a mark
@@ -12,8 +13,8 @@
 //
 // Expected numbers are those of the g2305 model (`.autonomy/private/lead-scripts/g2305`: run_all.py and its modules) or
 // of the spec, never the Swift output. The least values over a beat are the model's with the shimmer at each curtain's
-// own lane position (band + 0.5) ÷ 3, as contracts/look.md fixes it: 3.2396 and 2.4278 in the authored view, 3.2433 and
-// 2.4291 with the level camera. The study runs once per process, one job per level.
+// own lane position (band + 0.5) ÷ 3, as contracts/look.md fixes it: 3.4633 and 2.5021 in the authored view, 3.4675 and
+// 2.5036 with the level camera. The study runs once per process, one job per level.
 //
 // Explicit types, plain loops, no random source, no clock, no rendering.
 import AuroraGeodeCore
@@ -187,7 +188,7 @@ struct AuroraGeodeSightSolid: Sendable {
 
 // MARK: - The sight study
 
-/// The geometry of the sight study: the nine points, the opaque pieces of a scene and its curtains.
+/// The geometry of the sight study: the sample points, the opaque pieces of a scene and its curtains.
 enum AuroraGeodeSight {
     typealias Compiler = AuroraGeodeSceneCompiler
     typealias Shading = AuroraGeodeShading
@@ -197,7 +198,24 @@ enum AuroraGeodeSight {
 
     /// The top of a badge.
     static let badgeTop: Double = 0.14
-    /// The nine sample points about a badge's centre.
+    /// The sample points about the centre of a badge of `band`.
+    static func samples(band: Int) -> [SIMD2<Double>] { band == 1 ? triangle : nine }
+    /// The centres of the 64 equal triangles of the band 1 badge, whose vertex points towards −z: equal areas.
+    static let triangle: [SIMD2<Double>] = {
+        let corners: [SIMD2<Double>] = outline(1, radius: 0.12, x: 0, z: 0)
+        let across: SIMD2<Double> = (corners[1] - corners[0]) / 8
+        let down: SIMD2<Double> = (corners[2] - corners[0]) / 8
+        var points: [SIMD2<Double>] = []
+        for i in 0..<8 {
+            for j in 0..<(8 - i) {
+                let low: SIMD2<Double> = corners[0] + across * Double(i) + down * Double(j)
+                points.append(low + (across + down) / 3)
+                if i + j < 7 { points.append(low + (across + down) * 2 / 3) }
+            }
+        }
+        return points
+    }()
+    /// The nine sample points of a disc or square badge.
     static let nine: [SIMD2<Double>] = {
         var points: [SIMD2<Double>] = [.zero]
         for index in 0..<8 {
@@ -391,8 +409,10 @@ struct AuroraGeodeBadgeSight: Sendable {
     /// Tier 0, calm, authored view, at the level's own variety.
     var own: Double = 0
 
-    /// The hidden points of `view` over all roles, counted per role (a point behind two roles counts twice).
-    func hiddenBy(_ role: AuroraGeodeSightSolid.Role, _ view: View) -> Int { hidden[view.rawValue][role.rawValue] }
+    /// The hidden points of `view` behind `role`, in ninths of the badge (a point behind two roles counts for both).
+    func hiddenBy(_ role: AuroraGeodeSightSolid.Role, _ view: View) -> Double {
+        Double(9 * hidden[view.rawValue][role.rawValue]) / Double(AuroraGeodeSight.samples(band: lane.band).count)
+    }
 }
 
 extension AuroraGeodeSight {
@@ -448,13 +468,13 @@ extension AuroraGeodeSight {
                                            Palette.linear(fromSRGB: colour.z)))
     }
 
-    /// The nine points of a badge seen from `eye`, and the hidden points per role.
-    static func look(at badge: Vec3, from eye: Vec3, _ solids: [Solid],
+    /// The sample points of a badge of `band` seen from `eye`, and the hidden points per role.
+    static func look(at badge: Vec3, band: Int, from eye: Vec3, _ solids: [Solid],
                      _ curtains: [(lane: AuroraGeodeLane, matched: Bool, solid: Solid)])
         -> (points: [Point], hidden: [Int]) {
         var points: [Point] = []
         var hidden: [Int] = Array(repeating: 0, count: Solid.Role.allCases.count)
-        for offset in nine {
+        for offset in samples(band: band) {
             let spot: Vec3 = Vec3(badge.x + offset.x, badgeTop, badge.z + offset.y)
             let way: Vec3 = spot - eye
             var roles: Set<Int> = []
@@ -474,7 +494,7 @@ extension AuroraGeodeSight {
         return (points, hidden)
     }
 
-    /// The mean contrast of a badge of `band` over its nine points under `inputs`.
+    /// The mean contrast of a badge of `band` over its sample points under `inputs`.
     static func contrast(_ points: [Point], band: Int, lit: Bool, _ inputs: AuroraGeodeShadeInputs) -> Double {
         let badge: SIMD3<Double> = Shading.encoded(Shading.badge(band: band, weight: lit ? 1 : 0, inputs: inputs))
         var sum: Double = 0
@@ -549,7 +569,8 @@ extension AuroraGeodeSight {
                 var badge: AuroraGeodeBadgeSight = AuroraGeodeBadgeSight(id: level.id, target: target, lane: lane,
                                                                          lit: lit)
                 for (view, eye) in eyes.enumerated() {
-                    let seen: (points: [Point], hidden: [Int]) = Self.look(at: place, from: eye, solids, curtains)
+                    let seen: (points: [Point], hidden: [Int]) = Self.look(at: place, band: lane.band, from: eye,
+                                                                              solids, curtains)
                     func least(_ all: [AuroraGeodeShadeInputs]) -> Double {
                         var value: Double = Double.greatestFiniteMagnitude
                         for one in all { value = min(value, contrast(seen.points, band: lane.band, lit: lit, one)) }
@@ -646,15 +667,15 @@ extension AuroraGeodeSight {
             let found: (value: Double, count: Int) = Sight.least(lit: true) { $0.calm[tier] }
             #expect(found.count == Self.matchedCount)
             #expect(found.value >= 3.0)
-            #expect(abs(found.value - 3.2354) <= Self.near, "tier \(tier): \(found.value)")
+            #expect(abs(found.value - 3.4917) <= Self.near, "tier \(tier): \(found.value)")
         }
         let beat: Double = Sight.least(lit: true) { $0.beat[0] }.value
         #expect(beat >= 3.0)
-        #expect(abs(beat - 3.2396) <= Self.near, "beat: \(beat)")
+        #expect(abs(beat - 3.4633) <= Self.near, "beat: \(beat)")
         // The check scenes at their own variety (model).
         let scenes: [(id: String, target: Bool, count: Int, least: Double)] = [
-            ("ag-021", true, 9, 3.86), ("ag-061", true, 14, 3.78), ("ag-081", true, 13, 4.02),
-            ("ag-082", false, 9, 3.66),
+            ("ag-021", true, 9, 4.15), ("ag-061", true, 14, 4.05), ("ag-081", true, 13, 4.33),
+            ("ag-082", false, 9, 3.93),
         ]
         for scene in scenes {
             var count: Int = 0
@@ -674,11 +695,11 @@ extension AuroraGeodeSight {
             let found: (value: Double, count: Int) = Sight.least(lit: false) { $0.calm[tier] }
             #expect(found.count == Self.darkCount)
             #expect(found.value >= 2.4)
-            #expect(abs(found.value - 2.4281) <= Self.near, "tier \(tier): \(found.value)")
+            #expect(abs(found.value - 2.5008) <= Self.near, "tier \(tier): \(found.value)")
         }
         let beat: Double = Sight.least(lit: false) { $0.beat[0] }.value
         #expect(beat >= 2.4)
-        #expect(abs(beat - 2.4278) <= Self.near, "beat: \(beat)")
+        #expect(abs(beat - 2.5021) <= Self.near, "beat: \(beat)")
         var open: Int = 0
         var firstLevel: Double = Double.greatestFiniteMagnitude
         for badge in Sight.badges where !badge.lit {
@@ -689,10 +710,10 @@ extension AuroraGeodeSight {
             #expect(abs(badge.beat[0] - 3) <= 1e-9, "\(badge.id) \(badge.lane)")
         }
         #expect(open > 0)
-        #expect(abs(firstLevel - 2.78) <= Self.rough, "ag-001 start: \(firstLevel)")
+        #expect(abs(firstLevel - 2.87) <= Self.rough, "ag-001 start: \(firstLevel)")
     }
 
-    /// Counterexample 1: no mark hides a badge on more than 4 points in any view; in ag-001's target the three marks
+    /// Counterexample 1: no mark hides a badge on more than 4 ninths in any view; in ag-001's target the three marks
     /// are counted, and at their built height one of them covers all nine points of badge 0 on W.
     @Test func marksHideNoBadge() throws {
         #expect(Sight.badges.count == Self.matchedCount + Self.darkCount)
@@ -712,12 +733,12 @@ extension AuroraGeodeSight {
             var marks: Int = 0
             for solid in solids where solid.role == .mark { marks += 1 }
             #expect(marks == 3)
-            #expect(Sight.look(at: place, from: eye, solids, []).hidden[AuroraGeodeSightSolid.Role.mark.rawValue]
+            #expect(Sight.look(at: place, band: 0, from: eye, solids, []).hidden[AuroraGeodeSightSolid.Role.mark.rawValue]
                 == hidden, "marks drawn \(drawn)")
         }
     }
 
-    /// Neither the frame nor the plate of the 200 scenes covers a badge on more than 4 points in any view, and no other
+    /// Neither the frame nor the plate of the 200 scenes covers a badge on more than 4 ninths in any view, and no other
     /// piece hides any point; the frame at its built height would cover three points of ag-001's named badge.
     @Test func verdictHidesNoBadge() throws {
         #expect(Sight.badges.count == Self.matchedCount + Self.darkCount)
@@ -736,13 +757,12 @@ extension AuroraGeodeSight {
         let place: Vec3 = AuroraGeodeSceneCompiler.lanePoint(level, facet: 4, band: 0, outward: 0.70, y: 0)
         for (drawn, hidden) in [(true, 0), (false, 3)] {
             let solids: [AuroraGeodeSightSolid] = Sight.solids(level, scene, drawn: drawn)
-            #expect(Sight.look(at: place, from: eye, solids, []).hidden[AuroraGeodeSightSolid.Role.frame.rawValue]
+            #expect(Sight.look(at: place, band: 0, from: eye, solids, []).hidden[AuroraGeodeSightSolid.Role.frame.rawValue]
                 == hidden, "frame drawn \(drawn)")
         }
     }
 
-    /// The same limits in a view of 390 × 844: least 3.75 and 2.41. The dark margin is 0.01, so a miss goes to the lead
-    /// before any value moves.
+    /// The same limits in a view of 390 × 844: least 4.08 and 2.53.
     @Test func phoneViewHolds() {
         let phone: Int = AuroraGeodeBadgeSight.View.phone.rawValue
         let matched: (value: Double, count: Int) = Sight.least(lit: true) { $0.still[phone] }
@@ -751,9 +771,9 @@ extension AuroraGeodeSight {
         #expect(dark.count == Self.darkCount)
         #expect(matched.value >= 3.0)
         #expect(dark.value >= 2.4)
-        #expect(abs(matched.value - 3.7494) <= Self.near, "\(matched.value)")
-        #expect(abs(dark.value - 2.4100) <= Self.near, "\(dark.value)")
-        // Over a beat too, where the model gives 3.7246 and 2.4097.
+        #expect(abs(matched.value - 4.0809) <= Self.near, "\(matched.value)")
+        #expect(abs(dark.value - 2.5319) <= Self.near, "\(dark.value)")
+        // Over a beat too, where the model gives 4.0211 and 2.5318.
         #expect(Sight.least(lit: true) { $0.beat[phone] }.value >= 3.0)
         #expect(Sight.least(lit: false) { $0.beat[phone] }.value >= 2.4)
     }
@@ -761,8 +781,8 @@ extension AuroraGeodeSight {
     /// The same limits with the level camera of play and steps, calm and over a beat.
     @Test func levelCameraHolds() {
         let view: Int = AuroraGeodeBadgeSight.View.level.rawValue
-        let expected: [(lit: Bool, limit: Double, calm: Double, beat: Double)] = [(true, 3.0, 3.2405, 3.2433),
-                                                                                 (false, 2.4, 2.4294, 2.4291)]
+        let expected: [(lit: Bool, limit: Double, calm: Double, beat: Double)] = [(true, 3.0, 3.4961, 3.4675),
+                                                                                 (false, 2.4, 2.5029, 2.5036)]
         for row in expected {
             let calm: (value: Double, count: Int) = Sight.least(lit: row.lit) { $0.still[view] }
             let beat: Double = Sight.least(lit: row.lit) { $0.beat[view] }.value

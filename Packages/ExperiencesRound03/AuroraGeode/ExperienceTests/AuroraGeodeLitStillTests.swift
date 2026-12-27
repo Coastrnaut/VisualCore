@@ -762,11 +762,39 @@ enum AuroraGeodeLitFixture {
 @Suite(.serialized) @MainActor struct AuroraGeodeLitReadableTests {
     typealias Fixture = AuroraGeodeLitFixture
 
-    /// The least mean contrast of a matched badge (3.86, 3.78, 4.02 and 3.66 predicted) and of a dark one (2.78).
+    /// The least mean contrast of a matched badge (4.15, 4.05, 4.33 and 3.93 predicted) and of a dark one (2.87).
     static let leastMatched: Double = 3
     static let leastDark: Double = 2.4
     /// The radius of the eight outer sample points: 0.6 of a badge's radius.
     static let sampleRadius: Double = 0.072
+
+    /// The sample points about the centre of a badge of `band`, x and z: the centre and eight at `sampleRadius` on the
+    /// disc and the square; on the triangle of band 1, whose inner radius is less than that, the centres of its 64
+    /// equal triangles (ruling R12). The vertex points towards −z.
+    static func samples(band: Int) -> [SIMD2<Double>] {
+        var points: [SIMD2<Double>] = []
+        guard band == 1 else {
+            points.append(.zero)
+            for number in 0..<8 {
+                let angle: Double = Double(number) * Double.pi / 4
+                points.append(SIMD2<Double>(sampleRadius * cos(angle), sampleRadius * sin(angle)))
+            }
+            return points
+        }
+        let radius: Double = AuroraGeodeSceneCompiler.badgeRadius
+        let half: Double = radius * 0.75.squareRoot()
+        let top: SIMD2<Double> = SIMD2<Double>(0, -radius)
+        let across: SIMD2<Double> = (SIMD2<Double>(-half, radius / 2) - top) / 8
+        let down: SIMD2<Double> = (SIMD2<Double>(half, radius / 2) - top) / 8
+        for i in 0..<8 {
+            for j in 0..<(8 - i) {
+                let low: SIMD2<Double> = top + across * Double(i) + down * Double(j)
+                points.append(low + (across + down) / 3)
+                if i + j < 7 { points.append(low + (across + down) * 2 / 3) }
+            }
+        }
+        return points
+    }
 
     /// The pixel of world point `point` in a `size` × `size` frame, rows top down.
     static func pixel(_ point: Vec3, viewProjection: Mat4, size: Int) -> Int? {
@@ -778,19 +806,16 @@ enum AuroraGeodeLitFixture {
         return y * size + x
     }
 
-    /// The mean contrast of the nine points of the badge at `lane`; a point that badges do not change counts 1 : 1.
+    /// The mean contrast of the sample points of the badge at `lane`; a point that badges do not change counts 1 : 1.
     static func contrast(_ lane: AuroraGeodeLane, level: AuroraGeodeLevel, with: StillImage, without: StillImage,
                          viewProjection: Mat4) throws -> Double {
         typealias Compiler = AuroraGeodeSceneCompiler
         let centre: Vec3 = Compiler.lanePoint(level, facet: lane.facet, band: lane.band, outward: Compiler.badgeOutward,
                                               y: Compiler.badgeY + Compiler.badgeDepth / 2)
         var sum: Double = 0
-        for number in 0..<9 {
-            var point: Vec3 = centre
-            if number > 0 {
-                let angle: Double = Double(number - 1) * Double.pi / 4
-                point = centre + Vec3(sampleRadius * cos(angle), 0, sampleRadius * sin(angle))
-            }
+        let offsets: [SIMD2<Double>] = samples(band: lane.band)
+        for offset in offsets {
+            let point: Vec3 = centre + Vec3(offset.x, 0, offset.y)
             let p: Int = try #require(pixel(point, viewProjection: viewProjection, size: with.width),
                                       "a badge point outside the frame")
             var isChanged: Bool = false
@@ -799,7 +824,7 @@ enum AuroraGeodeLitFixture {
             let b: Double = Fixture.luminance(without, p) + 0.05
             sum += isChanged ? max(a, b) / min(a, b) : 1
         }
-        return sum / 9
+        return sum / Double(offsets.count)
     }
 
     /// Three targets and two starts with the authored camera.

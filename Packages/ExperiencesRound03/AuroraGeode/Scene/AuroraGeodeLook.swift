@@ -530,7 +530,7 @@ public struct AuroraGeodeLookTable: Sendable, Equatable {
             causticPitch: 0.16, causticSharp: 4, causticShare: causticShares[tier], filmMin: 240, filmMax: 480,
             filmIndex: 1.45, filmShare: filmShares[tier], signLevel: 0.25, rodLevel: 0.25, strayLevel: 0.22,
             badgeLevel: 0.70, sourceLevel: 0.62, beadLevel: 0.62, ringLevel: 0.66, auroraLevel: 0.74, alphaFoot: 0.90,
-            alphaTop: 0.10, alphaPower: 2.5, strayBars: 5, barShare: 0.5, shimmer: shimmers[tier], rhythm: 0.05,
+            alphaTop: 0.06, alphaPower: 2.5, strayBars: 5, barShare: 0.5, shimmer: shimmers[tier], rhythm: 0.05,
             beatPeriod: 240, transitionFrames: 24, palettes: palettes, backdrops: backdrops, glow: glow)
     }
 }

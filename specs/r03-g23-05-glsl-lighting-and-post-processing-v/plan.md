@@ -317,7 +317,7 @@ before it, `ad5c14a7c`, rows 1 and 28 fail.
 | # | Name | argv | Expected | s |
 |---|---|---|---|---|
 | 1 | `baseline` | `git diff --exit-code --stat <base> -- Packages/ExperiencesRound03/AuroraGeode docs/apps/aurora-geode` | exit 0 | < 1 |
-| 2 | `model` | `python3 -I -B .autonomy/private/lead-scripts/g2305/run_all.py` | `99 checks, 0 missed`; look digest `346e1aa9…b3a4b3` | 60 … 120 |
+| 2 | `model` | `python3 -I -B .autonomy/private/lead-scripts/g2305/run_all.py` | `99 checks, 0 missed`; look digest `605423a7…0ad07d` | 60 … 120 |
 | 3 | `documented-decls-before` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/AuroraGeode --baseline .build/r03g2305-ag-api-before.txt --update` | 0 undocumented; 271 public declarations printed (the baseline file has one heading line more) | < 1 |
 | 4 | `adopted-present` | `git grep -n -F -e "public struct TickBlend" -e "public var translucentClasses: Set<Int>" -e "public static func farToNear(" -e "public static func levelled(" HEAD -- docs/api/visualcore-public-api.txt` | four lines, read | < 1 |
 | 5 | `window-caller` | `git grep -n -F -e "public static func windowShare(" HEAD -- Packages/VisualCore/Sources/VisualCoreParameters docs/api/visualcore-public-api.txt` | exit 0, two lines: the shared function in source and API baseline. No line: nothing is installed | < 1 |
@@ -361,7 +361,7 @@ quoted in the tick. A filter or an `--only-testing` name that matches nothing al
 `Test run with <n> tests` of every bundle, and a number below the table's fails the row.
 
 **RECORD rule.** The look pin holds the text `RECORD` until rows 8 and 9 both pass and print the same digest; the lead
-pins it, then runs row 10. The model predicts `346e1aa9…b3a4b3` for the values of contracts/look.md; another value is
+pins it, then runs row 10. The model predicts `605423a7…0ad07d` for the values of contracts/look.md; another value is
 explained line by line first. The comparison stands in `#if DEBUG`. The five mesh digests of R03-G23-04 are debug
 values too and are not pinned again. Lit PNG digests are stored, not asserted.
 

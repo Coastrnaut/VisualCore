@@ -117,6 +117,12 @@ lowers the opacity, which helps the badge. With the level camera the least is 3.
 either camera gives 3.75 and 2.41 calm and 3.72 and 2.41 over a beat (M, extra run of the model's modules, not among its
 99 checks). The phone view's margin of 0.01 for a dark badge is the smallest of all.
 
+**Corrected on 2026-12-27 (R12).** These figures took five points beside the triangle badge for badge. On finer and
+finer equal parts of the triangle the least dark contrast goes 2.362 (9 parts), 2.425 (16), 2.395 (64), 2.396 (256),
+2.401 (576), 2.400 (1,600). With alphaTop 0.06 the 64 and the 256 parts agree to three decimals: 2.501 dark and 3.492
+matched in the authored view, 2.503 and 3.496 with the level camera, 2.532 and 4.081 on 390 × 844; over a beat 2.502
+and 3.463, 2.504 and 3.468, 2.532 and 4.021 (M).
+
 ## D13 — What stays unknown until a build
 
 Look digest on the host, real vector counts, the count of public declarations, 8-bit parity, pixel areas and band gain

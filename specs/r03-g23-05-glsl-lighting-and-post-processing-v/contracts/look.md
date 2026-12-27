@@ -21,7 +21,7 @@ gate and 460 with exactly the surfaces of both contracts.
 | filmShare | 0 … 1 | 0.40, 0.40, 0.25, 0 |
 | signLevel, rodLevel, strayLevel | 0.1 … 0.25 | 0.25, 0.25, 0.22 |
 | badgeLevel, sourceLevel, beadLevel, ringLevel, auroraLevel | 0.55 … 0.80 | 0.70, 0.62, 0.62, 0.66, 0.74 |
-| alphaFoot, alphaTop, alphaPower | 0.5 … 1, 0 … 0.4 (below alphaFoot), 1 … 4 | 0.90, 0.10, 2.5 |
+| alphaFoot, alphaTop, alphaPower | 0.5 … 1, 0 … 0.4 (below alphaFoot), 1 … 4 | 0.90, 0.06 (R12), 2.5 |
 | strayBars, barShare | 3 … 8, 0.3 … 0.7 | 5, 0.5 |
 | shimmer | 0 … 0.15 | 0.15, 0.15, 0.10, 0 |
 | rhythm | 0 … 0.05 | 0.05 |
@@ -46,7 +46,7 @@ radius 0.45, frame drop 0.10 (R1).
 
 Every line ends in one LF. Numbers use `LookEncoding`; the two integers are written as integers, as are the glow's
 radius and quality (half 0, quarter 1). The six lines hold 2, 33, 162, 162, 162 and 158 fields. The model's digest is
-`346e1aa9b8345dd952058ebfc88ab03dd945f745ec4d15f7cce523bf1bb3a4b3`; a Swift tool over the committed `LookEncoding`,
+`605423a7b559ce004d94ce4b4e3f50dbd0d405cd861374d03517aa8e440ad07d`; a Swift tool over the committed `LookEncoding`,
 `LitLight`, `Palette`, `RadialGradient` and `GlowSetting` gives the same text digest and field counts (analyze). It
 holds the constants of R1 (frame drop) and R5 (glass albedo); R2, R3 and R6 change formulas only. The lamp albedo 0.30
 and the cores of pins and dots and the tint shares 0.35, 0.5 and 0.8 are not encoded (spec §Input schema).
@@ -524,13 +524,14 @@ public enum AuroraGeodeShading {
 | most curtains in a setting, in a union | 15, 16 |
 | turns by 1 or 2 eighths; half turns | 53; 19 |
 | step lengths 22 … 27 | 12, 18, 24, 20, 24, 2 levels |
-| least contrast, matched and dark, frame dropped | 3.24, 2.43 (over a beat 3.24, 2.43; on 390 × 844 3.75, 2.41) |
-| the same, level camera | 3.24, 2.43 (over a beat 3.24, 2.43; on 390 × 844 3.75, 2.41) |
+| least contrast, matched and dark, frame dropped | 3.49, 2.50 (over a beat 3.46, 2.50; on 390 × 844 4.08, 2.53) |
+| the same, level camera | 3.50, 2.50 (over a beat 3.47, 2.50) |
 | line contrast at a trace's centre, causticGlow 0.8, 1.0, 1.2 | tiers 0, 1: 1.24, 1.32, 1.40; tier 2: 1.15, 1.19, 1.24; tier 3: 1 |
 | largest red share of a class colour; warning tint | 0.682; 0.611 |
 | overlaps in the order study, wrong ones | 35,367, 0 |
 | base light on a flat top; with the sibling key | 0.809; 0.070 |
 
-The Swift readability test uses the same nine points (centre and eight at 0.072) at the badge's top (0.14). An opaque
+The Swift readability test samples a badge at its top (0.14): disc and square at nine points (centre and eight at
+0.072), the triangle of band 1 at the centres of its 64 equal sub-triangles (R12). An opaque
 piece on the segment to the eye makes the sample 1 : 1. It uses exact tests for boxes, prisms, spheres and capsules, no
 raster.

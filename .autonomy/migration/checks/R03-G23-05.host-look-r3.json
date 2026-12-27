@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "AuroraGeodeLookTests|AuroraGeodeStepTests|AuroraGeodeReadabilityTests",
+    "--skip",
+    "AuroraGeodeLookPinTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'AuroraGeodeLookTests|AuroraGeodeStepTests|AuroraGeodeReadabilityTests' --skip AuroraGeodeLookPinTests",
+  "elapsed_seconds": 41.866,
+  "exit_code": 0,
+  "finished": "2026-12-27T07:29:00+00:00",
+  "gate": "R03-G23-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G23-05.host-look-r3.log",
+  "log_sha256": "89dc3bde4d4380d7a21bf912eee3f7054b23e67d230af0bb377c0bdfe1257137",
+  "name": "host-look-r3",
+  "started": "2026-12-27T07:28:18+00:00",
+  "timed_out": false
+}
