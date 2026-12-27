@@ -272,7 +272,7 @@ this game is X-R03-G24's.
   - Check: `api-after` (row 8), `documented-decls-gl` (row 8b), `api-delta` (row 9).
   - Requirements: spec C10, Q5; CLAUDE.md rule 13.
   - Depends on: T-R03G2404-009. — Verified 2026-12-27: `api-after` 6,696 and 0 undocumented, `documented-decls-gl` 198, `api-delta` 10 added and 0 removed; neither game has a package manifest.
-- [ ] T-R03G2404-011 (lead) The seven-step ProjectM reference regression, the push, and the end of W1.
+- [X] T-R03G2404-011 (lead) The seven-step ProjectM reference regression, the push, and the end of W1.
   - Files: none.
   - Work: row 11 in the repository. Then `<clone>` is an APFS clone of the committed tree with the reference build; rows
     12 and 13 prove that it holds this tree, row 14 runs from it. Each row alone. No gate edits VisualCore until row 14
@@ -281,13 +281,13 @@ this game is X-R03-G24's.
     builds on the lift.
   - Check: `reference-1` (row 11), `clone-equal-vc` (row 12), `clone-equal-vcr` (row 13), `reference-2-x` (row 14).
   - Requirements: spec §Exit gates; CLAUDE.md rule 13; constitution II-a.
-  - Depends on: T-R03G2404-010.
+  - Depends on: T-R03G2404-010. — Verified 2026-12-27: `reference-1` 3 of 3, both clone comparisons empty, `reference-2-x` 4 of 4; scan 0 findings, pushed as ac16ec712. The window is closed.
 
 **Checkpoint:** the six pieces are in HEAD, both games are unchanged, and the next gate may open its VisualCore window.
 
 ## Phase 3: Foundational — the piece probe (window W2)
 
-- [ ] T-R03G2404-012 [P] (agent C) The probe's phase 1.
+- [X] T-R03G2404-012 [P] (agent C) The probe's phase 1.
   - Files: `SF/SceneTests/SnowflakeFoundrySceneProbeTests.swift`.
   - Work: the serialized suite `SnowflakeFoundrySceneProbeTests` with `piecesAndRulesBound` alone. It builds the 14
     pieces and the 16 parts of the rules bound per row from the shared builders and `HexLayout`, validates each as
@@ -295,8 +295,8 @@ this game is X-R03-G24's.
     prints `PROBE error <text>`. No name of agent A or B is used; helpers are `fileprivate`.
   - Expected: 1 test, 8 lines.
   - Requirements: FR-R03G2404-008, FR-R03G2404-009, FR-R03G2404-010.
-  - Depends on: T-R03G2404-003.
-- [ ] T-R03G2404-013 (lead) W2: install the probe and compare it with the model.
+  - Depends on: T-R03G2404-003. — Verified 2026-12-27: `probe` exit 0: 1 test, 8 lines.
+- [X] T-R03G2404-013 (lead) W2: install the probe and compare it with the model.
   - Files: `ER3/Package.swift` (test target `SnowflakeFoundrySceneTests` alone, without the scene dependency),
     agent C's file.
   - Work: run row 15 and compare its `^PROBE ` lines with lines 1 … 8 of `probe.txt` by `diff` (a shell step).
@@ -304,7 +304,7 @@ this game is X-R03-G24's.
     on row 0. A difference stops the work until it is traced. No commit of its own.
   - Check: `probe` (row 15).
   - Requirements: FR-R03G2404-008, FR-R03G2404-009, FR-R03G2404-010.
-  - Depends on: T-R03G2404-011, T-R03G2404-012.
+  - Depends on: T-R03G2404-011, T-R03G2404-012. — Verified 2026-12-27: `probe` exit 0; its 8 lines equal lines 1 to 8 of the model's file, rules bound 54,101 to 29,057 vertices included.
 
 ## Phase 4: US1 — Every rule and tick becomes a scene (P1, MVP)
 
