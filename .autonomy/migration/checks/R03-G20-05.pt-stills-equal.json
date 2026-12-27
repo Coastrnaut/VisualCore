@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_stills.py",
+    "--a",
+    "../../../../../private/tmp/claude-501/s/336034103657/scratchpad/pt-stills",
+    "--b",
+    "docs/apps/pendulum-timeglass/stills-lit/ios27",
+    "--ids",
+    "pt-001",
+    "pt-021",
+    "pt-041",
+    "pt-061",
+    "pt-081",
+    "--limit",
+    "0"
+  ],
+  "command": "python3 scripts/compare_stills.py --a ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/pt-stills --b docs/apps/pendulum-timeglass/stills-lit/ios27 --ids pt-001 pt-021 pt-041 pt-061 pt-081 --limit 0",
+  "elapsed_seconds": 0.194,
+  "exit_code": 0,
+  "finished": "2026-12-27T06:58:43+00:00",
+  "gate": "R03-G20-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G20-05.pt-stills-equal.log",
+  "log_sha256": "78e4f979733c51709e132e6463e767fe7a97f5e04dcdcbb2b01c786775df6030",
+  "name": "pt-stills-equal",
+  "started": "2026-12-27T06:58:43+00:00",
+  "timed_out": false
+}

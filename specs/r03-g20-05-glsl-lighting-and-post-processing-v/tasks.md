@@ -308,7 +308,7 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
     Packages/ExperiencesRound03/PendulumTimeglass/Experience/PendulumTimeglassShaders.swift`.
   - Requirements: FR-R03G2005-012, SC-R03G2005-008.
   - Depends on: T-R03G2005-008, T-R03G2005-010. — Verified 2026-12-27: `pt-host` 75 tests, the pinned digests hold; `pt-no-ghost-copy` lists both files; the band rule, presence, past share and weight are `GhostTrail`'s and `vc/ghosttrail.glsl`'s now.
-- [ ] T-R03G2005-012 (lead) Prove lift and forwarding on iOS 27.2 from one export; then push both commits.
+- [X] T-R03G2005-012 (lead) Prove lift and forwarding on iOS 27.2 from one export; then push both commits.
   - Files: none in the repository.
   - Work: refresh `<export>` from T-011's commit, clone the ANGLE frameworks into it with `cp -c -R`, write
     `.export-head`. Rows 14 and 15 run without the write switch. Row 16 runs with it, set to `<scratch>/pt-stills`,
@@ -331,7 +331,7 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Check: `pt-stills-equal` (row 17): `python3 scripts/compare_stills.py --a <scratch>/pt-stills --b
     docs/apps/pendulum-timeglass/stills-lit/ios27 --ids pt-001 pt-021 pt-041 pt-061 pt-081 --limit 0`.
   - Requirements: FR-R03G2005-009, FR-R03G2005-012; SC-R03G2005-008.
-  - Depends on: T-R03G2005-011.
+  - Depends on: T-R03G2005-011. — Verified 2026-12-27: export at b70e076ac: `ghost-parity-27-x` 9 tests, `PROBE ghost-parity 0`; `pt-look-27-x` 1 + 6 tests (the parity suite has six tests, not the five expected), the pinned digest holds; `pt-stills-27-x` 8 tests; `pt-stills-equal` five stills byte-equal, 0/255. The push is deferred with the CI read.
 - [ ] T-R03G2005-013 (lead) The ProjectM reference regression in its two chunks; close the window.
   - Files: none.
   - Work: each chunk alone; `<clone>` is made from T-011's commit or later. It runs once for this gate; a later change
