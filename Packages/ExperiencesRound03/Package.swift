@@ -162,14 +162,25 @@ let package = Package(
                 dependencies: ["AuroraGeodeCore",
                                .product(name: "VisualCoreScenes", package: visualCore),
                                .product(name: "VisualCoreMath", package: visualCore),
-                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                               .product(name: "VisualCoreSimulation", package: visualCore),
+                               // R03-G23-05: the shared lighting, tick blend, glow and governor types.
+                               .product(name: "VisualCoreShaderSource", package: visualCore),
+                               .product(name: "VisualCoreEffectsGraph", package: visualCore),
+                               .product(name: "VisualCoreParameters", package: visualCore),
+                               .product(name: "VisualCoreDiagnostics", package: visualCore)],
                 path: "AuroraGeode/Scene"),
         // R03-G23-04: Aurora Geode's scene tests and probe.
         .testTarget(name: "AuroraGeodeSceneTests",
                     dependencies: ["AuroraGeodeScene", "AuroraGeodeCore",
                                    .product(name: "VisualCoreScenes", package: visualCore),
                                    .product(name: "VisualCoreMath", package: visualCore),
-                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                                   .product(name: "VisualCoreSimulation", package: visualCore),
+                                   // R03-G23-05: the shared lighting, tick blend, glow and governor types.
+                                   .product(name: "VisualCoreShaderSource", package: visualCore),
+                                   .product(name: "VisualCoreEffectsGraph", package: visualCore),
+                                   .product(name: "VisualCoreParameters", package: visualCore),
+                                   .product(name: "VisualCoreDiagnostics", package: visualCore),
+                                   .product(name: "VisualCoreTestSupport", package: visualCore)],
                     path: "AuroraGeode/SceneTests"),
         // R03-G23-04: draws a scene of Aurora Geode through the shared GL path (iOS only; empty on macOS).
         .target(name: "AuroraGeodeExperience",

@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "AuroraGeodeSceneTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter AuroraGeodeSceneTests",
+  "elapsed_seconds": 151.227,
+  "exit_code": 0,
+  "finished": "2026-12-27T07:16:17+00:00",
+  "gate": "R03-G23-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G23-05.host-scene.log",
+  "log_sha256": "bcf7b9614aca41a54abe3d5c60f394145be33d8a8d1ca0af5b88a9373e1ef1bd",
+  "name": "host-scene",
+  "started": "2026-12-27T07:13:46+00:00",
+  "timed_out": false
+}

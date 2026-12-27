@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-F",
+    "-e",
+    "0.35, -0.45, 0.82",
+    "--",
+    "Packages/ExperiencesRound03/AuroraGeode/Scene/AuroraGeodeLook.swift"
+  ],
+  "command": "git grep --no-index -L -F -e '0.35, -0.45, 0.82' -- Packages/ExperiencesRound03/AuroraGeode/Scene/AuroraGeodeLook.swift",
+  "elapsed_seconds": 0.014,
+  "exit_code": 0,
+  "finished": "2026-12-27T07:16:17+00:00",
+  "gate": "R03-G23-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G23-05.ag-no-look-copy.log",
+  "log_sha256": "45456f811a5807909b167fe83c8724b082a2cb4a9415b960d05a379559efeeb2",
+  "name": "ag-no-look-copy",
+  "started": "2026-12-27T07:16:17+00:00",
+  "timed_out": false
+}

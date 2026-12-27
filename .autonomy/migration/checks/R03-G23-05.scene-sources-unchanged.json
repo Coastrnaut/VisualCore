@@ -1,0 +1,26 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "31456159d",
+    "--",
+    "Packages/ExperiencesRound03/AuroraGeode/Core",
+    "Packages/ExperiencesRound03/AuroraGeode/Scene/AuroraGeodeScene.swift",
+    "Packages/ExperiencesRound03/AuroraGeode/Scene/AuroraGeodeSceneCache.swift",
+    "Packages/ExperiencesRound03/AuroraGeode/Scene/AuroraGeodeSceneCompiler.swift",
+    "Packages/ExperiencesRound03/AuroraGeode/Experience/AuroraGeodeGeometryDrawing.swift"
+  ],
+  "command": "git diff --exit-code --stat 31456159d -- Packages/ExperiencesRound03/AuroraGeode/Core Packages/ExperiencesRound03/AuroraGeode/Scene/AuroraGeodeScene.swift Packages/ExperiencesRound03/AuroraGeode/Scene/AuroraGeodeSceneCache.swift Packages/ExperiencesRound03/AuroraGeode/Scene/AuroraGeodeSceneCompiler.swift Packages/ExperiencesRound03/AuroraGeode/Experience/AuroraGeodeGeometryDrawing.swift",
+  "elapsed_seconds": 0.029,
+  "exit_code": 0,
+  "finished": "2026-12-27T07:16:17+00:00",
+  "gate": "R03-G23-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G23-05.scene-sources-unchanged.log",
+  "log_sha256": "acb0531fea03c5ec1c77dace8531f634511ee708cb1db6e72721692b7b02ad5f",
+  "name": "scene-sources-unchanged",
+  "started": "2026-12-27T07:16:17+00:00",
+  "timed_out": false
+}

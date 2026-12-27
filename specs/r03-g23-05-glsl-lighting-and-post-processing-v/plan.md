@@ -323,7 +323,7 @@ before it, `ad5c14a7c`, rows 1 and 28 fail.
 | 5 | `window-caller` | `git grep -n -F -e "public static func windowShare(" HEAD -- Packages/VisualCore/Sources/VisualCoreParameters docs/api/visualcore-public-api.txt` | exit 0, two lines: the shared function in source and API baseline. No line: nothing is installed | < 1 |
 | 6 | `host-build` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` | builds after manifest step 1 | 30 … 180 |
 | 7 | `probe` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter AuroraGeodeLookProbeTests` | 1 test; the lines of quickstart §Expected probe lines, compared by reading | 10 … 150 |
-| 8 | `host-look` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'AuroraGeodeLookTests\|AuroraGeodeStepTests\|AuroraGeodeReadabilityTests'` | 34 tests pass (12, 13, 9); `PROBE ag-look-digest` printed | 15 … 150 |
+| 8 | `host-look` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'AuroraGeodeLookTests\|AuroraGeodeStepTests\|AuroraGeodeReadabilityTests' --skip AuroraGeodeLookPinTests` | 34 tests pass (12, 13, 9); `PROBE ag-look-digest` printed | 15 … 150 |
 | 9 | `host-look-a2` | same argv as 8 | 34 tests; the same digest | 15 … 60 |
 | 10 | `host-look-pin` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter AuroraGeodeLookPinTests` | 1 test; pinned digest equal | 10 … 60 |
 | 11 | `host-scene` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter AuroraGeodeSceneTests` | 74 tests: the 38 of R03-G23-04 (S) and 36 | 90 … 140 |

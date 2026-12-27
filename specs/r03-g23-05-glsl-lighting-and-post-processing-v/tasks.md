@@ -149,7 +149,8 @@ targets, witness edits, palettes and varieties come from the public curriculum l
     272 lines with its heading). Row 4: four lines.
   - Check: `baseline` (row 1), `model` (row 2), `documented-decls-before` (row 3), `adopted-present` (row 4).
   - Requirements: FR-R03G2305-011, FR-R03G2305-012; SC-R03G2305-007, SC-R03G2305-008.
-  - Depends on: none. — Verified 2026-12-27: `<base>` is 31456159d; `baseline` prints nothing; `model` 99 checks, 0 missed; `documented-decls-before` 271, 0 undocumented; `adopted-present` four lines.
+  - Depends on: none. — Verified 2026-12-27: `<base>` is 31456159d; `baseline` prints nothing; `model` 99 checks, 0
+    missed; `documented-decls-before` 271, 0 undocumented; `adopted-present` four lines.
 - [X] T-R03G2305-002 (lead) Make the copy check and freeze every name that crosses two agents.
   - Files: `research.md`, `contracts/look.md`, `contracts/shaders.md` of the spec directory.
   - Work: compare the drafted twin, codes and shader functions with the committed looks of round three (P3) and write
@@ -160,7 +161,8 @@ targets, witness edits, palettes and varieties come from the public curriculum l
     for every type, member and seam that a second agent uses. No look value changes.
   - Check: none of its own; `docs` (row 33) reads the documents at T-049.
   - Requirements: FR-R03G2305-008, FR-R03G2305-009, FR-R03G2305-012.
-  - Depends on: T-R03G2305-001. — Verified 2026-12-27: research.md D14: three lift candidates named with their callers, none lifted here; no name and no look value changed.
+  - Depends on: T-R03G2305-001. — Verified 2026-12-27: research.md D14: three lift candidates named with their callers,
+    none lifted here; no name and no look value changed.
 - [X] T-R03G2305-003 (lead) Write the four agent briefs.
   - Files: none in the repository (`<scratch>`).
   - Work: per agent its files, contracts, data-model rows, research sections, fixtures, §Rules for every file, the grep
@@ -169,11 +171,12 @@ targets, witness edits, palettes and varieties come from the public curriculum l
     for another agent's file.
   - Check: none; the briefs are read against §Ownership.
   - Requirements: FR-R03G2305-001 … FR-R03G2305-012.
-  - Depends on: T-R03G2305-002. — Verified 2026-12-27: one common brief and four assignments; no file stood in two of them.
+  - Depends on: T-R03G2305-002. — Verified 2026-12-27: one common brief and four assignments; no file stood in two of
+    them.
 
 ## Phase 2: Foundational (drafts that every story uses)
 
-- [ ] T-R03G2305-004 [P] (agent A) Tests of palettes, variety and lengths.
+- [X] T-R03G2305-004 [P] (agent A) Tests of palettes, variety and lengths.
   - Files: `AG/SceneTests/AuroraGeodeLookTests.swift` (scratch).
   - Work: `palettesMatchTheSpec` (25 stops, linear luminances of the spec table within 5e-4, and the class-table numbers
     that are not encoded: lamp albedo 0.30, cores of pins and dots, tint shares 0.35, 0.5 and 0.8); `backdropsStayDark`
@@ -183,8 +186,9 @@ targets, witness edits, palettes and varieties come from the public curriculum l
   - Expected: 4 tests; palette counts 26, 19, 17, 20 and 18 in encoding order.
   - Check: `host-look` (row 8), read at T-038.
   - Requirements: FR-R03G2305-002, FR-R03G2305-007, FR-R03G2305-010, FR-R03G2305-011; SC-R03G2305-007; E15.
-  - Depends on: T-R03G2305-003.
-- [ ] T-R03G2305-005 (agent A) Error, palettes, variety and the look's stored fields.
+  - Depends on: T-R03G2305-003. — Verified 2026-12-27: installed; every name here exists and its tests pass in
+    `host-look-r2` (34) or run in `probe`.
+- [X] T-R03G2305-005 (agent A) Error, palettes, variety and the look's stored fields.
   - Files: `AG/Scene/AuroraGeodeLook.swift` (scratch).
   - Work: `AuroraGeodeLookError` with reason code `r3-g23.look`; `AuroraGeodePalette` ("encoding order; an unknown name
     is obsidian"); `AuroraGeodeVariety` ("0.8 … 1.2, 0.85 … 1.15, 0.9 … 1.1; neutral (1, 1, 1)"); `AuroraGeodeLook`
@@ -192,8 +196,9 @@ targets, witness edits, palettes and varieties come from the public curriculum l
   - Expected: `Palette`, `RadialGradient`, `LitLight` and `GlowSetting` are the shared types; no colour code of its own.
   - Check: `host-look` (row 8), read at T-038.
   - Requirements: FR-R03G2305-002, FR-R03G2305-007, FR-R03G2305-010.
-  - Depends on: T-R03G2305-004.
-- [ ] T-R03G2305-006 [P] (agent B) Tests of the codes.
+  - Depends on: T-R03G2305-004. — Verified 2026-12-27: installed; proved by `host-look-r2` (34 tests) and the digest
+    equal to the model's.
+- [X] T-R03G2305-006 [P] (agent B) Tests of the codes.
   - Files: `AG/SceneTests/AuroraGeodeStepTests.swift` (scratch).
   - Work: `codesDecode`: every coded vertex of the 200 scenes and of `r03-g23-wide` decodes to its piece, on row 0 and
     on rows 1 … 3 of the still levels; `PROBE codes <vertices> <mismatches>`; `codesPastTheirRunsAreNone`: a code past
@@ -202,8 +207,9 @@ targets, witness edits, palettes and varieties come from the public curriculum l
     (18,981, 10,032 and 1,428); 2 tests.
   - Check: `host-look` (row 8), read at T-038.
   - Requirements: FR-R03G2305-008; SC-R03G2305-004; E21.
-  - Depends on: T-R03G2305-003.
-- [ ] T-R03G2305-007 (agent B) Draw kinds, lanes, runs and coded copies.
+  - Depends on: T-R03G2305-003. — Verified 2026-12-27: installed; every name here exists and its tests pass in
+    `host-look-r2` (34) or run in `probe`.
+- [X] T-R03G2305-007 (agent B) Draw kinds, lanes, runs and coded copies.
   - Files: `AG/Scene/AuroraGeodePartCodes.swift` (scratch).
   - Work: `AuroraGeodeDrawKind` ("10 kinds; `aurora` parts of the scene become `marks` and `curtains`"),
     `AuroraGeodeLane` ("code 3k + b, 0 … 23"), `scale` 64, `runs`, `coded` ("run totals equal the part's vertex count")
@@ -211,8 +217,9 @@ targets, witness edits, palettes and varieties come from the public curriculum l
   - Expected: a `VertexCodeError` is mapped with a plain `catch`; ground, crystal, lattice and verdict have no runs.
   - Check: `host-look` (row 8), read at T-038.
   - Requirements: FR-R03G2305-004, FR-R03G2305-008.
-  - Depends on: T-R03G2305-006.
-- [ ] T-R03G2305-008 [P] (agent C) The twin's constants and its input value.
+  - Depends on: T-R03G2305-006. — Verified 2026-12-27: installed; proved by `host-look-r2` (34 tests) and the digest
+    equal to the model's.
+- [X] T-R03G2305-008 [P] (agent C) The twin's constants and its input value.
   - Files: `AG/Scene/AuroraGeodeShading.swift` (scratch).
   - Work: the 24 constants in encoding order as public statics (the GLSL writer lives in another module; the look table
     encodes them), the six named numbers that are not encoded, the ten scene numbers that the GLSL writer needs, all by
@@ -221,7 +228,8 @@ targets, witness edits, palettes and varieties come from the public curriculum l
     no second source of a constant.
   - Check: `host-look` (row 8: `encodingHasSixLines`, `palettesMatchTheSpec`), read at T-038.
   - Requirements: FR-R03G2305-001, FR-R03G2305-009, FR-R03G2305-010.
-  - Depends on: T-R03G2305-003.
+  - Depends on: T-R03G2305-003. — Verified 2026-12-27: installed; every name here exists and its tests pass in
+    `host-look-r2` (34) or run in `probe`.
 - [ ] T-R03G2305-009 [P] (agent D) The shader frame and the drawing's body.
   - Files: `AG/Experience/AuroraGeodeShaders.swift`, `AG/Experience/AuroraGeodeLitDrawing.swift` (scratch).
   - Work: one fragment text with `#define AG_PROGRAM`, constants through `GLSLLiteral`, the nine entries of
@@ -240,23 +248,25 @@ targets, witness edits, palettes and varieties come from the public curriculum l
 **Goal**: bed, slab with caustic lines, panes with film, pins and backdrop have their classes, caps and light.
 **Independent test**: 19 surface cases and the backdrop agree with the twin; the class order holds in the five stills.
 
-- [ ] T-R03G2305-010 [P] [US1] (agent A) Test of the key light (counterexample 3).
+- [X] T-R03G2305-010 [P] [US1] (agent A) Test of the key light (counterexample 3).
   - Files: `AG/SceneTests/AuroraGeodeLookTests.swift` (scratch).
   - Work: `keyLightsTheTopNotFromBelow`: `LitShading.base` on (0, 1, 0) with each tier's light and with the sibling key,
     whose components are written one by one (row 19 reads only the look's file).
   - Expected: 0.809 and 0.070 within 0.001; 1 test.
   - Check: `host-look` (row 8), read at T-038.
   - Requirements: FR-R03G2305-001; SC-R03G2305-002, SC-R03G2305-007; US1-3.
-  - Depends on: T-R03G2305-005.
-- [ ] T-R03G2305-011 [US1] (agent A) Light and values of the four tiers.
+  - Depends on: T-R03G2305-005. — Verified 2026-12-27: installed; every name here exists and its tests pass in
+    `host-look-r2` (34) or run in `probe`.
+- [X] T-R03G2305-011 [US1] (agent A) Light and values of the four tiers.
   - Files: `AG/Scene/AuroraGeodeLook.swift` (scratch).
   - Work: the shared `LitLight` with the key (0.35, 0.82, 0.45) and the values of contracts/look.md §Look values for
     tiers 0 … 3; `AuroraGeodeLookTable.standard` and `look(tier:)`.
   - Expected: only film share, caustic share, shimmer and glow differ between tiers.
   - Check: `ag-no-look-copy` (row 19), run at T-039.
   - Requirements: FR-R03G2305-001, FR-R03G2305-003, FR-R03G2305-010.
-  - Depends on: T-R03G2305-010.
-- [ ] T-R03G2305-012 [P] [US1] (agent C) Tests of caps, emitters and red share.
+  - Depends on: T-R03G2305-010. — Verified 2026-12-27: installed; proved by `host-look-r2` (34 tests) and the digest
+    equal to the model's.
+- [X] T-R03G2305-012 [P] [US1] (agent C) Tests of caps, emitters and red share.
   - Files: `AG/SceneTests/AuroraGeodeReadabilityTests.swift` (scratch).
   - Work: `capsHold`: bed 0.05, bare slab 0.04, slab under a band 0.10, panes 0.15, pins 0.12, dark 0.04, signs 0.25
     over 5 palettes, normals (a zero-length one included), views and variety; the line contrast of FR-003 at a trace's
@@ -267,8 +277,9 @@ targets, witness edits, palettes and varieties come from the public curriculum l
     warning tint 0.611, both below 0.80; no NaN; 3 tests.
   - Check: `host-look` (row 8), read at T-038.
   - Requirements: FR-R03G2305-001 … FR-R03G2305-003, FR-R03G2305-006; SC-R03G2305-002, SC-R03G2305-006; US1-1; E1, E18.
-  - Depends on: T-R03G2305-008.
-- [ ] T-R03G2305-013 [US1] (agent C) The resting classes of bed, slab, panes, pins and backdrop.
+  - Depends on: T-R03G2305-008. — Verified 2026-12-27: installed; every name here exists and its tests pass in
+    `host-look-r2` (34) or run in `probe`.
+- [X] T-R03G2305-013 [US1] (agent C) The resting classes of bed, slab, panes, pins and backdrop.
   - Files: `AG/Scene/AuroraGeodeShading.swift` (scratch).
   - Work: `bed` with the normal rule at y 0.0999, `slab` with trace, facet distance and the cap 0.04 + 0.06 · t · line,
     `pane(facet:)` with the film thickness filmMin + (filmMax − filmMin) · k ÷ 7, `pin`, `dark`, `backdrop(at:)`,
@@ -277,7 +288,8 @@ targets, witness edits, palettes and varieties come from the public curriculum l
     weight multiplies t before the largest is taken.
   - Check: `ag-no-lamp-copy` (row 14), run at T-039.
   - Requirements: FR-R03G2305-001 … FR-R03G2305-003, FR-R03G2305-009.
-  - Depends on: T-R03G2305-012.
+  - Depends on: T-R03G2305-012. — Verified 2026-12-27: installed; proved by `host-look-r2` (34 tests) and the digest
+    equal to the model's.
 - [ ] T-R03G2305-014 [P] [US1] (agent D) Parity grids, uniform counts and the bed.
   - Files: `AG/ExperienceTests/AuroraGeodeLookParityTests.swift` (scratch).
   - Work: `surfacesMatchTheTwin`: 24 grids of 64 × 64 (19 cases and the backdrop in 5 palettes) on `ParityRun`, points
@@ -319,7 +331,7 @@ targets, witness edits, palettes and varieties come from the public curriculum l
 **Goal**: curtains let the signs behind them through; marks, frame and plate hide no sign.
 **Independent test**: 1,632 badges of the 200 scenes reach their contrast with every opaque piece as an occluder.
 
-- [ ] T-R03G2305-017 [P] [US2] (agent B) Test of the curtain order.
+- [X] T-R03G2305-017 [P] [US2] (agent B) Test of the curtain order.
   - Files: `AG/SceneTests/AuroraGeodeStepTests.swift` (scratch).
   - Work: `curtainOrderIsFarToNear`: the 100 crystals with every lane occupied, 12 yaws and the pitches 0.35, 0.70, 1.00
     and 1.20, and `r03-g23-wide`; every overlap of two curtains by an exact ray test; `PROBE curtain-order <pairs>
@@ -327,8 +339,9 @@ targets, witness edits, palettes and varieties come from the public curriculum l
   - Expected: 35,367 overlaps over the 100 crystals, 0 wrong; at most 24 lanes; 1 test.
   - Check: `host-look` (row 8), read at T-038.
   - Requirements: FR-R03G2305-004; SC-R03G2305-004; US2-2; E2, E11, E16.
-  - Depends on: T-R03G2305-007.
-- [ ] T-R03G2305-018 [US2] (agent B) The order, the ordered curtain mesh and the level camera.
+  - Depends on: T-R03G2305-007. — Verified 2026-12-27: installed; every name here exists and its tests pass in
+    `host-look-r2` (34) or run in `probe`.
+- [X] T-R03G2305-018 [US2] (agent B) The order, the ordered curtain mesh and the level camera.
   - Files: `AG/Scene/AuroraGeodePartCodes.swift` (scratch).
   - Work: `order(_:level:eye:)` through `SphereFraming.farToNear`; the curtain mesh in that order through
     `VertexCode.triangles(of:codes:scale:)` and `Mesh.subMesh(triangles:)` as `ordered(_:lanes:)`;
@@ -337,8 +350,9 @@ targets, witness edits, palettes and varieties come from the public curriculum l
   - Expected: no `.sorted` and no `.sort(`; the camera reads the level and the aspect only.
   - Check: `ag-no-own-sort` (row 16), run at T-040.
   - Requirements: FR-R03G2305-004, FR-R03G2305-005, FR-R03G2305-007.
-  - Depends on: T-R03G2305-017.
-- [ ] T-R03G2305-019 [P] [US2] (agent C) The readability tests (counterexample 1).
+  - Depends on: T-R03G2305-017. — Verified 2026-12-27: installed; proved by `host-look-r2` (34 tests) and the digest
+    equal to the model's.
+- [X] T-R03G2305-019 [P] [US2] (agent C) The readability tests (counterexample 1).
   - Files: `AG/SceneTests/AuroraGeodeReadabilityTests.swift` (scratch).
   - Work: one sweep per process in a `static let`: 9 points per badge at its top (centre and eight at 0.072), every
     opaque piece as an exact occluder (a hidden point is 1 : 1), curtains composited far to near. The tests:
@@ -351,8 +365,9 @@ targets, witness edits, palettes and varieties come from the public curriculum l
     to the lead before any value moves.
   - Check: `host-look` (row 8), read at T-038.
   - Requirements: FR-R03G2305-004, FR-R03G2305-005; SC-R03G2305-003, SC-R03G2305-007; US2-1, US2-4; E2.
-  - Depends on: T-R03G2305-013.
-- [ ] T-R03G2305-020 [US2] (agent C) Curtains, badges and the resting motion of marks, frame and plate.
+  - Depends on: T-R03G2305-013. — Verified 2026-12-27: installed; every name here exists and its tests pass in
+    `host-look-r2` (34) or run in `probe`.
+- [X] T-R03G2305-020 [US2] (agent C) Curtains, badges and the resting motion of marks, frame and plate.
   - Files: `AG/Scene/AuroraGeodeShading.swift` (scratch).
   - Work: `aurora`, `stray`, `curtain(…) -> (colour, opacity)`, `over(front:opacity:back:)`, `badge(band:weight:)`,
     `sign(band:)`; in `moved`: marks + 0.40, frame − 0.10, plate + 0.19 and 1.6 times as wide in x and z only.
@@ -360,7 +375,8 @@ targets, witness edits, palettes and varieties come from the public curriculum l
     and badge do not move; the plate's top 1.415 lies below the mark's lower face 1.435.
   - Check: `host-look` (row 8), read at T-038.
   - Requirements: FR-R03G2305-004, FR-R03G2305-005, FR-R03G2305-009.
-  - Depends on: T-R03G2305-019.
+  - Depends on: T-R03G2305-019. — Verified 2026-12-27: installed; proved by `host-look-r2` (34 tests) and the digest
+    equal to the model's.
 - [ ] T-R03G2305-021 [P] [US2] (agent D) The composite and the five check scenes on the simulator.
   - Files: `AG/ExperienceTests/AuroraGeodeLookParityTests.swift`, `AG/ExperienceTests/AuroraGeodeLitStillTests.swift`
     (scratch).
@@ -391,7 +407,7 @@ targets, witness edits, palettes and varieties come from the public curriculum l
 **Goal**: ball or block, dots, three rays with signs, corner beads, ring, frame and plate follow the records.
 **Independent test**: every state of the 200 scenes equals `AuroraGeodeCrystal.readout` and `physicalJudge`.
 
-- [ ] T-R03G2305-023 [P] [US3] (agent B) The state tests.
+- [X] T-R03G2305-023 [P] [US3] (agent B) The state tests.
   - Files: `AG/SceneTests/AuroraGeodeStepTests.swift` (scratch).
   - Work: `statesEqualTheRules`: curtains, matched, stray and dark of the 200 scenes and of the ten `r03-g23-*` starts
     against the readout and the target masks; the three certified-impossible levels follow the physical verdict;
@@ -401,8 +417,9 @@ targets, witness edits, palettes and varieties come from the public curriculum l
   - Expected: targets 816 matched, 0 dark, 0 stray; starts 473, 343 and 224; 3 tests.
   - Check: `host-look` (row 8), read at T-038.
   - Requirements: FR-R03G2305-006 … FR-R03G2305-008; SC-R03G2305-004; US3-1 … US3-3; E1, E3, E4, E12 … E14.
-  - Depends on: T-R03G2305-018.
-- [ ] T-R03G2305-024 [US3] (agent B) States at rest and the verdict.
+  - Depends on: T-R03G2305-018. — Verified 2026-12-27: installed; every name here exists and its tests pass in
+    `host-look-r2` (34) or run in `probe`.
+- [X] T-R03G2305-024 [US3] (agent B) States at rest and the verdict.
   - Files: `AG/Scene/AuroraGeodePartCodes.swift` (scratch).
   - Work: `AuroraGeodeStateUniforms` ("from records, level and step only"): lanes with three base-8 digits, poses at
     rest ("its place, 1, 0, 1, true"), paths, the slab's facet distances, the rods' full lengths, the built and drawn
@@ -411,8 +428,9 @@ targets, witness edits, palettes and varieties come from the public curriculum l
   - Expected: facts come from integer masks and records, no float decides one; padding through `UniformArrayPadding`.
   - Check: `host-look` (row 8), read at T-038.
   - Requirements: FR-R03G2305-006, FR-R03G2305-008.
-  - Depends on: T-R03G2305-023.
-- [ ] T-R03G2305-025 [P] [US3] (agent C) Lights, dots, rods, beads and the verdict classes.
+  - Depends on: T-R03G2305-023. — Verified 2026-12-27: installed; proved by `host-look-r2` (34 tests) and the digest
+    equal to the model's.
+- [X] T-R03G2305-025 [P] [US3] (agent C) Lights, dots, rods, beads and the verdict classes.
   - Files: `AG/Scene/AuroraGeodeShading.swift` (scratch).
   - Work: `source`, `rod(band:share:)`, `bead(band:)`, `ring(share:)`, `frame`, `plate`; the dots of contracts/look.md
     §Dots in `moved` (height 0.84, offset 0.09, scale 1.25). Their tests are `capsHold` and
@@ -421,7 +439,8 @@ targets, witness edits, palettes and varieties come from the public curriculum l
     share; frame and plate at 0.25 without glow.
   - Check: `host-look` (row 8), read at T-038.
   - Requirements: FR-R03G2305-006, FR-R03G2305-009.
-  - Depends on: T-R03G2305-020.
+  - Depends on: T-R03G2305-020. — Verified 2026-12-27: installed; every name here exists and its tests pass in
+    `host-look-r2` (34) or run in `probe`.
 - [ ] T-R03G2305-026 [P] [US3] (agent D) Test of the dots.
   - Files: `AG/ExperienceTests/AuroraGeodeLitStillTests.swift` (scratch).
   - Work: `dotsAreCounted`: ag-081's target at 1,024 px; connected dark regions inside each light's silhouette.
@@ -447,7 +466,7 @@ targets, witness edits, palettes and varieties come from the public curriculum l
 **Goal**: rays draw in, the light moves, rays grow; undo shows the same frames; nothing flashes.
 **Independent test**: 311 edits are bit-equal both ways; ag-021's second edit is byte-equal; at most 3 flashes.
 
-- [ ] T-R03G2305-028 [P] [US4] (agent B) The step tests (counterexample 2).
+- [X] T-R03G2305-028 [P] [US4] (agent B) The step tests (counterexample 2).
   - Files: `AG/SceneTests/AuroraGeodeStepTests.swift` (scratch).
   - Work: `keptCurtainsStand` (weight 1 in every frame; one level camera for every setting of a level);
     `endingAndNewWeights`; `mirroredUniformsAreBitEqual` (311 edits, N 20 … 27, `PROBE reversible <pairs>
@@ -459,8 +478,9 @@ targets, witness edits, palettes and varieties come from the public curriculum l
     vertices within 1e-12 at p = 1; 7 tests, 13 in the suite.
   - Check: `host-look` (row 8), read at T-038.
   - Requirements: FR-R03G2305-007, FR-R03G2305-008; SC-R03G2305-005, SC-R03G2305-007; US4-1, US4-2; E3 … E8, E10.
-  - Depends on: T-R03G2305-024.
-- [ ] T-R03G2305-029 [US4] (agent B) The step, its shares and the poses.
+  - Depends on: T-R03G2305-024. — Verified 2026-12-27: installed; every name here exists and its tests pass in
+    `host-look-r2` (34) or run in `probe`.
+- [X] T-R03G2305-029 [US4] (agent B) The step, its shares and the poses.
   - Files: `AG/Scene/AuroraGeodePartCodes.swift` (scratch).
   - Work: `AuroraGeodeStep` ("older 0, newer 1; r, m, g derived") over `TickBlend`, `init?(frame:length:undo:)`, the
     three calls of `TickBlend.windowShare(_:from:to:)`, `AuroraGeodeLightPose`, weights of curtains, beads and traces,
@@ -469,8 +489,9 @@ targets, witness edits, palettes and varieties come from the public curriculum l
     form of the clamp; no easing, direction or clock here; one fan per light, the older for p < 0.5.
   - Check: `ag-no-blend-copy` (row 15), run at T-039.
   - Requirements: FR-R03G2305-007, FR-R03G2305-008, FR-R03G2305-012.
-  - Depends on: T-R03G2305-028.
-- [ ] T-R03G2305-030 [P] [US4] (agent C) Moving vertices, breath, shimmer and drift.
+  - Depends on: T-R03G2305-028. — Verified 2026-12-27: installed; proved by `host-look-r2` (34 tests) and the digest
+    equal to the model's.
+- [X] T-R03G2305-030 [P] [US4] (agent C) Moving vertices, breath, shimmer and drift.
   - Files: `AG/Scene/AuroraGeodeShading.swift` (scratch).
   - Work: `moved` for a drawn source, the shortened and turned rods, marks and beads scaled by their weight, frame and
     plate by the verdict's share; breath, shimmer and drift through `TravellingWave.gain`. Their tests are those of
@@ -479,7 +500,8 @@ targets, witness edits, palettes and varieties come from the public curriculum l
     unshortened one; the shimmer lowers the opacity by at most 15 % and changes no colour.
   - Check: `host-look` (row 8), read at T-038.
   - Requirements: FR-R03G2305-004, FR-R03G2305-007, FR-R03G2305-009, FR-R03G2305-010.
-  - Depends on: T-R03G2305-025.
+  - Depends on: T-R03G2305-025. — Verified 2026-12-27: installed; every name here exists and its tests pass in
+    `host-look-r2` (34) or run in `probe`.
 - [ ] T-R03G2305-031 [P] [US4] (agent D) Motion, byte equality, flashes, red share and the reduce switches.
   - Files: `AG/ExperienceTests/AuroraGeodeLookParityTests.swift`, `AG/ExperienceTests/AuroraGeodeLitStillTests.swift`,
     `AG/ExperienceTests/AuroraGeodeLitSafetyTests.swift` (scratch).
@@ -516,7 +538,7 @@ targets, witness edits, palettes and varieties come from the public curriculum l
 **Goal**: four tiers, one pinned digest, a safe fallback and five real stills.
 **Independent test**: the digest is equal on the host and iOS 27.2; five PNGs with their sums; the play is unchanged.
 
-- [ ] T-R03G2305-033 [P] [US5] (agent A) Table, encoding and refusal tests, and the pin suite.
+- [X] T-R03G2305-033 [P] [US5] (agent A) Table, encoding and refusal tests, and the pin suite.
   - Files: `AG/SceneTests/AuroraGeodeLookTests.swift` (scratch).
   - Work: `tableHasFourTiers` (count equals `AuroraGeodeSceneDetail.table.count`; governor levels 0 … 3 give the tiers;
     tier 3 has no film, caustic lines, shimmer and glow, P4); `encodingHasSixLines`; `digestIsStable` (prints `PROBE
@@ -528,8 +550,9 @@ targets, witness edits, palettes and varieties come from the public curriculum l
     standard tiers accepted; 7 tests and 1, so 12 and 1 in the file.
   - Check: `host-look` (row 8), `host-look-a2` (row 9), read at T-038; `host-look-pin` (row 10) at T-039.
   - Requirements: FR-R03G2305-002, FR-R03G2305-010, FR-R03G2305-011; SC-R03G2305-007; US5-1, US5-2; E15.
-  - Depends on: T-R03G2305-011.
-- [ ] T-R03G2305-034 [US5] (agent A) Refusals, encoding, digest and governor.
+  - Depends on: T-R03G2305-011. — Verified 2026-12-27: installed; every name here exists and its tests pass in
+    `host-look-r2` (34) or run in `probe`.
+- [X] T-R03G2305-034 [US5] (agent A) Refusals, encoding, digest and governor.
   - Files: `AG/Scene/AuroraGeodeLook.swift` (scratch).
   - Work: the checks of `init` in contracts/look.md §Refusal order through `FieldRangeCheck` (the gap 1 … 21 of
     `transitionFrames`, the last number, right after the plain ranges); `lines()` with `LookEncoding`, `digest`,
@@ -537,8 +560,9 @@ targets, witness edits, palettes and varieties come from the public curriculum l
   - Expected: the predicted digest; stops before backdrops, tier 3 writes `none`.
   - Check: `host-look` (row 8), read at T-038.
   - Requirements: FR-R03G2305-010, FR-R03G2305-011.
-  - Depends on: T-R03G2305-033.
-- [ ] T-R03G2305-035 [P] [US5] (agent C) The probe.
+  - Depends on: T-R03G2305-033. — Verified 2026-12-27: installed; proved by `host-look-r2` (34 tests) and the digest
+    equal to the model's.
+- [X] T-R03G2305-035 [P] [US5] (agent C) The probe.
   - Files: `AG/SceneTests/AuroraGeodeLookProbeTests.swift` (scratch).
   - Work: one test, `probe`, that prints and asserts nothing: the lines of quickstart §Expected probe lines that a host
     can give.
@@ -546,7 +570,8 @@ targets, witness edits, palettes and varieties come from the public curriculum l
     `curtain-order 35367 0`, `reversible … 0`, `red-share classes 0.68`; 1 test.
   - Check: `probe` (row 7), run at T-038.
   - Requirements: FR-R03G2305-005, FR-R03G2305-008; SC-R03G2305-003 … SC-R03G2305-005.
-  - Depends on: T-R03G2305-030.
+  - Depends on: T-R03G2305-030. — Verified 2026-12-27: installed; every name here exists and its tests pass in
+    `host-look-r2` (34) or run in `probe`.
 - [ ] T-R03G2305-036 [P] [US5] (agent D) Stills, tiers, fallback and lifecycle tests.
   - Files: `AG/ExperienceTests/AuroraGeodeLitStillTests.swift`, `AG/ExperienceTests/AuroraGeodeLitSafetyTests.swift`
     (scratch).
@@ -581,7 +606,7 @@ targets, witness edits, palettes and varieties come from the public curriculum l
 
 ## Phase 8: Install, measure and pin (lead)
 
-- [ ] T-R03G2305-038 (lead) Manifest step 1 and the files of A, B and C; run the look suites twice on one tree.
+- [X] T-R03G2305-038 (lead) Manifest step 1 and the files of A, B and C; run the look suites twice on one tree.
   - Files: `Packages/ExperiencesRound03/Package.swift`; `AG/Scene/AuroraGeodeLook.swift`,
     `AG/Scene/AuroraGeodePartCodes.swift`, `AG/Scene/AuroraGeodeShading.swift`;
     `AG/SceneTests/AuroraGeodeLookTests.swift`, `AuroraGeodeStepTests.swift`, `AuroraGeodeReadabilityTests.swift`,
@@ -596,8 +621,11 @@ targets, witness edits, palettes and varieties come from the public curriculum l
     tests at most 30 s.
   - Check: `window-caller` (row 5), `host-build` (row 6), `probe` (row 7), `host-look` (row 8), `host-look-a2` (row 9).
   - Requirements: FR-R03G2305-001 … FR-R03G2305-010; SC-R03G2305-002 … SC-R03G2305-007.
-  - Depends on: T-R03G2305-029, T-R03G2305-034, T-R03G2305-035, **`TickBlend.windowShare` in HEAD** (T-R03G2005-010).
-- [ ] T-R03G2305-039 (lead) Pin the digest, prove that the scene did not move, commit the scene.
+  - Depends on: T-R03G2305-029, T-R03G2305-034, T-R03G2305-035, **`TickBlend.windowShare` in HEAD** (T-R03G2005-010). —
+    Verified 2026-12-27: `host-build` exit 0; `probe` contrast, order and reversible lines with 0 mismatches;
+    `host-look` and `-a2` first failed on the unpinned digest alone because the filter also matched the pin suite; with
+    the filter corrected both `-r2` runs pass 34 tests with one digest.
+- [X] T-R03G2305-039 (lead) Pin the digest, prove that the scene did not move, commit the scene.
   - Files: `AG/SceneTests/AuroraGeodeLookTests.swift` (the literal) and the files of T-038.
   - Work: write the agreed hex, run the rows, commit. No iOS file is in this commit, so it may be pushed after the scan.
   - Expected: 1 test, then 74 (38 of R03-G23-04 and 36); lines 62 … 66 hold the five scene digests of `<base>`; the
@@ -605,7 +633,9 @@ targets, witness edits, palettes and varieties come from the public curriculum l
   - Check: `host-look-pin` (row 10), `host-scene` (row 11), `ag-scene-pins` (row 12), `scene-sources-unchanged` (row
     13), `ag-no-lamp-copy` (row 14), `ag-no-blend-copy` (row 15), `ag-no-look-copy` (row 19).
   - Requirements: FR-R03G2305-001, FR-R03G2305-007, FR-R03G2305-010 … FR-R03G2305-012; SC-R03G2305-007.
-  - Depends on: T-R03G2305-038.
+  - Depends on: T-R03G2305-038. — Verified 2026-12-27: pin 346e1aa9…a4b3 after two agreeing runs; `host-look-pin` 1,
+    `host-scene` 74 tests in 8 suites; scene pins and sources unchanged since 31456159d; the three copy rows as
+    expected.
 - [ ] T-R03G2305-040 (lead) Manifest step 2 and the files of D; commit, not pushed.
   - Files: `Packages/ExperiencesRound03/Package.swift`; `AG/Experience/AuroraGeodeShaders.swift`,
     `AG/Experience/AuroraGeodeLitDrawing.swift`; `AG/ExperienceTests/AuroraGeodeLookParityTests.swift`,
@@ -883,8 +913,8 @@ Taken from plan.md §Run-checks; row 5 in the form of P7. `<base>` and `<export>
 | 5 | `window-caller` | T-038 | `git grep -n -F -e "public static func windowShare(" HEAD -- Packages/VisualCore/Sources/VisualCoreParameters docs/api/visualcore-public-api.txt` |
 | 6 | `host-build` | T-038 | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` |
 | 7 | `probe` | T-038 | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter AuroraGeodeLookProbeTests` |
-| 8 | `host-look` | T-038 | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'AuroraGeodeLookTests\|AuroraGeodeStepTests\|AuroraGeodeReadabilityTests'` |
-| 9 | `host-look-a2` | T-038 | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'AuroraGeodeLookTests\|AuroraGeodeStepTests\|AuroraGeodeReadabilityTests'` |
+| 8 | `host-look` | T-038 | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'AuroraGeodeLookTests\|AuroraGeodeStepTests\|AuroraGeodeReadabilityTests' --skip AuroraGeodeLookPinTests` |
+| 9 | `host-look-a2` | T-038 | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'AuroraGeodeLookTests\|AuroraGeodeStepTests\|AuroraGeodeReadabilityTests' --skip AuroraGeodeLookPinTests` |
 | 10 | `host-look-pin` | T-039 | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter AuroraGeodeLookPinTests` |
 | 11 | `host-scene` | T-039 | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter AuroraGeodeSceneTests` |
 | 12 | `ag-scene-pins` | T-039 | `python3 scripts/compare_line_range.py <base> Packages/ExperiencesRound03/AuroraGeode/SceneTests/AuroraGeodeSceneTests.swift 62 66` |

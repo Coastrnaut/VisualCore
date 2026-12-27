@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_line_range.py",
+    "31456159d",
+    "Packages/ExperiencesRound03/AuroraGeode/SceneTests/AuroraGeodeSceneTests.swift",
+    "62",
+    "66"
+  ],
+  "command": "python3 scripts/compare_line_range.py 31456159d Packages/ExperiencesRound03/AuroraGeode/SceneTests/AuroraGeodeSceneTests.swift 62 66",
+  "elapsed_seconds": 0.038,
+  "exit_code": 0,
+  "finished": "2026-12-27T07:16:17+00:00",
+  "gate": "R03-G23-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G23-05.ag-scene-pins.log",
+  "log_sha256": "7fc40233dab4ae36c3c60384f67349cef7eca1f03ca88bf6e2b0a5680506889c",
+  "name": "ag-scene-pins",
+  "started": "2026-12-27T07:16:17+00:00",
+  "timed_out": false
+}
