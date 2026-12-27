@@ -586,8 +586,8 @@ Fixed values, not settings: the camera rate (π/600 rad per point); drag start 1
   its light). With nothing selected, no camera set and 256 × 256 pixels
   the five R03-G19-05 stills are byte-identical to their `SHA256SUMS`.
   - Predicted for the three levels [M]: at 0.2 every part of pendulum 0 gains 0.055 … 0.18, the badges of the
-    others 0.041 … 0.045 (corrected at implement, 2026-12-27; a higher gain would leave Increase Contrast no room), at `contrastGain` 0.8 it gains more; at
-    0.5 bob and tag stand at the 0.40 cap and 0.8 adds nothing.
+    others 0.041 … 0.045 (corrected at implement, 2026-12-27; a higher gain would leave Increase Contrast no
+    room). At `contrastGain` 0.8 each gains more; at 0.5 bob and tag stand at the 0.40 cap and 0.8 adds nothing.
 - **SC-R03G1906-008**: A transcript replayed twice, and on host and iOS 27.2, gives the same action list, fingerprint
   and replay digest; the digest of the fixture transcripts is pinned. Nine stills (three levels pt-001, pt-041, pt-081 ×
   selection, chosen slot, scrubbed tick) are stored with their SHA-256 under
