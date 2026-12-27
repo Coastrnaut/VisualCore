@@ -202,6 +202,24 @@ no actions and the rules refuse a late toggle.
   there already, so the codes became 1 … 3. Rejected: a higher gain or cap (no room for Increase Contrast, more glow);
   a frame or a marker (a new part for every pendulum).
 
+**The nine stills, looked at beside the unselected ones** (iOS 27.2, 256 × 256, 2026-12-27):
+
+- pt-001 selection: the only pendulum has a paler rod and a brighter bob than on the unselected still.
+- pt-001 slot: the same pendulum; the change of the dial's sector is seen only beside the selection picture.
+- pt-001 scrub: the bob hangs on the other side and another echo is lit, so another tick is shown.
+- pt-041 selection: the left pendulum's rod is clearly paler than the right one's.
+- pt-041 slot: the same pendulum; its sector, too, is told only by comparison.
+- pt-041 scrub: the left bob hangs elsewhere than in the selection picture, the right one rests; the left rod is
+  still the paler one.
+- pt-081 selection: the second pendulum is selected. At 256 pixels it is **not** found at once.
+- pt-081 slot: as before; the sector is a few pixels wide.
+- pt-081 scrub: three of the four bobs have moved, so another tick is shown.
+
+At the width of a phone (1,170 pixels, a trial picture that is not kept) the second pendulum of pt-081 can be told
+from the others by its paler rod and its brighter bob. It is recognisable, not striking. More gain is no remedy,
+because bob and tag stand near the cap. The strip names the pendulum in words and outlines the chosen slot. A mark of
+its own shape for the selected pendulum and slot is handed to R03-G19-07, the gate of the clues that need no colour.
+
 ## D12: readings name numbers
 
 US3 scenario 2 says an echo's reading "is" `PendulumTimeglassRun.describe(_:_:tick:)`; FR-003 wants pendulums named by

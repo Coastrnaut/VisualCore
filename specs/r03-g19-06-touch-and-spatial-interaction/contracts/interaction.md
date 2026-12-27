@@ -302,6 +302,9 @@ public struct PendulumTimeglassSlotStrip: View {
     public func show(_ picture: TickPicture<TimeglassPictureContent>)
 ```
 
+It also answers what every `SceneInteractionView` asks of its game: `keyBindings`, `keyTitle(_:)` and
+`resetViewCommand` (the command behind the container's "Reset view" action).
+
 - `perform` of the strip goes to `SceneInteractionView.perform(_:)` (exists), so strip, keys and touch share one path.
 - The caller makes the wanted state from the play's schedule, the controller's `wantedTick` and `selection` and the
   gain, asks the pacer once per frame, and passes the answer to `show`. The step length is

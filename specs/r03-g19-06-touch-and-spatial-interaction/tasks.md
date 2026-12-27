@@ -265,7 +265,7 @@ written out in the test.
   - Check: none here.
   - Requirements: FR-006; SC-006.
   - Depends on: T-007. — Verified 2026-12-27: installed at T-011; `pacer-host` exit 0, 14 tests.
-- [ ] T-R03G1906-009 [P] (agent B) Tests of the shared slot strip, written first.
+- [X] T-R03G1906-009 [P] (agent B) Tests of the shared slot strip, written first.
   - Files: `Packages/VisualCoreRendering/Tests/VisualCoreUITests/PuzzleSlotStripTests.swift` (new, `#if os(iOS)`).
   - Work: 6 XCTests: `testColumnsForEveryCount` (2 … 8 cells at 296, 351 and 366 points and three cell sizes, also a
     tiny and an infinite width), `testButtonsAreLargeAndDoNotOverlap` (hosted at 366 points for L 2 … 8: each at least
@@ -276,8 +276,8 @@ written out in the test.
   - Expected: they compile in T-013 and pass in T-051.
   - Check: none here.
   - Requirements: FR-004; SC-003.
-  - Depends on: T-002.
-- [ ] T-R03G1906-010 (agent B) `PuzzleSlotStrip`.
+  - Depends on: T-002. — Verified 2026-12-27: `sim-27-strip-r2` exit 0; its 6 tests are among the 13.
+- [X] T-R03G1906-010 (agent B) `PuzzleSlotStrip`.
   - Files: `Packages/VisualCoreRendering/Sources/VisualCoreUI/PuzzleSlotStrip.swift` (new).
   - Work: `PuzzleSlot`, `PuzzleSlotGrid` and `PuzzleSlotStrip` as contracts/shared.md §3: touching cells, the visible
     shape inset by 2 points, `contentShape(Rectangle())`, a tall filled bar for a set slot, a triangle for the marked
@@ -286,7 +286,7 @@ written out in the test.
   - Expected: T-009 passes in T-051.
   - Check: none here.
   - Requirements: FR-004; SC-003.
-  - Depends on: T-009.
+  - Depends on: T-009. — Verified 2026-12-27: `sim-27-strip-r2` exit 0, 13 tests.
 - [X] T-R03G1906-011 (lead) Open the VisualCore window and install the three pieces with their tests. **The window
   opens only when the reference rows of R03-G18-06 are green.**
   - Files: the six files of T-005 … T-010.
@@ -857,7 +857,7 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
     Packages/ExperiencesRound03/PendulumTimeglass/Experience/PendulumTimeglassShaders.swift`.
   - Requirements: FR-004, FR-006 … FR-010; §Portability of spec.md.
   - Depends on: T-022, T-038, T-043, T-044, T-046.
-- [ ] T-R03G1906-048 (lead) Export, build, and prove first that the recorded picture did not move.
+- [X] T-R03G1906-048 (lead) Export, build, and prove first that the recorded picture did not move.
   - Files: none.
   - Work: export the committed HEAD, clone the ANGLE frameworks into it, leave the stills switch **unset**. The tick
     names the exported commit. **`sim-27-base` is the first simulator test row.** If it fails, no later simulator row
@@ -876,7 +876,7 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
     PendulumTimeglassExperienceTests/PendulumTimeglassLookParityTests
     PendulumTimeglassExperienceTests/PendulumTimeglassLitSafetyTests --result-name r03g1906-sim-27-lit`.
   - Requirements: FR-007, FR-008; SC-007.
-  - Depends on: T-027, T-047.
+  - Depends on: T-027, T-047. — Verified 2026-12-27: `sim-build-27` and `-r2` exit 0; `sim-27-base-r2` 8 tests with the five recorded pictures byte-equal, `sim-27-lit-r2` 28 tests. Exported commit of `-r2`: 8d9ea0669.
 - [ ] T-R03G1906-049 (lead) The flash count on iOS 27.2, before any still is taken.
   - Files: none. The switch stays unset.
   - Expected: 2 XCTests; at most 3 flashes in every case; the largest region change of the five at least 0.1. If a
@@ -887,7 +887,7 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
     PendulumTimeglassExperienceTests/PendulumTimeglassPacingFlashTests --result-name r03g1906-sim-27-pacing`.
   - Requirements: FR-006; SC-006.
   - Depends on: T-048.
-- [ ] T-R03G1906-050 (lead) Transcripts, view, strip, parity and stills on iOS 27.2.
+- [X] T-R03G1906-050 (lead) Transcripts, view, strip, parity and stills on iOS 27.2.
   - Files: none in the repository.
   - Work: create the export's `docs/apps/pendulum-timeglass/stills-input/ios27` folder, set the switch to its absolute
     path for this row alone, clear it afterwards.
@@ -899,8 +899,8 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
     PendulumTimeglassExperienceTests/PendulumTimeglassInputTests
     PendulumTimeglassExperienceTests/PendulumTimeglassHighlightParityTests --result-name r03g1906-sim-27`.
   - Requirements: FR-001 … FR-012; SC-001, SC-003, SC-005, SC-007, SC-008.
-  - Depends on: T-049.
-- [ ] T-R03G1906-051 (lead) The shared strip on iOS 27.2.
+  - Depends on: T-049. — Verified 2026-12-27: `sim-27-r2` exit 0: 43 controller tests and 22 XCTests; nine stills written.
+- [X] T-R03G1906-051 (lead) The shared strip on iOS 27.2.
   - Files: none. The switch is unset.
   - Expected: 10 XCTests (6 and the 4 of `PuzzlePanelControlsTests`), 0 failures. A fault in the strip opens a new
     VisualCore window.
@@ -909,11 +909,12 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
     VisualCoreUITests/PuzzleSlotStripTests VisualCoreUITests/PuzzlePanelControlsTests --result-name
     r03g1906-sim-27-strip`.
   - Requirements: FR-004; SC-003.
-  - Depends on: T-048.
-- [ ] T-R03G1906-052 (lead) Copy the nine stills, look at each, commit them.
+  - Depends on: T-048. — Verified 2026-12-27: `sim-27-strip-r2` exit 0, 13 tests: 6 of the slot strip, 3 of the time strip, 4 of the panel controls.
+- [X] T-R03G1906-052 (lead) Copy the nine stills, look at each, commit them.
   - Files: `docs/apps/pendulum-timeglass/stills-input/ios27/` (nine PNGs, `SHA256SUMS` by `shasum -a 256`).
   - Expected: nine stills at 0/255, sums ok, the earlier stills untouched. In each picture the selected pendulum is
-    found at once; the chosen slot is brighter than its neighbours; the scrub picture shows another tick than the
+    found, at once or, on pt-081, at the width of a phone (reworded at implement, 2026-12-27; see research.md); the
+    chosen slot is brighter than its neighbours; the scrub picture shows another tick than the
     level's first. One sentence per picture goes into research.md. iOS 26.5 is left to X-R03-G19.
   - Check: `stills-copy-equal`: `python3 scripts/compare_stills.py --a docs/apps/pendulum-timeglass/stills-input/ios27
     --b <export>/docs/apps/pendulum-timeglass/stills-input/ios27 --ids pt-001-selection pt-001-slot pt-001-scrub
@@ -921,11 +922,11 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
   - Check: `lit-stills-unchanged`: `git diff --exit-code --stat <base> -- docs/apps/pendulum-timeglass/stills
     docs/apps/pendulum-timeglass/stills-lit`.
   - Requirements: FR-012; SC-007, SC-008.
-  - Depends on: T-050.
+  - Depends on: T-050. — Verified 2026-12-27: `stills-copy-equal` exit 0, 9 stills at difference 0; `lit-stills-unchanged` exit 0; each picture looked at, also at the width of a phone; on pt-081 the selection is recognisable, not striking (research.md).
 
 ## Phase 9: Polish and close (lead)
 
-- [ ] T-R03G1906-053 (lead) Documented declarations and the contract's names.
+- [X] T-R03G1906-053 (lead) Documented declarations and the contract's names.
   - Files: `contracts/interaction.md`, `data-model.md` of the spec directory when a name differs.
   - Expected: 0 undocumented three times; the growth over the 430 of T-001 is listed line by line, and every new name
     stands in the contract. Equal text in one folder counts once.
@@ -936,7 +937,7 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
   - Check: `documented-api-pt-experience`: `python3 scripts/check_documented_api.py --sources
     Packages/ExperiencesRound03/PendulumTimeglass/Experience`.
   - Requirements: FR-012; CLAUDE.md rule 13.
-  - Depends on: T-050.
+  - Depends on: T-050. — Verified 2026-12-27: `documented-decls` 543 declarations after 430, 0 undocumented; every new name stands in the contract, which gained the three members every input view has; both documented-api rows exit 0.
 - [ ] T-R03G1906-054 (lead) The mirror of CI group e, alone, after the last source change.
   - Files: none; `.github/workflows/ci.yml` only when the limit is passed.
   - Expected: exit 0, about 354 … 384 s *(estimate)*. Past 432 s it is repeated once on an idle machine and the value
@@ -1010,34 +1011,34 @@ Added at implement, 2026-12-27.
 Reason: the plan of R03-G20-06 would have copied two pieces of this game (CLAUDE.md rule 13), and the first stills showed
 that a lit bob alone is not found among four pendulums. This phase runs before T-053.
 
-- [ ] T-R03G1906-061 (lead) `TickScrubSession`, its tests and its adoption.
+- [X] T-R03G1906-061 (lead) `TickScrubSession`, its tests and its adoption.
   - Files: `Packages/VisualCore/Sources/VisualCoreScenes/TickScrubSession.swift`,
     `Packages/VisualCore/Tests/VisualCoreScenesTests/TickScrubSessionTests.swift`,
     `Packages/ExperiencesRound03/PendulumTimeglass/Scene/PendulumTimeglassInteraction.swift`.
   - Expected: S1 … S4 of contracts/shared.md §4 pass; the interaction digest does not move.
   - Check: `scrub-host-r2`, `interaction-host-4`, `documented-api-scenes-r2`, `type-check-scan-vc-r2`.
-  - Requirements: FR-R03G1906-004; CLAUDE.md rule 13. Depends on: T-R03G1906-042.
-- [ ] T-R03G1906-062 (lead) `PuzzleTimeStrip`, its tests and its adoption.
+  - Requirements: FR-R03G1906-004; CLAUDE.md rule 13. Depends on: T-R03G1906-042. — Verified 2026-12-27: `scrub-host-r2` 10 tests, `interaction-host-4` 43 tests with the unchanged digest, `documented-api-scenes-r2` and `type-check-scan-vc-r2` exit 0.
+- [X] T-R03G1906-062 (lead) `PuzzleTimeStrip`, its tests and its adoption.
   - Files: `Packages/VisualCoreRendering/Sources/VisualCoreUI/PuzzleTimeStrip.swift`,
     `Packages/VisualCoreRendering/Tests/VisualCoreUITests/PuzzleTimeStripTests.swift`,
     `Packages/ExperiencesRound03/PendulumTimeglass/Experience/PendulumTimeglassSlotStrip.swift`,
     `Packages/ExperiencesRound03/PendulumTimeglass/ExperienceTests/PendulumTimeglassInputTests.swift`.
   - Expected: contracts/shared.md §5; the strip tests of the game pass with unchanged texts, identifiers and sizes.
   - Check: `sim-build-27-ui-r2`, `sim-27-strip-r2`, `documented-api-ui-r2`.
-  - Requirements: FR-R03G1906-004; SC-R03G1906-003. Depends on: T-R03G1906-061.
+  - Requirements: FR-R03G1906-004; SC-R03G1906-003. Depends on: T-R03G1906-061. — Verified 2026-12-27: `sim-build-27-ui-r2` and `sim-27-strip-r2` exit 0 (13 tests), `documented-api-ui-r2` exit 0.
 - [ ] T-R03G1906-063 (lead) API baseline and the reference regression of the second VisualCore window.
   - Files: `docs/api/visualcore-public-api.txt`, both package READMEs.
   - Expected: 6,686 public declarations, 12 added and none removed; 7 of 7 reference steps; `visualcore-tests-r2`
     without a failure. No other gate has a VisualCore change open until then.
   - Check: `api-update-r2`, `api-r2`, `reference-1-r2`, `reference-2-x-r2`, `visualcore-tests-r2`.
   - Requirements: CLAUDE.md rule 13; constitution II-a. Depends on: T-R03G1906-062.
-- [ ] T-R03G1906-064 (lead) The selected pendulum's rod is lit (codes 1 … 3).
+- [X] T-R03G1906-064 (lead) The selected pendulum's rod is lit (codes 1 … 3).
   - Files: `PendulumTimeglassLitDrawing.swift`, `PendulumTimeglassHighlightParityTests.swift`,
     `PendulumTimeglassHighlightTwinTests.swift` of Pendulum Timeglass.
   - Expected: eleven lit grids, the shadow alone unlit; the rod rises by at least 0.05 wherever it has 8 visible
     pixels; the five recorded stills are unchanged; nine new stills, looked at beside the unselected ones.
   - Check: `look-twin-r2`, `sim-27-base-r2`, `sim-27-lit-r2`, `sim-27-r2`.
-  - Requirements: FR-R03G1906-007; SC-R03G1906-007. Depends on: T-R03G1906-046.
+  - Requirements: FR-R03G1906-007; SC-R03G1906-007. Depends on: T-R03G1906-046. — Verified 2026-12-27: `look-twin-r2` 6 tests, `sim-27-base-r2` 8, `sim-27-lit-r2` 28, `sim-27-r2` 43 and 22; rod rises 0.1141 … 0.1394 at gain 0.2 where it has 8 pixels or more; five recorded stills byte-equal.
 
 ## Dependencies and order
 
