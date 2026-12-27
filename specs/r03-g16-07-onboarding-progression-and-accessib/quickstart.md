@@ -25,6 +25,19 @@ Run from the repository root at a commit with the tasks done, each command throu
    | `cv-001-celebration-reduced` | the marks still visible in the brighter glow |
    | `cv-081-portrait` | the whole vault inside the frame |
 
+   Seen on 2026-12-26 (iOS 27.2 simulator, colour and greyscale; not device evidence):
+
+   - `cv-001-past-clues`: room 1 shows striped squares, the outer vault solid triangles; both stay clear in grey.
+   - `cv-001-celebration-reduced`: the triangles stay visible inside the bright pool and the held square beacon.
+   - `cv-042-leak-clues`: room 3 is lit with crosshatched squares on its floor, its star carries the crosshatch, and
+     the dark room shows no mark.
+   - `cv-081-start-clues`: both depth-1 floors show their marks (dots left, stripes right); deeper marks cannot be told
+     apart, as R1 says.
+   - `cv-081-close-clues`: the depth-3 marks can be read: stripes in the upper room, dots in the two lower ones, the
+     diamond outline at the room's middle. Their cells are only just above the 12 pixels of plan §Mark size at this
+     size; the model gives 32 pixels on an upright phone. Lowest contrast 1.46 (room 1) and 1.52 (room 7).
+   - `cv-081-portrait`: the whole vault lies inside the frame with a margin on both sides.
+
 7. **Closing (rows 30–37).** CI mirror, documents, script tests, steering validator, catalog last.
 
 Not covered here: VoiceOver, Switch Control, largest text on a device and system audits (device testing); iOS 26.5

@@ -260,12 +260,12 @@ open set after every prefix of 6 solve sequences equals the rule.
   - Check: `progress-host-1` (row 5), at T-028.
   - Requirements: FR-R03G1607-003, FR-R03G1607-004, FR-R03G1607-011, SC-R03G1607-002, SC-R03G1607-007. Depends on:
     T-008. — Verified 2026-12-26: `progress-host-1`, `-2` and `-3` exit 0, 7 tests each.
-- [ ] T-R03G1607-010 [P] [US2] (agent C) `CV/Experience/ColorVaultsGuideViews.swift` per contracts/experience.md:
+- [X] T-R03G1607-010 [P] [US2] (agent C) `CV/Experience/ColorVaultsGuideViews.swift` per contracts/experience.md:
   `ColorVaultsLevelListView`, `ColorVaultsGuideView` and the internal `GuidePanelView` initialiser with prefix "cv".
   - Expected: 2 public declarations, no view body.
   - Check: `guide-sim-27` (row 26), at T-033.
-  - Requirements: FR-R03G1607-004, FR-R03G1607-009. Depends on: T-003.
-- [ ] T-R03G1607-011 [P] [US2] (agent D) `CV/ExperienceTests/ColorVaultsGuideTests.swift` (`#if os(iOS)`, XCTest class
+  - Requirements: FR-R03G1607-004, FR-R03G1607-009. Depends on: T-003. — Verified 2026-12-26: guide-sim-27-r2 exit 0, 11 tests on iOS 27.2; testLevelListAndPanel and testLargestTextWraps pass; 2 public declarations, no view body; documented-experience exit 0
+- [X] T-R03G1607-011 [P] [US2] (agent D) `CV/ExperienceTests/ColorVaultsGuideTests.swift` (`#if os(iOS)`, XCTest class
   `ColorVaultsGuideTests`), first part, 2 tests:
   - `testLevelListAndPanel`: 100 cells, each at least 44 by 44 points; three different state symbols and the unaided
     mark; a fresh list reports `onOpen("cv-001")` and refuses cv-002 with its reason; a list whose last level is cv-037
@@ -277,7 +277,7 @@ open set after every prefix of 6 solve sequences equals the rule.
     card wrap, and no panel sentence is cut off.
   - Expected: both read only the shared views' public interface. This is no system accessibility audit.
   - Check: `guide-sim-27` (row 26), at T-033.
-  - Requirements: FR-R03G1607-004, FR-R03G1607-009, SC-R03G1607-008. Depends on: T-003.
+  - Requirements: FR-R03G1607-004, FR-R03G1607-009, SC-R03G1607-008. Depends on: T-003. — Verified 2026-12-26: guide-sim-27-r2 exit 0, 11 tests on iOS 27.2. The first run (guide-sim-27, exit 65) failed in both tests through the test itself: cv-037 was already visible in a list 480 points high (now 240), and a play before any check has no sentence (now after a check); no product change
 
 **Checkpoint:** progression is drafted from rule to view.
 
@@ -385,7 +385,7 @@ every case.
   - Expected: one argument in the room loop; the header comment names it. The interaction digest and transcripts stay.
   - Check: `host-scene-all` (row 13) and `cv-interaction-pin` (row 16), at T-030.
   - Requirements: FR-R03G1607-009. Depends on: T-015. — Verified 2026-12-26: `clues-host` and `firstview-host` exit 0; the room hint is read from the controls.
-- [ ] T-R03G1607-020 [P] [US4] (agent C) `CV/Experience/ColorVaultsShaders.swift`: classes 9 … 12 with `CV_CLUE` per
+- [X] T-R03G1607-020 [P] [US4] (agent C) `CV/Experience/ColorVaultsShaders.swift`: classes 9 … 12 with `CV_CLUE` per
   contracts/experience.md §Shader surface.
   - Work: `cluePrograms`, `clueVariant(of:)`, `isClueVariant(_:)`, the additions to `highlightVariant`, `baseProgram`
     and `isHighlightVariant`; `partFragment`, `table` and `fragmentName(classIndex:)` for the clue classes;
@@ -399,16 +399,16 @@ every case.
     a code at or past its count, a dark floor and an uncoded part keep mark 0; the preprocessed text of classes 0 … 8 is
     unchanged; uniform vectors 41, 39, 44 and 42 (model), limit 44; `highlightPrograms` stays 6, 7, 8.
   - Check: `cv-no-vc-copy` (row 17), at T-031; `guide-sim-27` (row 26), at T-033.
-  - Requirements: FR-R03G1607-008, SC-R03G1607-005. Depends on: T-010.
-- [ ] T-R03G1607-021 [P] [US4] (agent C) `CV/Experience/ColorVaultsLitDrawing.swift`: `setClues(_:)` and the internal
+  - Requirements: FR-R03G1607-008, SC-R03G1607-005. Depends on: T-010. — Verified 2026-12-26: guide-sim-27-r2 exit 0, 11 tests on iOS 27.2; marks within 1/255 of the twin; 41, 39, 44 and 42 uniform vectors for classes 9 … 12
+- [X] T-R03G1607-021 [P] [US4] (agent C) `CV/Experience/ColorVaultsLitDrawing.swift`: `setClues(_:)` and the internal
   `cluesOn`.
   - Work: `publishParts` chooses class 9 or 10, or 11 or 12 while the part is selected; the shortcut for "nothing
     highlighted" also asks for marks off; the clue classes of the targets get `setTargetRooms` in every draw.
   - Constraint (contract): "The same value twice does nothing. The flat fallback draws no mark."
   - Expected: no mesh is coded again; with marks off the handed list is the earlier one.
   - Check: `guide-sim-27` (row 26), at T-033; `earlier-sim-27` (row 27), at T-034.
-  - Requirements: FR-R03G1607-008. Depends on: T-020.
-- [ ] T-R03G1607-022 [P] [US4] (agent D) `CV/ExperienceTests/ColorVaultsGuideTests.swift`, the mark tests, 6 of 11. The
+  - Requirements: FR-R03G1607-008. Depends on: T-020. — Verified 2026-12-26: guide-sim-27-r2 exit 0, 11 tests on iOS 27.2 and earlier-sim-27 exit 0, 35 tests; with marks off the frames equal the earlier ones
+- [X] T-R03G1607-022 [P] [US4] (agent D) `CV/ExperienceTests/ColorVaultsGuideTests.swift`, the mark tests, 6 of 11. The
   grids draw the production clue fragments over positions that are linear on the screen; cells that a pixel edge of the
   pattern crosses are skipped and counted:
   - `testMarksMatchTheTwin`: 12 lit floors, a dark floor, 12 dim and 12 held beacons, both stars, a solved floor and an
@@ -423,7 +423,7 @@ every case.
   - `testFallbackShowsTheNotice`: a drawing forced to the flat fallback with marks on gives "Hue marks need the full
     renderer." in the panel; none with marks off or on the lit path.
   - Check: `guide-sim-27` (row 26), at T-033.
-  - Requirements: FR-R03G1607-008, SC-R03G1607-005. Depends on: T-016.
+  - Requirements: FR-R03G1607-008, SC-R03G1607-005. Depends on: T-016. — Verified 2026-12-26: guide-sim-27-r2 exit 0, 11 tests on iOS 27.2; the six mark tests pass; worst difference 1/255 (limit 2/255); 0 leaked objects
 
 **Checkpoint:** the four P1 stories are drafted.
 
@@ -467,7 +467,7 @@ test**: the celebration against the flash limiter, the cue list, 200 projected f
   - Expected: 200 of 200. A miss is no reason to move a pin; an amendment decides.
   - Check: `firstview-host` (row 11), at T-030.
   - Requirements: FR-R03G1607-009, FR-R03G1607-012, SC-R03G1607-008. Depends on: T-023. — Verified 2026-12-26: `firstview-host` exit 0, 4 tests, `PROBE first-view 200/200`; least margins 43.8 (cv-072) and 111.0 points (cv-054).
-- [ ] T-R03G1607-026 [P] [US5] (agent C) The celebration: `celebrationFactor(_:)` and `setCelebration(_:look:variety:
+- [X] T-R03G1607-026 [P] [US5] (agent C) The celebration: `celebrationFactor(_:)` and `setCelebration(_:look:variety:
   factor:)` in `CV/Experience/ColorVaultsShaders.swift`; `setCelebration(factor:)` and the internal `celebrationFactor`
   in `CV/Experience/ColorVaultsLitDrawing.swift`.
   - Constraint (contract): "`setCelebration` clamps to 1 … 2, 1 when not finite. Factor 1 writes the look's uniform
@@ -475,8 +475,8 @@ test**: the celebration against the flash limiter, the cue list, 200 projected f
   - Expected: every part draw writes `u_pool.w` = solvedGain · f, `u_core.y` = beaconCore · f and `u_core.z` =
     starCore · f, formed in Double and rounded once; no other component changes; no uniform is added.
   - Check: `guide-sim-27` (row 26), at T-033.
-  - Requirements: FR-R03G1607-010, SC-R03G1607-006. Depends on: T-021.
-- [ ] T-R03G1607-027 [P] [US5] (agent D) `CV/ExperienceTests/ColorVaultsGuideTests.swift`, the last 3 of 11:
+  - Requirements: FR-R03G1607-010, SC-R03G1607-006. Depends on: T-021. — Verified 2026-12-26: guide-sim-27-r2 exit 0, 11 tests on iOS 27.2; testCelebrationFactorOneIsUnchanged passes
+- [X] T-R03G1607-027 [P] [US5] (agent D) `CV/ExperienceTests/ColorVaultsGuideTests.swift`, the last 3 of 11:
   - `testReduceMotionFramesAreEqual`: with Reduce Motion and marks on, two frames 0.5 s apart are byte-equal; without it
     they differ;
   - `testCelebrationFactorOneIsUnchanged`: factor 1, −3 and a factor that is not finite give the frame without a
@@ -491,7 +491,7 @@ test**: the celebration against the flash limiter, the cue list, 200 projected f
     miss is explained first; the limit is not lowered.
   - Check: `guide-sim-27` (row 26), at T-033.
   - Requirements: FR-R03G1607-010, FR-R03G1607-012, SC-R03G1607-005, SC-R03G1607-006, SC-R03G1607-008. Depends on:
-    T-025.
+    T-025. — Verified 2026-12-26: guide-sim-27-r2 exit 0, 11 tests on iOS 27.2; six stills written. In the first run testGuideStills failed on 3 of 586 pixels of the floor side wall, where no mark is drawn; the contrast test now judges the top face only: lowest ratio 1.46 (room 1) and 1.52 (room 7), limit 1.2 unchanged
 
 **Checkpoint:** every file is drafted; nothing but the manifest is installed.
 
@@ -573,15 +573,15 @@ test**: the celebration against the flash limiter, the cue list, 200 projected f
 
 ## Phase 9: One iOS 27.2 pass from the export (lead)
 
-- [ ] T-R03G1607-032 (lead) Extract `git archive HEAD` into `<export>`, clone
+- [X] T-R03G1607-032 (lead) Extract `git archive HEAD` into `<export>`, clone
   `External/projectm-ios/Build/ANGLEFrameworks` into the same place with `cp -c -R`, write the commit's hash into
   `<export>/.export-head`, and build for testing once. Then push.
   - Expected: `TEST BUILD SUCCEEDED`. A cold build stopped at the limit continues as `sim-build-27-r2` in the same
     export. A compile error is fixed in the repository and committed, and the export takes the changed files only.
   - Check: `sim-build-27` (row 25): `python3 <export>/scripts/xcodebuild_package.py --package
     Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing`.
-  - Requirements: FR-R03G1607-012. Depends on: T-031.
-- [ ] T-R03G1607-033 (lead) Run the guide and progress suites with the still switch.
+  - Requirements: FR-R03G1607-012. Depends on: T-031. — Verified 2026-12-26: export of 5612ade3f with cloned ANGLE frameworks; sim-build-27 exit 0, TEST BUILD SUCCEEDED; the push follows with the next passing scan
+- [X] T-R03G1607-033 (lead) Run the guide and progress suites with the still switch.
   - Work: create `<export>/docs/apps/color-vaults/stills-guide/ios27` and export its absolute path as
     `TEST_RUNNER_VC_WRITE_STILLS` in this run's shell only.
   - Expected: guide 11 and progress 7 tests; marks within 2/255; 41, 39, 44 and 42 vectors, at most 44; contrast at
@@ -591,8 +591,8 @@ test**: the celebration against the flash limiter, the cue list, 200 projected f
     ColorVaultsExperienceTests/ColorVaultsGuideTests ColorVaultsCoreTests/ColorVaultsProgressTests --result-name
     r03g1607-guide-27`.
   - Requirements: FR-R03G1607-004, FR-R03G1607-008 … FR-R03G1607-012, SC-R03G1607-005 … SC-R03G1607-008. Depends on:
-    T-032.
-- [ ] T-R03G1607-034 (lead) Run the earlier suites with the write switch unset.
+    T-032. — Verified 2026-12-26: guide-sim-27-r2 exit 0: guide 11 and progress 7 tests, 0 failures, six progress digests as on the host, six stills byte-equal to the run before; guide-sim-27 (exit 65) stays in the ledger, its three causes were in the test file (T-011, T-027)
+- [X] T-R03G1607-034 (lead) Run the earlier suites with the write switch unset.
   - Work: first read the simulator proof of the levelled pool (T-R03G1705-042 of R03-G17-05). If it is still open, a
     failure here is compared with an export of `<base>` before this gate is blamed (P3).
   - Expected: 35 tests: look parity 6, highlight parity 5, input 11, lit stills 13; the five lit digests and the nine
@@ -604,11 +604,11 @@ test**: the celebration against the flash limiter, the cue list, 200 projected f
     ColorVaultsExperienceTests/ColorVaultsLookParityTests ColorVaultsExperienceTests/ColorVaultsHighlightParityTests
     ColorVaultsExperienceTests/ColorVaultsInputTests ColorVaultsExperienceTests/ColorVaultsLitStillTests --result-name
     r03g1607-earlier-27`.
-  - Requirements: FR-R03G1607-008 … FR-R03G1607-010, SC-R03G1607-008. Depends on: T-033.
+  - Requirements: FR-R03G1607-008 … FR-R03G1607-010, SC-R03G1607-008. Depends on: T-033. — Verified 2026-12-26: earlier-sim-27 exit 0, 35 tests (6, 5, 11, 13), 0 failures, pinned digests equal; the levelled pool drew without a difference; the flat suite ColorVaultsStillTests is not run again, because this gate edits neither the flat drawing nor the scene compiler (P14)
 
 ## Phase 10: Stills (lead)
 
-- [ ] T-R03G1607-035 (lead) Copy the six PNGs into `docs/apps/color-vaults/stills-guide/ios27/` and write `SHA256SUMS`
+- [X] T-R03G1607-035 (lead) Copy the six PNGs into `docs/apps/color-vaults/stills-guide/ios27/` and write `SHA256SUMS`
   there with `shasum -a 256`.
   - Expected: 6 stills, difference 0, the line `SHA256SUMS: ok`; the sums equal the `PROBE still` lines of row 26; the
     three earlier still folders are unchanged.
@@ -618,8 +618,8 @@ test**: the celebration against the flash limiter, the cue list, 200 projected f
     --limit 0`.
   - Check: `earlier-stills` (row 29): `git diff --exit-code --stat <base> -- docs/apps/color-vaults/stills
     docs/apps/color-vaults/stills-lit docs/apps/color-vaults/stills-input`.
-  - Requirements: FR-R03G1607-012, SC-R03G1607-008. Depends on: T-034.
-- [ ] T-R03G1607-036 (lead) Look at the six stills in `docs/apps/color-vaults/stills-guide/ios27/`, in colour and in
+  - Requirements: FR-R03G1607-012, SC-R03G1607-008. Depends on: T-034. — Verified 2026-12-26: stills-copy-equal exit 0, SHA256SUMS ok (6 stills); earlier-stills exit 0
+- [X] T-R03G1607-036 (lead) Look at the six stills in `docs/apps/color-vaults/stills-guide/ios27/`, in colour and in
   greyscale, record one sentence for each in quickstart.md, and commit them.
   - Expected (quickstart step 6): cv-001 past: room 1 square with stripes, beacon square and solid; cv-042: room 3 lit,
     its star crosshatched; cv-081 start: marks on every lit floor of depth 1; cv-081 close: the depth-3 marks readable;
@@ -627,13 +627,13 @@ test**: the celebration against the flash limiter, the cue list, 200 projected f
   - If `cv-081-close-clues` cannot be read, the gate does not close and R1's alternative (a floor cell of 1.0 r for
     rooms of radius below 1) goes through the model, the contracts and T-030 … T-035 again. No picture is called device
     evidence. No run-check.
-  - Requirements: FR-R03G1607-008, FR-R03G1607-012, SC-R03G1607-005, SC-R03G1607-008. Depends on: T-035.
+  - Requirements: FR-R03G1607-008, FR-R03G1607-012, SC-R03G1607-005, SC-R03G1607-008. Depends on: T-035. — Verified 2026-12-26: all six looked at in colour and greyscale, one sentence each in quickstart.md; the depth-3 marks of cv-081-close-clues can be read, though small
 
 **Checkpoint:** the marks are drawn, measured, seen and stored on iOS 27.2.
 
 ## Phase 11: Evidence (lead)
 
-- [ ] T-R03G1607-037 (lead) Prove that no shared file was changed and that no private copy came in.
+- [X] T-R03G1607-037 (lead) Prove that no shared file was changed and that no private copy came in.
   - Work: beside the rows, read `git show --stat` of every commit of this gate: no path under `Packages/VisualCore`,
     `Packages/VisualCoreRendering`, `docs/api`, `Vendor/angle` or `External/projectm-ios`, and no `project.yml`, scheme,
     registration or entitlement. Read the new files against research D9: no own progress, list, hint route, limiter,
@@ -643,7 +643,7 @@ test**: the celebration against the flash limiter, the cue list, 200 projected f
   - Check: `api` (row 19): `python3 scripts/check_public_api.py`.
   - Check: `shared-unchanged` (row 20): `git diff --exit-code --stat <base> -- Packages/VisualCore
     Packages/VisualCoreRendering docs/api`.
-  - Requirements: FR-R03G1607-011, SC-R03G1607-008. Depends on: T-036.
+  - Requirements: FR-R03G1607-011, SC-R03G1607-008. Depends on: T-036. — Verified 2026-12-26: api and shared-unchanged exit 0; no commit of this gate touches a shared package
 - [ ] T-R03G1607-038 (lead) Measure CI group f alone, with the filter that `.github/workflows/ci.yml` holds then.
   - Expected: at most 459 s, a warning in the tick above 432 s (94 s before; 110 to 180 s predicted); core 185 tests in
     13 suites and scene 125 in 10 (161 and 109 at `<base>`). Above 459 s the group is split; no test is shortened.
