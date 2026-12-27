@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PhotonOrchardPacingTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardPacingTests",
+  "elapsed_seconds": 18.408,
+  "exit_code": 0,
+  "finished": "2026-12-27T10:12:34+00:00",
+  "gate": "R03-G17-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-06.pacing-host.log",
+  "log_sha256": "205f5f2293e4f458551144a5601395c4f3e9b875c545ea0801773e14884ba048",
+  "name": "pacing-host",
+  "started": "2026-12-27T10:12:16+00:00",
+  "timed_out": false
+}

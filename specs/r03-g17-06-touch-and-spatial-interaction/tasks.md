@@ -687,7 +687,7 @@ setting that alternates every frame gives drawn changes at least 10 frames apart
     `refusalText`, `commitText` and `endedText`, from `SceneAnnouncements` wherever a shared text fits; the first list
     of the judgement that is not empty: dark, then bruised, then lost. Expected: T-046 passes at T-051. Check:
     `interaction-host-1`. Proves: FR-009. Depends on: T-042. — Verified 2026-12-27: its tests pass in `interaction-host-1`, `-2` and `-3` (exit 0, 41 tests each); installed as drafted, read by the lead.
-- [ ] T-R03G1706-049 [P] [US5] **[PACER]** (agent D) Spacing tests on the host. Draft now, install at T-054.
+- [X] T-R03G1706-049 [P] [US5] **[PACER]** (agent D) Spacing tests on the host. Draft now, install at T-054.
   - Files: `PO/SceneTests/PhotonOrchardPacingTests.swift`.
   - Work, by frame indices only, with `DrawnStatePacer<OrchardDrawnState>(spacing: 10)`:
     - `alternatingPreviewIsSpaced` (SC-008): 120 frames between (dark, prism 0) and (solved, prism 0) of po-001: the
@@ -699,7 +699,7 @@ setting that alternates every frame gives drawn changes at least 10 frames apart
     - `equalAndLowerFrameIndices`: the same index means no time has passed; a lower one keeps the drawn state and counts
       afresh.
   - Expected: 4 tests. Check: `pacing-host` at T-054. Proves: FR-011, SC-008 (host), US5-5, edge cases "Next level" and
-    "A frame index that does not rise". Depends on: T-004; installation: the pacer in HEAD.
+    "A frame index that does not rise". Depends on: T-004; installation: the pacer in HEAD. — Verified 2026-12-27: 4 tests, `pacing-host` exit 0.
 - [ ] T-R03G1706-050 [P] [US5] **[PACER]** (agent H) The flash count. Draft now, install at T-054.
   - Files: `PO/ExperienceTests/PhotonOrchardPacingFlashTests.swift`.
   - Work: `testAlternatingPreviewStaysWithinThreeFlashes`: the 120 frames of T-049 drawn at 128 × 128 with the beat
@@ -742,11 +742,11 @@ setting that alternates every frame gives drawn changes at least 10 frames apart
   - The commit is not pushed here but after the first exit 0 of T-055: a broken iOS commit must not reach `main`.
   - Check: `type-check-scan`, `release-build`, `no-vc-copy`. Proves: FR-006, §Portability. Depends on: T-036 … T-040,
     T-043, T-044, T-045, T-052. — Verified 2026-12-27: `type-check-scan` exit 0, 74 new objects, no slow expression of the game; `release-build` exit 0; `no-vc-copy` exit 0 and lists `PhotonOrchardShaders.swift`. Pushed only after `sim-build-27`.
-- [ ] T-R03G1706-054 **[PACER]** (lead) Install the two pacing files and run the host part.
+- [X] T-R03G1706-054 **[PACER]** (lead) Install the two pacing files and run the host part.
   - Files: those of T-049 and T-050. The lead reads `git log -1 -- Packages/VisualCore/Sources/VisualCoreParameters` and
     compares the installed `DrawnStatePacer` with contract L1 first.
   - Expected: 4 tests. Its own commit, when it comes after T-053.
-  - Check: `pacing-host`. Proves: FR-011, SC-008 (host). Depends on: T-052, T-049, T-050, **`DrawnStatePacer` in HEAD**.
+  - Check: `pacing-host`. Proves: FR-011, SC-008 (host). Depends on: T-052, T-049, T-050, **`DrawnStatePacer` in HEAD**. — Verified 2026-12-27: `DrawnStatePacer` in HEAD since ba0c2c24f, equal to contract L1; `pacing-host` exit 0, 4 tests.
 
 ## Phase 10: Evidence on iOS 27.2 (lead)
 
