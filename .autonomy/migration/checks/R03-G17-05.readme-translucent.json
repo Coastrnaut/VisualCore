@@ -1,0 +1,26 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "-n",
+    "-F",
+    "-e",
+    "translucentClasses",
+    "-e",
+    "farToNear",
+    "--",
+    "Packages/VisualCore/README.md",
+    "Packages/VisualCoreRendering/README.md"
+  ],
+  "command": "git grep -n -F -e translucentClasses -e farToNear -- Packages/VisualCore/README.md Packages/VisualCoreRendering/README.md",
+  "elapsed_seconds": 0.012,
+  "exit_code": 0,
+  "finished": "2026-12-27T01:39:23+00:00",
+  "gate": "R03-G17-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-05.readme-translucent.log",
+  "log_sha256": "d2471f83bcd1d1290b2804457134ea56ad709e9141661897264ab6b58304d3bd",
+  "name": "readme-translucent",
+  "started": "2026-12-27T01:39:23+00:00",
+  "timed_out": false
+}

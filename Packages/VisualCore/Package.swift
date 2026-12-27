@@ -56,7 +56,8 @@ let package = Package(
                                    // R03-G02-07: the flash-limiter trace of the shared celebration curve.
                                    "VisualCoreEffectsGraph"],
                     resources: [.copy("Fixtures")]),
-        .testTarget(name: "VisualCoreShaderSourceTests", dependencies: ["VisualCoreShaderSource"]),
+        .testTarget(name: "VisualCoreShaderSourceTests",
+                    dependencies: ["VisualCoreShaderSource", "VisualCoreParameters"]),  // R03-G17-05 HueWheel in LitLevelledTests
         .testTarget(name: "VisualCoreEffectsGraphTests", dependencies: ["VisualCoreEffectsGraph"], resources: [.copy("Fixtures")]),
         .testTarget(name: "VisualCoreScaffoldTests",
                     dependencies: ["VisualCoreMath", "VisualCoreSimulation", "VisualCoreScenes", "VisualCoreShaderSource",

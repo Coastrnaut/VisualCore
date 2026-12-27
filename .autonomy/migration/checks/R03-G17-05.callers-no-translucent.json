@@ -1,0 +1,33 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-F",
+    "-e",
+    "translucentClasses",
+    "--",
+    "Packages/ExperiencesRound03/BesselFountain/Experience/BesselFountainLitDrawing.swift",
+    "Packages/ExperiencesRound03/ColorAlchemySpires/Experience/ColorAlchemySpiresLitDrawing.swift",
+    "Packages/ExperiencesRound03/ColorVaults/Experience/ColorVaultsLitDrawing.swift",
+    "Packages/ExperiencesRound03/GradientLocksmith/Experience/GradientLocksmithLitDrawing.swift",
+    "Packages/ExperiencesRound03/HarmonicArchipelago/Experience/HarmonicArchipelagoLitDrawing.swift",
+    "Packages/ExperiencesRound03/HarmonicHelix/Experience/HarmonicHelixLitDrawing.swift",
+    "Packages/ExperiencesRound03/PhasePrism/Experience/PhasePrismLitDrawing.swift",
+    "Packages/ExperiencesRound03/PolarWaveglass/Experience/PolarWaveglassLitDrawing.swift",
+    "Packages/ExperiencesRound03/PrismSymphony/Experience/PrismSymphonyLitDrawing.swift",
+    "Packages/ExperiencesRound03/StandingWaveGarden/Experience/StandingWaveGardenLitDrawing.swift"
+  ],
+  "command": "git grep --no-index -L -F -e translucentClasses -- Packages/ExperiencesRound03/BesselFountain/Experience/BesselFountainLitDrawing.swift Packages/ExperiencesRound03/ColorAlchemySpires/Experience/ColorAlchemySpiresLitDrawing.swift Packages/ExperiencesRound03/ColorVaults/Experience/ColorVaultsLitDrawing.swift Packages/ExperiencesRound03/GradientLocksmith/Experience/GradientLocksmithLitDrawing.swift Packages/ExperiencesRound03/HarmonicArchipelago/Experience/HarmonicArchipelagoLitDrawing.swift Packages/ExperiencesRound03/HarmonicHelix/Experience/HarmonicHelixLitDrawing.swift Packages/ExperiencesRound03/PhasePrism/Experience/PhasePrismLitDrawing.swift Packages/ExperiencesRound03/PolarWaveglass/Experience/PolarWaveglassLitDrawing.swift Packages/ExperiencesRound03/PrismSymphony/Experience/PrismSymphonyLitDrawing.swift Packages/ExperiencesRound03/StandingWaveGarden/Experience/StandingWaveGardenLitDrawing.swift",
+  "elapsed_seconds": 0.01,
+  "exit_code": 0,
+  "finished": "2026-12-27T01:39:23+00:00",
+  "gate": "R03-G17-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-05.callers-no-translucent.log",
+  "log_sha256": "870b5bcaf1ff318868e835be406419290000e06a86c1c65e444c230ad23acc42",
+  "name": "callers-no-translucent",
+  "started": "2026-12-27T01:39:23+00:00",
+  "timed_out": false
+}

@@ -429,6 +429,12 @@ side of `LitShading` in VisualCoreShaderSource with the same zero-vector guards;
 of `LitShading.lamp(colour:albedo:base:specular:core:)`: `colour * (albedo * base + vec3(core)) + spec`, the lit term
 of a lamp-like part with an emissive core. `LampParityTests` holds it within 2/255 on a 64 × 64 grid.
 
+`vc/level.glsl` (guard `VC_LEVEL_GLSL`, includes `vc/lighting.glsl`, R03-G17-05) gives
+`vc_litLevelled(colour, luminance)`, the GPU twin of `LitShading.levelled(_:luminance:)`: the colour scaled to the given
+relative luminance, with max(Y, 1e-5) in place of the twin's zero for Y ≤ 0. `LevelledParityTests` compares both on a
+64 × 64 grid with a bound of 2/255. Contract:
+[level.md](../../specs/r03-g17-05-glsl-lighting-and-post-processing-v/contracts/level.md).
+
 ## Procedural sky (feature 218, R02-F18)
 
 `vc/sky.glsl` (`vc_sky(d, s, zenith, horizon, ground, dusk, night, sunColour, sunShape)`) computes the analytic sky colour
@@ -504,6 +510,13 @@ and `failAfterBuildsForTesting` cover lifecycle and failure the same way as `Par
 `vc/hue.glsl` (`vc_hueWheel`) matches `HueWheel` within 1/255 on both runtimes (`HueParityTests`). Prism Symphony's
 lit drawing uses both. Contract:
 [look.md](../../specs/r03-g03-05-glsl-lighting-and-post-processing-v/contracts/look.md).
+
+`LitPartDrawing.translucentClasses` (R03-G17-05, default empty) names the program classes drawn translucent:
+premultiplied alpha, depth test on, depth writes off, back faces culled, in the caller's class and part order. The
+fragment writes its encoded colour times its opacity, and the opacity. Nothing is sorted here: the caller orders its
+parts with `SphereFraming.farToNear(_:eye:)` (VisualCoreScenes) when the eye or the parts change, which rebuilds
+nothing. With an empty set the GL calls are those from before (`LitPartTranslucentTests`). Contract:
+[translucent.md](../../specs/r03-g17-05-glsl-lighting-and-post-processing-v/contracts/translucent.md).
 
 The bundled `vc/wave.glsl` (`vc_travellingGain`, R03-G04-05) matches `TravellingWave.gain` within 1/255 on both
 runtimes (`WaveParityTests`); Harmonic Archipelago's membranes shimmer with it. Contract:

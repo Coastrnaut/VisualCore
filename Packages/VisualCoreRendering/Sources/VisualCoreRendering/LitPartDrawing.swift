@@ -8,6 +8,13 @@
 // `context.framebuffer`, as `DepthMeshPass` does. The caller sets every uniform per draw through a closure that
 // receives the key, the class and the bound program. No new GLSL.
 //
+// Translucent classes (R03-G17-05 lift, branch A; specs/r03-g17-05-glsl-lighting-and-post-processing-v/contracts/
+// translucent.md): a class named in `translucentClasses` is drawn with premultiplied alpha, depth test LESS, depth
+// writes off and back faces culled, still in the caller's order (`SphereFraming.farToNear(_:eye:)` of VisualCoreScenes
+// gives it). The depth mask is written after the part's uniforms closure, so a closure cannot switch the writes on
+// again, and is on again after the part. The set is empty by default; then, and for every other class, the GL calls
+// are those of the opaque draw above.
+//
 // GPU ownership mirrors `PartMeshDrawing`: the renderers and the target belong to the context generation that made
 // them. `update(_:)` only keeps the parts (no GL call); the next `sync(_:)` (also run by `draw`) forgets objects of an
 // ended generation (they died with their context), releases everything once more than `retiredLimit` superseded
@@ -85,7 +92,8 @@ public struct LitPart<Key: Hashable & Sendable>: Sendable {
     }
 }
 
-/// The GPU copies of keyed lit parts and their depth-tested draw with one program per class, on the main thread.
+/// The GPU copies of keyed lit parts and their depth-tested draw with one program per class, on the main thread;
+/// opaque unless the class is named in `translucentClasses`.
 ///
 /// One `ShaderMeshRenderer` per key, built lazily on the next `sync(_:)` or `draw` for a new key, a changed mesh or a
 /// changed class only; superseded renderers are retired and released together. Cost: `update` O(1); `sync` O(parts)
@@ -100,6 +108,13 @@ public final class LitPartDrawing<Key: Hashable & Sendable> {
 
     /// The clear colour of the owned target (linear RGBA, 0 … 1); default opaque black (0, 0, 0, 1). Read every draw.
     public var clearColor: Vec4 = Vec4(0, 0, 0, 1)
+
+    /// The program classes drawn translucent (default none): premultiplied alpha (ONE, ONE_MINUS_SRC_ALPHA), depth test
+    /// LESS on, depth writes off, back faces culled (counter-clockwise fronts), in the order of `draw`'s `order` and,
+    /// within a class, in part order: nothing is sorted here. The fragment writes colour times opacity and the opacity.
+    /// Read every draw; changing it rebuilds nothing. With an empty set `draw` makes the same GL calls as before it
+    /// existed. Cost: O(1).
+    public var translucentClasses: Set<Int> = []
 
     /// Part renderers built since creation (0 …; never reset). Lets tests prove that an update rebuilds only the
     /// changed parts. Cost: O(1).
@@ -224,7 +239,9 @@ public final class LitPartDrawing<Key: Hashable & Sendable> {
     /// the init label) to `clearColor` and depth 1 and draws, for each class in `order` and within it in part order,
     /// every part of that class that has a renderer: opaque, no culling, depth test LESS with depth writes, calling
     /// `uniforms(key, class, program)` on the bound program once per draw. A class absent from `order` is not drawn;
-    /// a class repeated in `order` is drawn again. Finally the colour is blitted (nearest) to `context.framebuffer`.
+    /// a class repeated in `order` is drawn again. A class in `translucentClasses` is drawn with premultiplied alpha,
+    /// back faces culled and depth writes off instead (off after its uniforms closure, on again after each part), at
+    /// its place in the same order. Finally the colour is blitted (nearest) to `context.framebuffer`.
     /// Depth test (off), depth mask (on), the framebuffer binding and the viewport are restored also on a throw. A
     /// zero-sized context syncs and draws nothing. With its context current.
     ///
@@ -256,12 +273,16 @@ public final class LitPartDrawing<Key: Hashable & Sendable> {
         vcglClear(GLbitfield(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT))
         vcglDepthFunc(GLenum(GL_LESS))
         for partClass in order {
+            let translucent: Bool = translucentClasses.contains(partClass)
             for part in parts where part.programClass == partClass {
                 guard let built = renderers[part.key], built.programClass == partClass else { continue }
                 let key: Key = part.key
-                try built.renderer.draw(blend: .opaque, cullBackFaces: false, depthTest: true) { (p: ShaderProgram) in
+                try built.renderer.draw(blend: translucent ? .premultipliedAlpha : .opaque, cullBackFaces: translucent,
+                                        depthTest: true) { (p: ShaderProgram) in
                     uniforms(key, partClass, p)
+                    if translucent { vcglDepthMask(GLboolean(GL_FALSE)) }
                 }
+                if translucent { vcglDepthMask(GLboolean(GL_TRUE)) }
             }
         }
         vcglDisable(GLenum(GL_DEPTH_TEST))

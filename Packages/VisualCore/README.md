@@ -1056,6 +1056,18 @@ to 0, and above 1 a mix towards its own grey until the largest channel is 1, kee
 `TravellingWave.reducedBeat(_:period:)` (VisualCoreParameters) is the beat a shader receives, in 0 … period − 1. Both
 were lifted from Prism Symphony and Harmonic Archipelago (R03-G04-05) with every look digest unchanged.
 
+## Levelled colour and translucent draw order (R03-G17-05)
+
+`LitShading.levelled(_:luminance:)` (VisualCoreShaderSource) scales a linear colour to a given relative luminance,
+`colour / Y(colour) * luminance`, so hues of unequal luminance glow equally; a colour with Y ≤ 0 gives zero and a NaN
+propagates. Its GPU twin is `vc_litLevelled` of `vc/level.glsl` (VisualCoreRendering). Contract:
+[level.md](../../specs/r03-g17-05-glsl-lighting-and-post-processing-v/contracts/level.md).
+
+`SphereFraming.farToNear(_:eye:)` (VisualCoreScenes) gives the indices of part centres by falling distance from the eye,
+ties by rising index and non-finite centres first: the order in which a caller hands translucent parts to
+`LitPartDrawing`, whose `translucentClasses` (VisualCoreRendering) sorts nothing itself. Contract:
+[translucent.md](../../specs/r03-g17-05-glsl-lighting-and-post-processing-v/contracts/translucent.md).
+
 ## Radial gradient and flash counter (R03-G05-05)
 
 VisualCoreParameters' `RadialGradient(inner:outer:radius:falloff:)` is a validated backdrop gradient: `color(at:)` is

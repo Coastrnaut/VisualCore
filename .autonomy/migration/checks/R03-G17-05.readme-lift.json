@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "-n",
+    "-F",
+    "-e",
+    "vc_litLevelled",
+    "--",
+    "Packages/VisualCore/README.md",
+    "Packages/VisualCoreRendering/README.md"
+  ],
+  "command": "git grep -n -F -e vc_litLevelled -- Packages/VisualCore/README.md Packages/VisualCoreRendering/README.md",
+  "elapsed_seconds": 0.017,
+  "exit_code": 0,
+  "finished": "2026-12-27T01:39:23+00:00",
+  "gate": "R03-G17-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-05.readme-lift.log",
+  "log_sha256": "7a907d851c8c80cafc2d0b63ae9fd1aeb3b24733d49feb0bc468465d553eee65",
+  "name": "readme-lift",
+  "started": "2026-12-27T01:39:23+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "FarToNearTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/VisualCore --filter FarToNearTests",
+  "elapsed_seconds": 2.394,
+  "exit_code": 0,
+  "finished": "2026-12-27T01:39:08+00:00",
+  "gate": "R03-G17-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-05.far-to-near.log",
+  "log_sha256": "34f972c5b5a4303c10dc9472b4fb36e66808257a23a608bcb5b5b4783c86c613",
+  "name": "far-to-near",
+  "started": "2026-12-27T01:39:06+00:00",
+  "timed_out": false
+}
