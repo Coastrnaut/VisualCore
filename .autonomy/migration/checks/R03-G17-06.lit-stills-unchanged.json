@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "a530b478a",
+    "--",
+    "docs/apps/photon-orchard/stills",
+    "docs/apps/photon-orchard/stills-lit"
+  ],
+  "command": "git diff --exit-code --stat a530b478a -- docs/apps/photon-orchard/stills docs/apps/photon-orchard/stills-lit",
+  "elapsed_seconds": 0.023,
+  "exit_code": 0,
+  "finished": "2026-12-27T10:10:05+00:00",
+  "gate": "R03-G17-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-06.lit-stills-unchanged.log",
+  "log_sha256": "8da42418a54c31b782ce91d7e94557ab1f1d308b5db255382b932b410f7284db",
+  "name": "lit-stills-unchanged",
+  "started": "2026-12-27T10:10:05+00:00",
+  "timed_out": false
+}

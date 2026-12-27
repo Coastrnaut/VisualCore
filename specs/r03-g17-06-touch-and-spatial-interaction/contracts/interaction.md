@@ -506,6 +506,9 @@ public final class PhotonOrchardInputView: SceneInteractionView<PhotonOrchardInt
 }
 ```
 
+It also answers what every `SceneInteractionView` asks of its game: `keyBindings`, `keyTitle(_:)` and
+`resetViewCommand` (the command behind the container's "Reset view" action).
+
 It conforms `PhotonOrchardInteraction` to `SceneInteractionDriving` and `TwistSelectionState`, and
 `OrchardInteractionOutput` to `TwistSelectionOutput`, as `ColorVaultsInputView.swift` does.
 

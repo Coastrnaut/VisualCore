@@ -1,0 +1,33 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_stills.py",
+    "--a",
+    "docs/apps/photon-orchard/stills-input/ios27",
+    "--b",
+    "../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/docs/apps/photon-orchard/stills-input/ios27",
+    "--ids",
+    "po-001-prism",
+    "po-001-fruit",
+    "po-001-preview",
+    "po-041-prism",
+    "po-041-fruit",
+    "po-041-preview",
+    "po-081-prism",
+    "po-081-fruit",
+    "po-081-preview",
+    "--limit",
+    "0"
+  ],
+  "command": "python3 scripts/compare_stills.py --a docs/apps/photon-orchard/stills-input/ios27 --b ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/docs/apps/photon-orchard/stills-input/ios27 --ids po-001-prism po-001-fruit po-001-preview po-041-prism po-041-fruit po-041-preview po-081-prism po-081-fruit po-081-preview --limit 0",
+  "elapsed_seconds": 0.392,
+  "exit_code": 0,
+  "finished": "2026-12-27T10:10:05+00:00",
+  "gate": "R03-G17-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-06.stills-copy-equal.log",
+  "log_sha256": "5181265c62c27289ae85cb97ff633a91b83434b99cc89366c34a2517d6a124bc",
+  "name": "stills-copy-equal",
+  "started": "2026-12-27T10:10:04+00:00",
+  "timed_out": false
+}

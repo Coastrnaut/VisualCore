@@ -199,6 +199,16 @@ on the lit target before the glow, as R03-G17-05 does.
 
 **Uniforms.** Three more scalars: at most 25 declared vectors, limit 32. The simulator test counts the active ones.
 
+**What the nine stills show** (iOS 27.2, gain 0.5, 2026-12-27, looked at by the lead). The selected object is found at
+once in each, by brightness and not by colour:
+- po-001: the prism is an even light grey square while its bands were dark before; the fruit is a bright body with its
+  leaf against the dark one of the other pictures; in the preview the turned prism is light and the beam reaches the
+  fruit, which blazes, so the picture shows the outcome of the turn before the finger lifts.
+- po-041: the prism beside the lantern turns light grey, its unselected neighbours keep their dark bands; the fruit at
+  the edge doubles its brightness; in the preview the beam's bend has gone from the turned prism.
+- po-081: prism 1 stands out among four small ones; the upper green fruit is the brightest body off the beams; in the
+  preview the beam leaves the turned prism to the right.
+
 ## D6 — Drawn-state spacing
 
 **Decision.** The controller offers `drawnState(play)`; the caller owns a `DrawnStatePacer<OrchardDrawnState>`. The

@@ -545,30 +545,30 @@ and leave the fingerprint unchanged.
     on its result.
   - Expected: 8 tests; look digest `a0113e2c…1b044b`; the five scene digests of lines 243 … 247 untouched.
   - Check: `look-twin`, `look-pin`, `scene-pin-lines`. Proves: FR-006, SC-006, SC-007 (CPU). Depends on: T-011, T-034. — Verified 2026-12-27: `look-twin` 8 tests, `look-pin` 1 test, `scene-pin-lines` equal; all exit 0. Least rises 0.1047 … 0.1253.
-- [ ] T-R03G1706-036 [P] [US3] (agent F) The four highlight variants.
+- [X] T-R03G1706-036 [P] [US3] (agent F) The four highlight variants.
   - Files: `PO/Experience/PhotonOrchardShaders.swift`.
   - Work: classes 10 … 13 for 2, 3, 4 and 8 under `#define PO_HIGHLIGHT`, `highlightVariant(of:)`, `baseProgram(of:)`
     and `po_highlighted`, line by line as T-035. The texts of classes 0 … 8 do not change, class 9 stays unknown and
     `OrchardProgram` gets no case.
   - Expected: T-039 passes at T-056. Check: `no-vc-copy` at T-053. Proves: FR-006. Depends on: T-004; the twin's text of
-    T-035 is compared at the install.
-- [ ] T-R03G1706-037 [US3] (agent F) Camera, order and highlight of the two drawings.
+    T-035 is compared at the install. — Verified 2026-12-27: `no-vc-copy` and `sim-27-r2` exit 0; parity at most 1/255 in all ten classes; at most 22 active uniform vectors in the variants (limit 25).
+- [X] T-R03G1706-037 [US3] (agent F) Camera, order and highlight of the two drawings.
   - Files: `PO/Experience/PhotonOrchardLitDrawing.swift`, `PO/Experience/PhotonOrchardGeometryDrawing.swift`.
   - Work: the table of plan §Where the drawing changes, and data-model.md §Drawing state: "nil or the controller's
     camera; the flat fallback gets the same one"; `variantKinds` "grows with the first highlight, emptied by
     `releaseGPU()`". The camera reaches the fallback in three places. Class 11 is translucent. A camera whose eye is not
     finite counts as nil. No GL call in either setter.
   - Expected: T-038, T-039 and T-040 pass at T-056. Check: `sim-27`. Proves: FR-005, FR-006, SC-003 (order). Depends on:
-    T-036.
-- [ ] T-R03G1706-038 [P] [US3] (agent H) Camera tests of the drawing.
+    T-036. — Verified 2026-12-27: its XCTests pass in `sim-27-r2` (exit 0, 17 of 17).
+- [X] T-R03G1706-038 [P] [US3] (agent H) Camera tests of the drawing.
   - Files: `PO/ExperienceTests/PhotonOrchardInputTests.swift`.
   - Work: `testDrawingCameraIsThePickingCamera` (authored camera set equals nil byte for byte; after an orbit a
     highlighted pixel is picked as that object through the same camera); `testOrbitRenewsThePrismOrder` (after every
     camera change of the six camera transcripts `bodyIndices` equals an own far-to-near sort from the new eye and
     `partBuilds` is unchanged); `testFallbackAfterAnOrbitUsesTheSameCamera` (a fallback made after the orbit, one handed
     a snapshot after it, and one whose camera is set after it).
-  - Expected: 3 XCTests. Check: `sim-27` at T-056. Proves: FR-005, SC-003, pre-mortem 6. Depends on: T-004.
-- [ ] T-R03G1706-039 [P] [US3] (agent H) Parity tests of the highlight.
+  - Expected: 3 XCTests. Check: `sim-27` at T-056. Proves: FR-005, SC-003, pre-mortem 6. Depends on: T-004. — Verified 2026-12-27: its XCTests pass in `sim-27-r2` (exit 0, 17 of 17).
+- [X] T-R03G1706-039 [P] [US3] (agent H) Parity tests of the highlight.
   - Files: `PO/ExperienceTests/PhotonOrchardHighlightParityTests.swift`.
   - Work: `testHighlightGridsMatchTheTwin` (each covered class within 2/255 of the twin before the glow; an object
     outside the covered codes equals the base program); `testHighlightThroughPrismGlassMatchesTheTwin` (2/255 through
@@ -578,8 +578,8 @@ and leave the fingerprint unchanged.
     `testBaseSourcesHaveNoHighlight` (classes 0 … 8 contain neither `PO_HIGHLIGHT` nor `u_highlight`; class 9 is still
     an `#error` text); `testHighlightBuildsOnceAndReleases` (a second selection of a kind builds nothing; `releaseGPU()`
     empties `variantKinds`; no GPU object leaks).
-  - Expected: 7 XCTests. Check: `sim-27` at T-056. Proves: FR-006, SC-007, pre-mortem 1 and 2. Depends on: T-004.
-- [ ] T-R03G1706-040 [P] [US3] (agent H) Stills, rises and the cases without a highlight.
+  - Expected: 7 XCTests. Check: `sim-27` at T-056. Proves: FR-006, SC-007, pre-mortem 1 and 2. Depends on: T-004. — Verified 2026-12-27: its XCTests pass in `sim-27-r2` (exit 0, 17 of 17).
+- [X] T-R03G1706-040 [P] [US3] (agent H) Stills, rises and the cases without a highlight.
   - Files: `PO/ExperienceTests/PhotonOrchardInputTests.swift`.
   - Work: `testSelectionAndPreviewStills`: `po-<n>-prism` (prisms 0, 0 and 1), `po-<n>-fruit` (fruit 0) and
     `po-<n>-preview` (a pending +1 of that prism with the prism selected) for n = 001, 041, 081, tier 0, authored
@@ -588,7 +588,7 @@ and leave the fingerprint unchanged.
     ripe fruit. `testFallbackAndUncodedPartsDrawNoHighlight`: the frame equals the one without a selection; readings and
     play go on.
   - Expected: 2 XCTests, nine files. Check: `sim-27` at T-056. Proves: FR-006, FR-012, SC-007, edge cases "The lit
-    drawing fell back to unlit" and "A part whose codes failed". Depends on: T-004.
+    drawing fell back to unlit" and "A part whose codes failed". Depends on: T-004. — Verified 2026-12-27: `sim-27-r2` exit 0, nine files written. Rises: prism 0.0939 … 0.0948, fruit 0.2647 … 0.2826.
 
 **Checkpoint:** every object can be read and highlighted from every side.
 
@@ -622,23 +622,23 @@ fingerprints.
     orbit is moved." "At most 18".
   - Expected: T-024 (`commandsEndASweep`), T-027 and T-041 pass at T-051. Check: `interaction-host-1`. Proves: FR-007,
     FR-008. Depends on: T-032; it compiles only after T-010. — Verified 2026-12-27: its tests pass in `interaction-host-1`, `-2` and `-3` (exit 0, 41 tests each); installed as drafted, read by the lead.
-- [ ] T-R03G1706-043 [P] [US4] (agent G) The input view.
+- [X] T-R03G1706-043 [P] [US4] (agent G) The input view.
   - Files: `PO/Experience/PhotonOrchardInputView.swift` (`#if os(iOS)`).
   - Work: contracts/interaction.md §Input view on `SceneInteractionView`, with the conformances of
     `ColorVaultsInputView`. `update` takes the drawn snapshot and the current play. The key titles are those of the
     contract. No GL object.
-  - Expected: T-044 passes at T-056. Check: `sim-27`. Proves: FR-007, FR-008. Depends on: T-004.
-- [ ] T-R03G1706-044 [P] [US4] (agent H) View tests.
+  - Expected: T-044 passes at T-056. Check: `sim-27`. Proves: FR-007, FR-008. Depends on: T-004. — Verified 2026-12-27: its XCTests pass in `sim-27-r2` (exit 0, 17 of 17).
+- [X] T-R03G1706-044 [P] [US4] (agent H) View tests.
   - Files: `PO/ExperienceTests/PhotonOrchardInputTests.swift`.
   - Work: `testTouchesDriveThePureController`; `testKeyCommandsDriveThePureController` (14 rows and their titles);
     `testElementsPerPrismFruitAndLantern` (po-081: 8 elements, frames at least 44 × 44 points; one pushed out of the
     view by a zoom has none and is back after the reset); `testElementActionsDriveThePureController` (activate, both
     adjustments, the four named actions, the container's "Reset view").
-  - Expected: 4 XCTests. Check: `sim-27` at T-056. Proves: FR-007, FR-008, SC-004. Depends on: T-004.
-- [ ] T-R03G1706-045 [P] [US4] (agent H) `testCameraDragOffersResetView`.
+  - Expected: 4 XCTests. Check: `sim-27` at T-056. Proves: FR-007, FR-008, SC-004. Depends on: T-004. — Verified 2026-12-27: the first pass `sim-27` failed one test (exit 65): it counted vertices of other fruits, because a cut piece keeps all vertices of its merged part. It now counts the vertices its triangles use; `sim-27-r2` exit 0.
+- [X] T-R03G1706-045 [P] [US4] (agent H) `testCameraDragOffersResetView`.
   - Files: as T-044. Work: a camera drag shows the container's "Reset view"; running it restores the authored view.
     Expected: 1 XCTest; 10 in the class with T-038, T-044 and T-040. Check: `sim-27`. Proves: FR-005, FR-008. Depends
-    on: T-004.
+    on: T-004. — Verified 2026-12-27: its XCTests pass in `sim-27-r2` (exit 0, 17 of 17).
 
 ## Phase 8: US5 — Clear answers to impossible moves, and a calm picture (P2)
 
@@ -752,28 +752,28 @@ setting that alternates every frame gives drawn changes at least 10 frames apart
 
 One pass on the iOS 27.2 phone from `<export>` (plan §Simulator route). iOS 26.5 belongs to X-R03-G17.
 
-- [ ] T-R03G1706-055 (lead) Export the commit, build cold, prove that the recorded picture did not move, push.
+- [X] T-R03G1706-055 (lead) Export the commit, build cold, prove that the recorded picture did not move, push.
   - Files: none. Work: export HEAD, clone the ANGLE frameworks into it, leave the stills switch **unset**; read the
     exported commit before each row.
   - Expected: `sim-build-27` prints `TEST BUILD SUCCEEDED`. `sim-27-lit`: 23 XCTests (16 and 7); the five lit digests
     equal `docs/apps/photon-orchard/stills-lit/ios27/SHA256SUMS`. If the build reaches 540 s, `sim-build-27-r2` goes on
     in the same folder. A compile error is fixed, committed, exported again and built as the next `-rN`. The push
     follows the first exit 0.
-  - Check: `sim-build-27`, `sim-27-lit`. Proves: FR-005, FR-006, SC-007 (last bullet). Depends on: T-053.
-- [ ] T-R03G1706-056 (lead) Transcripts, view, camera order, parity and stills.
+  - Check: `sim-build-27`, `sim-27-lit`. Proves: FR-005, FR-006, SC-007 (last bullet). Depends on: T-053. — Verified 2026-12-27: `sim-build-27` TEST BUILD SUCCEEDED, pushed after it; `sim-27-lit` exit 0, 23 XCTests, the recorded pictures unchanged; `sim-build-27-r2` after the test fix.
+- [X] T-R03G1706-056 (lead) Transcripts, view, camera order, parity and stills.
   - Files: none. Work: create the export's `stills-input/ios27` folder and set the switch to it in the shell of this row
     only; unset it afterwards.
   - Expected: 41 tests in the scene bundle and 17 XCTests (10 and 7). Every interaction `PROBE` line equals
     `interaction-host-3`'s, the digest included; parity at most 2/255; at most 25 uniform vectors; nine files written; 0
     leaks. A failed run stays on record; its cause is found before `-r2`.
-  - Check: `sim-27`. Proves: FR-005 … FR-008, FR-010, SC-001 … SC-007. Depends on: T-055.
-- [ ] T-R03G1706-057 (lead) The nine stills.
+  - Check: `sim-27`. Proves: FR-005 … FR-008, FR-010, SC-001 … SC-007. Depends on: T-055. — Verified 2026-12-27: `sim-27` exit 65 with 16 of 17 (see T-044), `sim-27-r2` exit 0: 41 tests and 17 XCTests; the digest and all `PROBE` lines equal the host; parity at most 1/255; nine files.
+- [X] T-R03G1706-057 (lead) The nine stills.
   - Files: `docs/apps/photon-orchard/stills-input/ios27/` (nine PNGs and `SHA256SUMS`).
   - Work: copy by name before the export is refreshed, write the sums with `shasum -a 256`, look at each picture and
     write one sentence per picture into `research.md`: the selected object must be found at once without reading colour.
     Stills commit.
   - Expected: 9 stills, largest difference 0/255, `SHA256SUMS: ok (9 stills)`; the recorded stills untouched.
-  - Check: `stills-copy-equal`, `lit-stills-unchanged`. Proves: FR-012, SC-007. Depends on: T-056.
+  - Check: `stills-copy-equal`, `lit-stills-unchanged`. Proves: FR-012, SC-007. Depends on: T-056. — Verified 2026-12-27: `stills-copy-equal` exit 0, 9 stills, difference 0; `lit-stills-unchanged` prints nothing; each picture looked at, notes in research D5.
 - [ ] T-R03G1706-058 **[PACER]** (lead) The flash count on iOS 27.2.
   - Files: none. Work: when T-054 was ready before T-055, this row runs from the same build. Otherwise refresh the
     export with T-054's commit, build as `sim-build-27-rN` and run only this row, with the switch unset.
@@ -781,12 +781,12 @@ One pass on the iOS 27.2 phone from `<export>` (plan §Simulator route). iOS 26.
 
 ## Phase 11: Polish and close (lead)
 
-- [ ] T-R03G1706-059 (lead) Declarations and their documentation.
+- [X] T-R03G1706-059 (lead) Declarations and their documentation.
   - Files: `contracts/interaction.md` (the count).
   - Expected: 0 undocumented. The difference to the count of T-001 is listed line by line, and every new name stands in
     a contract. Equal text in one folder counts once, so the number can be smaller than the contract's declarations.
   - Check: `documented-decls`, `documented-api-po-scene`, `documented-api-po-experience`. Proves: FR-012. Depends on:
-    T-053.
+    T-053. — Verified 2026-12-27: `documented-decls` 523 declarations after 424, 0 undocumented, none lost; the 99 new lines read against the contract, which gained the three members every input view has; both `documented-api` rows exit 0.
 - [ ] T-R03G1706-060 (lead) CI group mirrors, each alone, on the final tree.
   - Files: `.github/workflows/ci.yml` and `docs/automatedtesting.md` only by the lines of plan §CI groups.
   - Work: read both filters again in `ci.yml`. Group a holds three of the repaired games. Above 432 s group a is
