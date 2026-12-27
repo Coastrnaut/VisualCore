@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "-I",
+    "-B",
+    ".autonomy/private/lead-scripts/r04f05/audit_round4_shading.py",
+    ".",
+    "--before-build"
+  ],
+  "command": "python3 -I -B .autonomy/private/lead-scripts/r04f05/audit_round4_shading.py . --before-build",
+  "elapsed_seconds": 0.037,
+  "exit_code": 0,
+  "finished": "2026-12-27T12:46:04+00:00",
+  "gate": "R04-F05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F05.audit-before.log",
+  "log_sha256": "f2db515d405ff2ac0e938e7a1b237cca8e76151f5d639602d5f7717aec452087",
+  "name": "audit-before",
+  "started": "2026-12-27T12:46:04+00:00",
+  "timed_out": false
+}

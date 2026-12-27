@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "VisualCoreShaderSourceTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreShaderSourceTests",
+  "elapsed_seconds": 5.412,
+  "exit_code": 0,
+  "finished": "2026-12-27T12:46:03+00:00",
+  "gate": "R04-F05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F05.baseline-shader.log",
+  "log_sha256": "10c60d216eff4a7c220ffc36cb052d1128ffb47699638e5228d4e876c07d45dd",
+  "name": "baseline-shader",
+  "started": "2026-12-27T12:45:57+00:00",
+  "timed_out": false
+}

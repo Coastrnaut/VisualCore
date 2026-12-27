@@ -325,7 +325,12 @@ flower 0 … 3 is `circle.fill`, `triangle.fill`, `square.fill`, `diamond.fill`,
     public override func elementModel() -> [SceneElement]
     public nonisolated static func title(_ command: BloomKeyCommand) -> String
 }
-extension PhaseGardenInteraction: SceneInteractionDriving { /* Snapshot, State = BloomInputState, … */ }
+extension PhaseGardenInteraction: SceneInteractionDriving { // Snapshot, State = BloomInputState, …
+    public static var resetViewCommand: BloomKeyCommand { get }
+    /// `PhaseGardenInputMap.bindings`, 17 rows.
+    public static var keyBindings: [SceneKeyBinding<BloomKeyCommand>] { get }
+    public static func keyTitle(_ command: BloomKeyCommand) -> String
+}
 extension PhaseGardenInteraction: TwistSelectionState {}
 extension BloomInteractionOutput: TwistSelectionOutput {}
 

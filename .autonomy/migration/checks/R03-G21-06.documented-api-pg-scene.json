@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/ExperiencesRound03/PhaseGarden/Scene"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/PhaseGarden/Scene",
+  "elapsed_seconds": 2.226,
+  "exit_code": 0,
+  "finished": "2026-12-27T12:38:04+00:00",
+  "gate": "R03-G21-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-06.documented-api-pg-scene.log",
+  "log_sha256": "4c54aae96580f604ac9c1a70ee614de9e9bcde81ea0abddb65a8ea981632b923",
+  "name": "documented-api-pg-scene",
+  "started": "2026-12-27T12:38:01+00:00",
+  "timed_out": false
+}

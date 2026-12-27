@@ -830,7 +830,7 @@ series and simulator frames of the fastest input keep the flash rules.
 
 ## Phase 9: Polish and close (lead)
 
-- [ ] T-R03G2106-045 (lead) Documented declarations and the contract's names.
+- [X] T-R03G2106-045 (lead) Documented declarations and the contract's names.
   - Files: `contracts/interaction.md` and data-model.md of the spec directory, when a name differs.
   - Expected: 0 undocumented three times (the first row counts `///` of the game, the other two the shared names it
     uses); the growth over the 487 of T-001 is listed line by line, and every new name
@@ -842,7 +842,7 @@ series and simulator frames of the fastest input keep the flash rules.
   - Check: `documented-api-pg-experience`: `python3 scripts/check_documented_api.py --sources
     Packages/ExperiencesRound03/PhaseGarden/Experience`.
   - Requirements: FR-012; CLAUDE.md rule 13.
-  - Depends on: T-043.
+  - Depends on: T-043. — Verified 2026-12-27: `documented-decls` 606 public, 0 undocumented, 119 more than the 487 of T-001; every new name is in the contract after three members of the driving conformance were added; `documented-api-pg-scene` and `-experience` PASS.
 - [ ] T-R03G2106-046 (lead) The mirror of CI group g, alone, after the last source change.
   - Files: `.github/workflows/ci.yml` only when the limit is passed.
   - Work: read the filter of Phase Garden's group again from `ci.yml` first: R03-G22-06 shares it, and a game may have

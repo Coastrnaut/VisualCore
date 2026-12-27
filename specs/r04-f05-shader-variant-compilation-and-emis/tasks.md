@@ -137,7 +137,7 @@ argv here names a physical destination, and no simulator figure is a device figu
 
 ## Phase 1: Setup (lead)
 
-- [ ] T-R04F05-001 (lead) Base, counts and the three starting rows. **Waits until R03-G24-04 has closed its change.**
+- [X] T-R04F05-001 (lead) Base, counts and the three starting rows. **Waits until R03-G24-04 has closed its change.**
   - Files: none.
   - Work: write HEAD down as `<base>`. Read `git log --oneline 37037af35..<base>` over `Packages/VisualCore`,
     `Packages/VisualCoreRendering` and `docs/api`, and repeat the greps of plan.md §Copy check: a piece that VisualCore
@@ -153,23 +153,23 @@ argv here names a physical destination, and no simulator figure is a device figu
     --before-build`.
   - Check: `api-before` (row 36): `python3 scripts/check_public_api.py`.
   - Requirements: FR-001, FR-009, FR-011.
-  - Depends on: **T-R03G1806-011, T-R03G1906-013 and T-R03G2404-011 (reference rows green, changes closed)**.
-- [ ] T-R04F05-002 (lead) Run the independent model.
+  - Depends on: **T-R03G1806-011, T-R03G1906-013 and T-R03G2404-011 (reference rows green, changes closed)**. — Verified 2026-12-27: `<base>` 49af9c053. `baseline-shader` exit 0, 131 tests in 7 suites; `audit-before` PASS 37 needs, 37 declarations, 13 names MISSING; `api-before` 6,699 public, 0 undocumented. No public `breath`, so P6 stays. `@Test` before: ShaderSource 131, EffectsGraph 50, Parameters 128; VisualCoreEffectsTests 42 XCTest and 3 Swift Testing. Since 37037af35: the lifts of R03-G16-09, -G17-06, -G18-06, -G19-06, -G24-04, none of them a piece of this gate.
+- [X] T-R04F05-002 (lead) Run the independent model.
   - Files: none.
   - Expected: "PASS 26 checks"; twin digest `d6627d0e4263027aefb35f83f486a5e15b4521193b184b7c109a2eb35b07982b` over 264
     values; fixture digest `228487274c8a28a18eb4a355fe0bda64744b3e1bdd5bf6dd0b7a25df28f91623` over 311 values. They are
     predictions, never evidence of the Swift code. The tick quotes the three lines.
   - Check: `model` (row 2): `python3 -I -B .autonomy/private/lead-scripts/r04f05/r04f05_model.py`.
   - Requirements: SC-002 … SC-005 (model part).
-  - Depends on: nothing.
-- [ ] T-R04F05-003 (lead) Four briefs.
+  - Depends on: nothing. — Verified 2026-12-27: `model` exit 0: PASS 26 checks; twin digest d6627d0e… over 264 values; fixture digest 22848727… over 311 values.
+- [X] T-R04F05-003 (lead) Four briefs.
   - Files: none in the repository.
   - Work: each brief names its files, its contract section, the data-model tables, the research decisions and the tests
     of its tasks. The signatures are those of the contract; a change goes into the contract first.
   - Expected: A … D may draft at once.
   - Check: none.
   - Requirements: FR-002 … FR-010.
-  - Depends on: nothing.
+  - Depends on: nothing. — Verified 2026-12-27: one shared brief and four orders, A to D, drafting.
 
 ## Phase 2: Foundational (used by several stories; drafts)
 
