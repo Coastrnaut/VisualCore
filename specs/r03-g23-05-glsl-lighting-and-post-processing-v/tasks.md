@@ -1041,3 +1041,12 @@ the lead confirms or changes before T-003.
 - **X-R03-G23**: every iOS 26.5 run (parity, digest, `stills-lit/ios26`, comparison within 2/255).
 - **The second look that asks**: the red-flash count of `AuroraGeodeLitSafetyTests` is ready to lift into the shared
   test support.
+
+## Phase 10: Convergence
+
+- [ ] T-R03G2305-055 (lead) Check for growing and shrinking rods that no vertex lies farther from its light than the full rod with its cap
+  (`AuroraGeodeStepTests.swift`), per US4 AC2 (partial). Finding 3.
+- [ ] T-R03G2305-056 (lead) Correct the documents: the curtain opacity of the data model, one hand-over section with the level camera, the
+  numbers from before R12 in T-019, T-020, T-021, T-035 and research D7 and D8, the -r3 rows and the new digest in
+  T-038 and T-039, the two recorded gates, built things called proposals, the vector counts of fan and verdict, and
+  the two ways to compute the beat contrast, per T-R03G2305-052 (contradicts). Findings 1, 2 and 4 … 10.

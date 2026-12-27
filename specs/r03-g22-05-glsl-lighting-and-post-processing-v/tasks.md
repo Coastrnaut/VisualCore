@@ -993,3 +993,10 @@ Besides the table: blocks B1 … B8 go to the places they name, and research.md 
 - **X-R03-G22**: every iOS 26.5 run (parity, digest, `stills-lit/ios26`, comparison within 2/255).
 - **The second look that asks**: `MoireLineRule`, a line of constant width in pixels, is free of game types and ready to
   lift into VisualCore.
+
+## Phase 10: Convergence
+
+- [ ] T-R03G2205-049 (lead) Correct the documents: the outline rule and allowances of the composite test, the window share that is in HEAD, the
+  measured 42 … 44 s of the host look suites, the scenes of quickstart step 8 that are measured and not drawn, a
+  sentence for the target of mo-066, the forbidden cube that reads as round at 256 px with its hand-over to
+  R03-G22-10, and the words that call built things proposals, per T-R03G2205-046 (contradicts). Findings 1 … 6.

@@ -1045,3 +1045,12 @@ the plan and the contracts. The texts below keep the state in which they were fo
 - **VisualCoreScenes**: the depth-tested class footprint of the still suite is a lift candidate; Pendulum Timeglass
   holds the other copy.
 - The held share needed no lift here: R03-G20-05 brought `TickBlend.windowShare` (bf8f61303).
+
+## Phase 9: Convergence
+
+- [ ] T-R03G2105-051 (lead) Check the vertex codes at every tick 0 … H of the five still levels, start and target
+  (`PhaseGardenLookTests.swift`), under a counter of their own, per SC-R03G2105-003 (partial). Finding 1.
+- [ ] T-R03G2105-052 (lead) Give plan row 8 its record `host-build-r2`, and correct the documents: probe names that nobody prints, the argv and
+  time of `held-caller`, the measured test time of 30 s, the band gains of T-019, the filter of the quickstart, and the
+  sentences that still call `GhostTrail`, the held share or built things future, per T-R03G2105-048 (contradicts).
+  Findings 2 … 8.

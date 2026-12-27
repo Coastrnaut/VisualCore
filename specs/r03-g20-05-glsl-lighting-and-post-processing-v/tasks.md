@@ -1182,3 +1182,12 @@ meaning: P1 (SC-R03G2005-005) and A1 (SC-R03G2005-006 gains a printed control se
 - **R03-G21-05**: third caller of `GhostTrail`; its held share calls `TickBlend.windowShare` too.
 - **X-R03-G20**: every iOS 26.5 run (parity, digest, `stills-lit/ios26`, comparison within 2/255), the shader pins, the
   package manifest and the app follow-through.
+
+## Phase 10: Convergence
+
+- [ ] T-R03G2005-051 (lead) Check the vertex codes at every tick 0 … H of the five still levels, start and target, in `everyEchoFindsItsTick`
+  next to the echoes (`TimeLockLabyrinthLookTests.swift`), per SC-R03G2005-003 (partial). Findings 1.
+- [ ] T-R03G2005-052 (lead) Correct the documents: held share lifted as `TickBlend.windowShare` (plan decision 9, order of work, reuse; spec
+  FR-012, summary, file list), +6 API lines, 516 declarations measured, digest pinned, `amplitudeSum` as a reason that
+  cannot fire, padded counts of `u_board` and `u_cursor`, the padding helper of T-023, the quickstart cells that
+  R03-G20-10 judges, and the time of group e in the testing document, per T-R03G2005-048 (contradicts). Findings 2 … 10.
