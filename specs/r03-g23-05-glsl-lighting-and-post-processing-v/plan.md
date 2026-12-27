@@ -240,6 +240,9 @@ snapshots by value. It never writes to `AuroraGeodePlay`; a test compares the pl
 | (a) window share clamp((p − from) ÷ (to − from), 0, 1) | 0 committed. Planned: `LabyrinthShading.doorShare` (R03-G20-05, 0.75 … 1), `BloomPresent.opening` (R03-G21-05, 0.6 … 1), this gate (0 … 0.25, 0.25 … 0.75, 0.75 … 1) | local `AuroraGeodeStep.window(_:from:to:)`; lifted here only if another caller is committed when row 5 runs |
 | (b) red-flash count beside `FlashCounter` | this gate alone | local pixel check of the red share; lifted when a second look asks |
 
+Answer of 2026-12-27 to (a) (ruling R9 of R03-G22-05): R03-G20-05 installs `TickBlend.windowShare(_:from:to:)` with
+`GhostTrail`; this look calls it for its three windows and writes no local form.
+
 **Who lifts first.** The first of the three gates that finds a committed caller at its own start lifts the function
 beside `TickBlend`; the others forward to it bit for bit. In the ledger's order R03-G20-05 comes first and writes its
 own, R03-G21-05 comes second and lifts, and this gate then calls the shared one: then `window` is never written here and

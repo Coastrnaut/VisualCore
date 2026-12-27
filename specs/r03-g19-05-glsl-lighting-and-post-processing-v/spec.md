@@ -606,7 +606,8 @@ backdrops' `encodingFields` in palette order (brass, sandglass, twilight, noctur
   and within 2/255 across runtimes; forward and mirrored backward transition frames are byte-equal on one runtime.
 - Cost: the twin and state derivation are O(parts + records) per snapshot; coded copies O(part vertices) per changed
   part, kept by the shared `CodedPartCache`; a toggle recodes at most the toggled pendulum's dial and pendulum parts
-  and the verdict, a new tick the cursor and the pendulum parts whose position changed (the R03-G19-04 cache rule);
+  and the verdict (its echoes mesh is rebuilt too and carries no codes), a new tick the cursor and the pendulum parts
+  whose position changed (the R03-G19-04 cache rule);
   a transition frame changes uniforms only.
 - Portability: GLSL ES 3.00 through the shared expansion (`#version 300 es` written by the shared `ShaderLibrary`), no
   extension beyond those R03-F02 proved on both runtimes, plain uniforms (no uniform buffer); at most 32 uniform vectors
@@ -776,10 +777,11 @@ marked proposal:
 
 - **Probes print every promised field.** `PROBE pt-look-digest <hex>`; per still `PROBE lit-still <id> <runtime>
   sha256=<hex>` and `PROBE lit-order <id> <class> <mean> <pixels>` (or `skipped`); `PROBE glow-band <id> <gain>`;
-  `PROBE glow-range <class> <palette> <min> <max>`; `PROBE flash <max>`; `PROBE codes <scenes> <vertices>
-  <mismatches>`; `PROBE echo-band <scenes> <vertices> <mismatches>`; `PROBE reversible <pairs> <mismatches>
-  naive=<count>`; `PROBE classes <setting> <class> <count>`; `PROBE uniform-vectors <program> <count>`; the probe
-  suite never fails, the tests assert.
+  `PROBE flash steps <count> change <max>`; `PROBE coded row=<r> scenes=<n> vertices=<n> mismatches=<n>`; `PROBE
+  echo-band row=<r> …` with the same fields; `PROBE deform <id> <px> <count>`; `PROBE contact <id> <ratio> <count>`;
+  `PROBE recode <request> <codings> <builds>`; `PROBE shader-digest <program> <hex>` for the 8 expanded sources. The
+  look suite prints `PROBE pt-codes …`, `PROBE pt-reversible …` and `PROBE pt-rod …`. The glow range by class and the
+  class counts are asserted and not printed. The probe suite never fails, the tests assert.
 - **Reasons that cannot fire are listed, each with its owning test:** `TimeglassLookError.codes` on any curriculum
   scene (totals match by the model; the codes sweep test); `VertexCode` "scale", "code" and "total" (scale 16 > code
   8; same test); `SurfaceShading.ghostFade` `.age`, `.life`, `.curve` for the standard table (age ≥ 0, life ≥ 1, curve

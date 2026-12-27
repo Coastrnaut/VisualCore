@@ -1094,6 +1094,12 @@ meaning: P1 (SC-R03G2005-005) and A1 (SC-R03G2005-006 gains a printed control se
 - **A18** (T-012): a reverted GLSL half leaves `vc/ghosttrail.glsl` shared, as proof 3 already says.
 - **A19** (T-037): the test seams are read against their `#if`, because no row compiles the iOS files in Release.
 - **A20** (T-002): the task checks the contracts that this step corrected instead of writing them.
+- **A21** (2026-12-27, ruling R9 of R03-G22-05; replaces P2 and the local form of plan decision 9): the lift window of
+  T-009 … T-013 also installs `TickBlend.windowShare(_:from:to:)`, as
+  specs/r03-g22-05-glsl-lighting-and-post-processing-v/
+  contracts/window-share.md writes it, with 4 tests in `TickBlendTests`. The API baseline grows by 6 lines, not 5; row
+  6 also runs `TickBlendTests` (10 tests) and row 7 the parameters bundle. `LabyrinthShading.doorShare` calls it, bit
+  for bit. T-034 is thereby done by the install, and `contracts/held-share.md` is never written.
 - **P1** (spec SC-005, plan row 34, research D10, quickstart, T-029, T-041): the glow band is judged at 1,024 px.
 - **P2** (plan §Neighbouring lifts and §Order of work, T-034): this look comes before Phase Garden's; the other case is
   written down.

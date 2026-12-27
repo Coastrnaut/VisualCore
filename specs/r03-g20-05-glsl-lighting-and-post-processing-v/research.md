@@ -35,7 +35,8 @@ waits for that gate's record, not for its files (P14).
   computed coordinate. Pendulum Timeglass passes z, this game passes y, and the R03-G21-05 draft (Phase Garden) passes a
   plan radius. The caller owns the axis or the radius, so the third caller needs no change of the declaration. A pitch
   of either sign is allowed, because Pendulum Timeglass's ticks run toward −z.
-- **Later lift candidate, not lifted now**: the held share clamp((p − hold) ÷ (1 − hold), 0, 1). It is `doorHold` here
+- **Lifted with this window after all** (A21, 2026-12-27, as `TickBlend.windowShare`); the first decision was: the held
+  share clamp((p − hold) ÷ (1 − hold), 0, 1). It is `doorHold` here
   and `bloomHold` in the R03-G21-05 draft. Today it has one caller, so rule 13 and FR-R03G2005-012 forbid the lift. The
   later of the two gates to implement lifts it and the earlier forwards (spec R03-G21-05); `LabyrinthShading.doorShare`
   is kept as one pure function with no game type but the look, so that the later forwarding is one line. It has no GLSL

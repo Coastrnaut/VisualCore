@@ -997,3 +997,6 @@ the plan and the contracts. The texts below keep the state in which they were fo
 - **P12: Another gate can refresh the shared export between two of our runs.** The plan writes the hash beside the
   export but never reads it again. *Recommendation:* read `.export-head` before each of rows 22 … 26, as §Conventions
   says.
+- **Note of 2026-12-27** (ruling R9 of R03-G22-05): R03-G20-05 installs `TickBlend.windowShare(_:from:to:)`.
+  P2 and R2 of this gate are answered: `opening(hold:)` and `growth(hold:)` call it, T-R03G2105-028 … 032 find nothing
+  to lift, and `held-caller` is read as "the shared function stands in HEAD".

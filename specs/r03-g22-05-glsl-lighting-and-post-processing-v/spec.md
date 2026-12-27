@@ -94,9 +94,8 @@ belongs to), `CrossfadeScene` (it mixes whole pictures, so the parts that do not
 
 **Missing shared pieces, and who lifts them** (FR-012):
 
-- **Window share**, clamp((p − from) ÷ (to − from), 0, 1) of a step. R03-G20-05 plans it for doors, R03-G21-05 for
-  blooms, R03-G23-05 for its thirds; this look is a further caller. R03-G23-05 FR-012 names the rule: the first of these
-  gates to implement after a second caller exists lifts it beside `TickBlend`, and the others forward to it bit for bit.
+- **Window share**, clamp((p − from) ÷ (to − from), 0, 1) of a step: `TickBlend.windowShare`, installed by R03-G20-05
+  for its doors (ruling R9). R03-G21-05 calls it for blooms, R03-G23-05 for its thirds and this look for its stars.
 - **Pixel-width line**, the rule of clarification 1 (widest of world and pixel width, fade, edge share). No other look
   has it, so it stays in the game, written with plain numbers and no game type. The next game that needs it lifts it.
 - **Increased contrast.** `SystemAccessibility` holds Reduce Motion and Dim Flashing Lights only. The flag is an input
@@ -142,11 +141,13 @@ R03-G22-06 … 08. The clarify session below confirms five of them.
   the tooth is at least 3.65 points long on a 390 × 844 screen (C), beside the 2.6 … 4.7 points of height (S). The third
   cue is light: 0.20 against 0.08. The rotation dial needs no tooth: its needle shows the direction, and a tooth would
   reach under it.
-- **Q6: Which parts glow?** → Star caps on targets, stray caps and, on a solved sky, the four rods. Fringes, bars,
-  balls, marks and dials never do. A forbidden star is a red cube that does not glow: a fault must not look like a
+- **Q6: Which parts glow?** → Star caps on targets and stray caps. The four rods of a solved sky carry the star light at
+  a level (0.30) that adds almost no glow, so the frame never outshines what it frames (ruling R1). Fringes, bars,
+  balls, marks and dials never glow. A forbidden star is a red cube that does not glow: a fault must not look like a
   prize.
 - **Q7: What moves when a dial is turned?** → The changed grating and the stars.
-  - The change is a `TickBlend` from 0 (old setting) to 1 (new) of N = round(24 ÷ `driftPace`) frames, 22 … 27, with
+  - The change is a `TickBlend` from 0 (old setting) to 1 (new) of N = round(24 ÷ `driftPace`) frames, clamped to 18 …
+    60 (22 … 27 in the levels), with
     share p. Undo plays the same frames backward, bit for bit.
   - Rotation: the old grating turns about the sky's middle by p times the shorter angle θ, the new one by −(1 − p) θ. So
     both are parallel in every frame. Offset: both slide along the normal in the same way, by the shorter way round the
@@ -304,9 +305,10 @@ frames of all 391 witness edits forward and backward; on the simulator draw two 
 **Acceptance Scenarios**:
 
 1. **Given** an offset dial, **When** it is drawn in one grey, **Then** the sector of the current value is the only one
-   that reaches 0.14 P, and it is at least 2.4 times as luminous as the others.
+   that reaches 0.14 P, and on the face to the viewer it is at least 2.4 times as luminous as the others.
 2. **Given** an edit, **When** frame i forward and frame N − i backward are computed, **Then** every uniform is
-   bit-equal and the two pictures are byte-equal on one runtime.
+   bit-equal and the two pictures are byte-equal on one runtime, with the dials, field and tally of one setting in both
+   (a test seam; Q7 shows the new ones at once; ruling R4).
 3. **Given** an edit that makes a star, **When** p ≤ 0.6, **Then** the star is not drawn; at p = 1 the picture is that
    of the new snapshot alone.
 
@@ -332,7 +334,9 @@ look digest on the host and iOS 27.2; store five stills.
 ### Edge Cases
 
 - **No star** (33 of the 100 starts, S): no cap; the fringes have no weight of 1 on a sky point.
-- **A star before the frame, a rod or the console**: rods are left out of the contrast; frame and console are inside it.
+- **A star before the frame, a rod or the console**: rods have their own bound (FR-R03G2205-005); frame and console are
+  inside the contrast. A forbidden star near the console could reach 1.200 by the levels alone; no level brings it
+  there, and all 5,696 settings that light one near it keep at least 1.429 (model). A moving camera repeats the count.
   The least contrast 3.09 is reached against a console shape at its cap of 0.20 (C), with the breathing at its lowest.
 - **Two stars side by side**: at mo-082's target the groups still count right (C).
 - **A layer that lights nothing**: no bar; its tag and its dial are drawn; F uses its wave all the same.
@@ -378,9 +382,11 @@ look digest on the host and iOS 27.2; store five stills.
 - **FR-R03G2205-005**: Stars MUST come only from the records of the `stars` part. Cap sizes MUST follow Q4, levels the
   surface table. The star visibility rule MUST hold for every curriculum witness setting with a star, at tiers 0 … 3,
   with and without increased contrast. A look whose constants cannot reach the rule's contrast MUST be refused.
+  Beside a rod a target star MUST keep a contrast of at least 2.2 and a stray at least 1.3 (ruling R1).
 - **FR-R03G2205-006**: The raised sector of an offset dial MUST carry the tooth of Q5 and the light of a raised sector;
   the raised sector of a rotation dial the light only. A post MUST grow brighter with the square of its share of
-  lighting layers, from the board's own light at 0. Rods glow only when the verdict record is `solved`; hoops, diamond
+  lighting layers, from the board's own light at 0. Rods are drawn, in the star light, only when the verdict record is
+  `solved`; hoops, diamond
   and forbidden cubes MUST NOT glow. Red MUST appear on forbidden marks, forbidden stars, the four-cornered hoop and the
   diamond only.
 - **FR-R03G2205-007**: A change between two settings MUST follow Q7 through the shared `TickBlend`, only between
@@ -420,7 +426,7 @@ look digest on the host and iOS 27.2; store five stills.
 | Offset | tooth and height of the raised sector | raised sector 0.20 |
 | Free or locked | ball or cube | same |
 | Strays used, too many | tall pips; a diamond | used pips brighter; diamond red |
-| Solved, missing, forbidden | four rods; round hoop; four-cornered hoop | rods glow; hoops at most 0.16 |
+| Solved, missing, forbidden | four rods; round hoop; four-cornered hoop | rods carry the star light (0.30); hoops at most 0.16 |
 | Lattice in change | it turns or slides | its two weights add up to 1 |
 
 ### Input schema (proposal)
@@ -428,14 +434,15 @@ look digest on the host and iOS 27.2; store five stills.
 `MoireLook` per tier, in this order: `tier` (0 … 3); the shared `LitLight`; `boardAlbedo` (0 … 1); `boardCap` (0.005 …
 0.05); `frameCap`, `postCap`, `mastCap` (0.02 … 0.16); `skyCap` (0.05 … 0.20); `consoleCap` (0.05 … 0.25); `sectorLow`
 (0.02 … 0.12); `barLevel`, `ballLevel` (0.02 … skyCap); `barAlpha` (0.5 … 1); `linePixels` (1 … 3); `lineLimit` (0.09 …
-0.40); `fadeFloor` (0.3 … 1); `capShare` (0 … 1 ÷ 16 of the short side); `capLimit` (0.26 … 0.45); `toothInner` (0.13 …
+0.40); `fadeFloor` (0.3 … 1); `capShare` (0 … 1 ÷ 16 of the short side); `capLimit` (0.26 … 0.40); `toothInner` (0.13 …
 0.24, in P); `fringeLevel` (0 … 0.13); `fringeVeil` (0 … 0.5); `fringePower` (1 … 8, whole); `windowInner`,
 `windowOuter` (0 … 0.447, inner < outer); `starLevel` (0.55 … 0.96); `strayLevel` (0.28 … 0.60); `faultCap` (0.10 …
 0.27); `rodLevel` (0.28 … 0.60); `shimmerAmplitude` (0 … 0.2); `rhythmAmplitude` (0 … 0.1); `beatPeriod` (60 … 720
 frames); `changeFrames` (0 or 18 … 60); `starOut` (0.2 … 0.5), `starIn` (0.5 … 0.8); five palettes and backdrops; the
 shared glow setting or nil; and the same caps, levels and fringe level once more for increased contrast.
 
-Cross checks after the fields: glow soft start above `faultCap`; (starLevel · (1 − rhythm) + 0.05) ÷ (max(skyCap,
+Cross checks after the fields: `starOut` + `starIn` = 1 (an undo plays the mirror); glow soft start above `faultCap`;
+(starLevel · (1 − rhythm) + 0.05) ÷ (max(skyCap,
 consoleCap) + 0.05) at least 3.0, and 4.5 for increased contrast; the fringe's largest light plus `boardCap` at most
 `skyCap`. Non-finite values are refused first.
 
@@ -450,7 +457,7 @@ Proposed values:
 | sky cap, console cap, low sector | 0.16, 0.20, 0.08 | 0.105, 0.11, 0.04 |
 | bar, ball level | 0.12, 0.16 | 0.10, 0.105 |
 | fringe level | 0.115 | 0 (no fringe) |
-| star, stray, fault, rod | 0.76, 0.42, 0.25, 0.45 | 0.76, 0.50, 0.25, 0.45 |
+| star, stray, fault, rod | 0.76, 0.42, 0.25, 0.30 | 0.76, 0.50, 0.25, 0.30 |
 | backdrop | palette | black |
 
 Same in both: light intensity 0.9, sky (0.10, 0.11, 0.14), ground (0.03, 0.03, 0.04), specular 48 / 0.35 (S, the earlier
@@ -498,7 +505,7 @@ base, lamp, cap, lev and tint are the shared functions; c_k is layer k's colour;
 | cap on a target | lev(light, starLevel · breath) |
 | cap of a stray | lev(tint(frosted, c_0, 0.20), strayLevel) |
 | cap of a forbidden star | cap(lamp(red, 0.30, 0.90), faultCap) |
-| pip free, used; diamond | cap(lamp(frosted, 0.30, 0.10 or 0.30), consoleCap); cap(lamp(red, 0.30, 0.30), consoleCap) |
+| pip free, used; diamond | cap(lamp(frosted, 0.30, 0.10), sectorLow), cap(lamp(frosted, 0.30, 0.30), consoleCap); cap(lamp(red, 0.30, 0.30), consoleCap) |
 | rods; round hoop; four-cornered hoop | lev(light, rodLevel); cap(lamp(frosted, 0.30, 0.50), skyCap); the same in red |
 | backdrop | `RadialGradient.color(at:)` |
 
@@ -554,10 +561,12 @@ line ends in LF; the digest is the SHA-256 of the text.
   opacity varies by at most 10 % on the host; on iOS 27.2 a grating at 0.55 pixels, shifted 16 times by 1/16 pixel,
   varies by at most 12 % in summed encoded light.
 - **SC-R03G2205-004**: In 100 % of the offset dials of the 200 scenes the raised sector alone reaches 0.14 P, is at
-  least 1.6 times as long and 2.4 times as luminous as the others; the tooth is at least 3.5 points long on 390 × 844.
+  least 1.6 times as long and, on the face to the viewer, 2.4 times as luminous as the others; the tooth is at least 3.5
+  points long on 390 × 844.
 - **SC-R03G2205-005**: For all 391 witness edits and N in 22 … 27, forward frame i and backward frame N − i give
   bit-equal uniforms; no new star is drawn at p ≤ 0.6 and no lost one at p ≥ 0.4; one rotation and one offset edit are
-  byte-equal both ways on iOS 27.2; every dial, record and judgement is the new setting's at frame 0.
+  byte-equal both ways on iOS 27.2 with the dials, field and tally of one setting in both (R4); every dial, record and
+  judgement is the new setting's at frame 0.
 - **SC-R03G2205-006**: GPU and twin agree within 2/255 per channel over a 64 × 64 grid for each surface row, the edge
   opacity, the fringe and the backdrops of five palettes. In the targets of the five still levels, drawn at 1,024 ×
   1,024, the glow raises the mean luminance of the 4-pixel band around target caps by at least 0.02 at tier 0 and by
@@ -578,7 +587,7 @@ All (C) unless marked. They are predictions of a CPU model, not measurements of 
 - **Check of the model.** With the flat look it gives 180, 124, 116, 101 and 19 front pixels for `stars` in the five
   stills; the R03-G22-04 record holds 177, 122, 114, 99 and 18. The small difference comes from the sample row.
 - **View scale** at 256 pixels: 5.88 … 19.34 pixels per world unit over the 100 targets. Bars are 0.37 … 1.94 pixels
-  wide before the rule; 759 of 909 are widened, 1 reaches the limit 0.30.
+  wide before the rule; 761 of 909 are widened (pixel size at each bar's middle), 1 reaches the limit 0.30.
 - **Flat drawing:** 99 of the 382 caps at the targets have fewer than 10 front pixels, the least 2 (mo-082, mo-089).
 - **Stars over the witnesses:** 395 on targets, 482 strays, 5 forbidden. Median front pixels 33, 24 and 24. Least mean
   contrast against the 3-pixel band 5.04, 3.31 and 2.58.
