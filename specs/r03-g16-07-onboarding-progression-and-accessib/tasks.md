@@ -272,7 +272,8 @@ open set after every prefix of 6 solve sequences equals the rule.
     is scrolled to it; the panel shows and announces the instruction, then replaces it with the sentence; every button
     is at least 44 by 44 points; the hint button reads "Hint" with the ladder level as its value; identifiers start
     with "cv.";
-  - `testLargestTextWraps`: at the largest text size the longest sentence (112 characters in the model) and the longest
+  - `testLargestTextWraps`: at the largest text size the longest sentence (123 characters, cv-023 one turn past) and the
+    longest
     card wrap, and no panel sentence is cut off.
   - Expected: both read only the shared views' public interface. This is no system accessibility audit.
   - Check: `guide-sim-27` (row 26), at T-033.

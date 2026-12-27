@@ -308,8 +308,9 @@ changed, the model runs again before anything else (point P3).
 
 **Row 22 compiles this gate's files again.** The compiler reports a slow expression only for a file it compiles, and the
 shared `.build-typecheck` is incremental and used by other gates. Before the row the lead runs `touch` on every Swift
-file of this gate, and the row counts only when its log names the module's sources as compiled; the tick quotes that
-line. (Ruling of 2026-12-26: a folder of its own would need a cold build of unknown length.)
+file of this gate, and the row counts only when each touched file has an object file in that folder newer than the
+`touch`; the log line naming a source is quoted when there is one. (Rulings of 2026-12-26: a folder of its own would
+need a cold build of unknown length, and this toolchain's log does not always name the sources.)
 
 **Exit 0 is not enough for a filtered row**, because a filter that matches nothing runs 0 tests and exits 0. The log
 must show the number of tests: `probe` 1 in phase 1, `probe-r2` 3; `host-scene` and `host-scene-a2` 37 (34 scene tests

@@ -34,8 +34,8 @@ Not modelled: glow, tone mapping, occlusion by other parts, antialiasing of the 
 ## D2 — Sentences
 
 - **Decision.** The kind is the first non-empty list of astray, leaks, clashes. A clash clause follows when another
-  kind leads. The longest sentence among the starts and one-turn-past states has 112 characters (model); the panel
-  wraps it.
+  kind leads. The longest sentence among the starts and one-turn-past states has 123 characters (cv-023 one
+  turn past its start; recounted at implement, 112 before); the panel wraps it.
 - **Finding.** No campaign setting fails by a clash alone, and a leak is the only failure on cv-042 alone (11
   settings). The clashing-only and impossible kinds use test levels.
 - **Finding.** The first clashing wall often touches chamber 0 (plan R4).
