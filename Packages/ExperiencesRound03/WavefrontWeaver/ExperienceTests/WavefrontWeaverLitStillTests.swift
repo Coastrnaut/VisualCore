@@ -199,14 +199,15 @@ final class WavefrontWeaverLitStillTests: XCTestCase {
     /// The look of `tier` in the standard table.
     static func look(_ tier: Int) throws -> WeaveLook { try WeaveLookTable.standard.look(tier: tier) }
 
-    /// The look of `tier` with the pulse, chase and rhythm amplitudes 0 (SC-002).
-    static func steadyLook(_ tier: Int) throws -> WeaveLook {
+    /// The look of `tier` with the pulse, chase and rhythm amplitudes 0 (SC-002); `pulse` keeps the shells' pulse.
+    static func steadyLook(_ tier: Int, pulse: Bool = false) throws -> WeaveLook {
         let l: WeaveLook = try look(tier)
         return try WeaveLook(tier: l.tier, light: l.light, shellAlpha: l.shellAlpha, alphaFloor: l.alphaFloor,
                              shellHueShare: l.shellHueShare, shellGlow: l.shellGlow, shellRim: l.shellRim,
                              nodeCore: l.nodeCore, ringCore: l.ringCore, ringDim: l.ringDim, oscCore: l.oscCore,
                              handCore: l.handCore, bodyTint: l.bodyTint, warnTint: l.warnTint,
-                             pulseLength: l.pulseLength, pulseAmplitude: 0, chaseAmplitude: 0, rhythmAmplitude: 0,
+                             pulseLength: l.pulseLength, pulseAmplitude: pulse ? l.pulseAmplitude : 0,
+                             chaseAmplitude: 0, rhythmAmplitude: 0,
                              beatPeriod: l.beatPeriod, backdrops: l.backdrops, glow: l.glow)
     }
 

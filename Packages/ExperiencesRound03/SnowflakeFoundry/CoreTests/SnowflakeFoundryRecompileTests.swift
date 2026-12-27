@@ -204,4 +204,47 @@ struct RecompileRange: Sendable, CustomTestStringConvertible {
             #expect(covered[index] == 1, "band \(index / 20) slot \(index % 20) covered \(covered[index]) times")
         }
     }
+
+    /// The whole-band compile of the cheapest band returns the stored entries 0 … 19 byte for byte, in the stored
+    /// order, and its rejections are exactly the generated entries' failed attempts (T-R03G2403-070).
+    @Test func compileBandReturnsTheStoredBand() throws {
+        let stored: [Entry] = try SnowflakeFoundryCurriculumTests.storedBand(0)
+        let made: (entries: [Entry], rejections: [String: Int]) = try Compiler.compileBand(Manifest.standard, band: 0)
+        try #require(made.entries.count == 20 && stored.count == 20)
+        var failed: Int = 0
+        for position in 0..<20 {
+            #expect(Self.bytes(made.entries[position]) == Self.bytes(stored[position]), "position \(position)")
+            if !stored[position].authored { failed += stored[position].attempt }
+        }
+        var rejected: Int = 0
+        for (_, count) in made.rejections { rejected += count }
+        #expect(failed > 0 && rejected == failed, "\(rejected) rejections, \(failed) failed attempts")
+    }
+
+    /// Places outside the catalog are refused by name in every function that takes one (T-R03G2403-071).
+    @Test func placesOutsideTheCatalogAreRefused() throws {
+        let standard: Manifest = Manifest.standard
+        for band in [-1, 5] {
+            #expect(throws: SnowflakeFoundryCurriculumError.shape(band: band, reason: "band"), "compileBand \(band)") {
+                _ = try Compiler.compileBand(standard, band: band)
+            }
+            #expect(throws: SnowflakeFoundryCurriculumError.shape(band: band, reason: "band"), "compileSlot \(band)") {
+                _ = try Compiler.compileSlot(standard, band: band, slot: 2, seen: [])
+            }
+        }
+        for slot in [1, 20] {
+            #expect(throws: SnowflakeFoundryCurriculumError.shape(band: 0, reason: "position"), "slot \(slot)") {
+                _ = try Compiler.compileSlot(standard, band: 0, slot: slot, seen: [])
+            }
+        }
+        let first: Entry = try SnowflakeFoundryCurriculumTests.storedBand(0)[0]
+        #expect(throws: SnowflakeFoundryCurriculumError.shape(band: 0, reason: "position")) {
+            _ = try Compiler.placed(first, manifest: standard, index: 20)
+        }
+        for index in [-1, 10] {
+            #expect(throws: SnowflakeFoundryCurriculumError.recipe(index: index, reason: "band"), "recipe \(index)") {
+                _ = try Compiler.authoredEntry(standard, index: index, seen: [])
+            }
+        }
+    }
 }

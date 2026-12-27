@@ -697,6 +697,41 @@ enum ColorVaultsSaveStates {
         StrictJSON.canonical(PuzzleSaveParts.keptList(kept)).count
     }
 
+    /// The characters of a play object that depend on the play: the shifts with their commas, the moves and the
+    /// outcome of a check there. Key names, the fingerprint and the largest tick have one length in every play.
+    static func playText(level: ColorVaultsLevel, setting: VaultSetting, moves: Int) -> Int {
+        var count: Int = setting.shifts.count + String(moves).utf8.count
+        for shift in setting.shifts { count += shift < 10 ? 1 : 2 }
+        return count + ColorVaultsPlay.committedOutcome(level: level, setting: setting).canonicalText.utf8.count
+    }
+
+    /// Every board of every level (each turnable gate at 0 … 11), with the whole budget spent: the number of boards
+    /// and the longest `playText`.
+    static func longestPlayText(_ catalog: ColorVaultsCurriculum) throws -> (boards: Int, longest: Int) {
+        var boards: Int = 0
+        var longest: Int = 0
+        for entry in catalog.entries {
+            let level: ColorVaultsLevel = entry.level
+            let gates: [Int] = level.turnableGates
+            let puzzle: ColorVaultsPuzzle = ColorVaultsPuzzle(level: level)
+            var count: Int = 1
+            for _ in gates { count *= 12 }
+            for index in 0..<count {
+                var shifts: [Int] = level.shifts
+                var rest: Int = index
+                for gate in gates {
+                    shifts[gate] = rest % 12
+                    rest /= 12
+                }
+                let setting: VaultSetting = VaultSetting(shifts: shifts)
+                if index == count - 1 { #expect(puzzle.isBoard(setting), "\(level.id): the last setting is a board") }
+                longest = max(longest, playText(level: level, setting: setting, moves: level.budget))
+            }
+            boards += count
+        }
+        return (boards, longest)
+    }
+
     @Test func theBuiltSaveAndTheBoundFit() throws {
         let catalog: ColorVaultsCurriculum = try States.catalog()
         var kept: [VaultKeptSolution] = []
@@ -725,7 +760,7 @@ enum ColorVaultsSaveStates {
             longest.append(States.solution(level.id, try States.turns(gate: gate, -1, count: level.budget)))
         }
         // The rest of the save at its longest: everything solved and seen, the longest play object of the catalog
-        // (cv-094, by the search of the planning model) and the largest tick.
+        // (a board of cv-094; the search below proves that no board of the catalog is longer) and the largest tick.
         let item: [String: Any] = try #require(try Self.fixtureList("migrations").last)
         let text: String = try #require(item["canonical"] as? String)
         let complete: VaultProgress = try VaultProgress.decode(Data(text.utf8))
@@ -738,6 +773,9 @@ enum ColorVaultsSaveStates {
         let play: VaultPlayState = VaultPlayState(
             levelFingerprint: level.fingerprint, setting: setting, moves: 15, lastTick: Int.max,
             outcome: ColorVaultsPlay.committedOutcome(level: level, setting: setting))
+        let used: Int = Self.playText(level: level, setting: setting, moves: play.moves)
+        let (boards, most): (Int, Int) = try Self.longestPlayText(catalog)
+        #expect(boards == 40_800 && most == used, "\(boards) boards, longest \(most), used \(used)")
         let save: ColorVaultsSave = ColorVaultsSave(level: "cv-094", play: play, aided: false, progress: progress,
                                                     kept: kept,
                                                     settings: GuideSettings(tutorial: false, clues: .system))

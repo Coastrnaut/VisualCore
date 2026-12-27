@@ -13,6 +13,9 @@
 //   - deformedPiecesLandOnTheTwin: every coded piece of the pendulums (shadow, rod, bob, tag) and of the cursor (rail,
 //     pointers), drawn alone in white by the deforming vertex stages at six frames of N = 18 in both directions, has
 //     its pixel centroid within 0.5 px of the twin-deformed mesh's (`PROBE deform <id> <worst px>`).
+//   - shaderDigestsArePrinted (T-R03G1905-049, -051): the table holds `partPrograms` and the backdrop, no more and no
+//     less; each source is fully expanded and unlike the others, and its SHA-256 (vertex text, newline, fragment text)
+//     is printed as `PROBE shader-digest <program> <hex>`. The pins belong to R03-G19-09.
 //   - lookDigestIsPrinted: `PROBE pt-look-digest <hex>`; the pin belongs to the scene tests.
 // A grid runs the program's own fragment text: its varyings become plain globals, its `main` is renamed, and a `main`
 // added at the end sets the globals per cell and calls it. So the class choice, the states and the fit are compared,
@@ -495,6 +498,30 @@ final class PendulumTimeglassLookParityTests: XCTestCase {
         XCTAssertEqual(digest.count, 64)
         XCTAssertTrue(digest.allSatisfy { "0123456789abcdef".contains($0) }, digest)
         XCTAssertEqual(digest, TimeglassLookTable.standard.digest, "stable across reads")
+    }
+
+    // MARK: - T-R03G1905-049, T-R03G1905-051 program table and shader digests
+
+    func testShaderDigestsArePrinted() {
+        let listed: [Int] = PendulumTimeglassShaders.partPrograms + [PendulumTimeglassShaders.backdropProgram]
+        let every: [Int] = TimeglassProgram.allCases.map { $0.rawValue }
+        XCTAssertEqual(listed.sorted(), every, "every program is listed once")
+        XCTAssertEqual(PendulumTimeglassShaders.table.keys.sorted(), every, "the table holds the listed programs")
+        XCTAssertEqual(PendulumTimeglassShaders.programOrder.sorted(), every, "every program is drawn once")
+        var seen: Set<String> = []
+        for program in TimeglassProgram.allCases {
+            let source: LitProgramSource = PendulumTimeglassShaders.programSource(classIndex: program.rawValue)
+            let text: String = source.vertex + "\n" + source.fragment
+            // The library's comments may name an include, so only lines that are one count.
+            var includes: [String] = []
+            for line in text.components(separatedBy: "\n") where line.hasPrefix("#include") { includes.append(line) }
+            XCTAssertEqual(includes, [], "\(program): every include is expanded")
+            let digest: String = StableHash.sha256Hex(Array(text.utf8))
+            print("PROBE shader-digest \(program) \(digest)")
+            XCTAssertEqual(digest.count, 64, "\(program)")
+            XCTAssertTrue(seen.insert(digest).inserted, "\(program): the sources of another program")
+        }
+        XCTAssertEqual(seen.count, 8, "eight sources")
     }
 
     // MARK: - T-R03G1905-026 vertex deformation

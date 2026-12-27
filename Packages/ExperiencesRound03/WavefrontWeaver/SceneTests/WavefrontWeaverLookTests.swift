@@ -2052,9 +2052,8 @@ struct WavefrontLookScene: Sendable {
         bright.backdrops[3] = try RadialGradient(inner: RGB(0.004, 0.06, 0.024), outer: Self.backdropOuter, radius: 1,
                                                  falloff: 1.5)
         let brightError: WeaveLookError? = Self.refusal(bright)
-        #expect(Self.field(of: brightError)?.hasPrefix("backdrop.") == true, "a channel of 0.06")
-        #expect(Self.field(of: brightError)?.hasSuffix(".inner.g") == true, "the channel is named")
-        #expect(Self.isRange(brightError, Self.field(of: brightError) ?? "", 0.06), "names the channel's value")
+        #expect(Self.isRange(brightError, "backdrop.abyss.inner.g", 0.06),
+                "palette, colour, channel and value are named: \(String(describing: brightError))")
         var early: LookFields = base
         early.glow = try GlowSetting(threshold: 0.4, knee: 0.5, intensity: 1, radius: 8, quality: 0, softStartAbove: 0)
         #expect(Self.isRange(Self.refusal(early), "glow.softStart", 0.2), "a soft start of 0.2")

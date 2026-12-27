@@ -7,6 +7,8 @@
 //   - reduceMotionHoldsTheBeat; lostVertexSetsTheCodeReason; fallbackDrawsTheFlatScene; foreignSnapshotIsRefused;
 //     refusedUpdateKeepsThePicture; lifecycleRedrawsTheFirstFrame; aStepRecodesAtMostTwoParts;
 //     playFingerprintIsUnchanged; largestViewKeepsItsGlow.
+//   - tierStepsKeepThePrograms, oppositeCamerasReorderTheShells (T-R03G1805-045); lostShellVertexUncodesThatShellOnly
+//     (T-R03G1805-046).
 // The unknown program class cannot reach `WavefrontWeaverLitDrawing` (`WeaveProgram(kind:)` is total), so that case
 // runs the game's program table in the shared lifecycle with a part of class 99 and the game's own flat fallback.
 // A broken snapshot is built through `@testable import WavefrontWeaverScene` (analyze A25). Shared helpers are those of
@@ -68,6 +70,8 @@ final class WavefrontWeaverLitSafetyTests: XCTestCase {
     static let flashLimit: Int = 3
     /// The second frame index of the held-beat test.
     static let heldFrame: Int = 137
+    /// The beat at which an uncoded shell must look as at beat 0 while a coded one pulses.
+    static let pulseBeat: Int = 75
     /// The largest view (an iPad's portrait pixels).
     static let largestWidth: Int = 2_048
     static let largestHeight: Int = 2_732
@@ -230,6 +234,206 @@ final class WavefrontWeaverLitSafetyTests: XCTestCase {
             }
             if shows { XCTAssertTrue(othersLit.contains(other), "\(part.kind) \(part.index) is lit") }
         }
+    }
+
+    // MARK: - T-R03G1805-046 lost shell vertex
+
+    /// The slot in `parts` of the shells part with the most pixels that no other shells part covers, that part's
+    /// pixels and the pixels of every other shells part; nil without a shells part.
+    static func clearestShells(_ parts: [WavefrontScenePart], matrix: Mat4,
+                               size: Int) -> (slot: Int, others: ProjectedCoverage)? {
+        var best: (slot: Int, others: ProjectedCoverage)?
+        var most: Int = -1
+        for (slot, part) in parts.enumerated() where part.kind == .shells {
+            var meshes: [Mesh] = []
+            for (other, rest) in parts.enumerated() where other != slot && rest.kind == .shells {
+                meshes.append(rest.mesh)
+            }
+            let own: ProjectedCoverage = ProjectedCoverage.mask([part.mesh], viewProjection: matrix, size: size)
+            let others: ProjectedCoverage = ProjectedCoverage.mask(meshes, viewProjection: matrix, size: size)
+            var count: Int = 0
+            for p in 0..<own.cells.count where own.cells[p] && !others.cells[p] { count += 1 }
+            if count > most {
+                most = count
+                best = (slot: slot, others: others)
+            }
+        }
+        return best
+    }
+
+    /// The frames of `drawing` at beats 0 and `pulseBeat` and, at beat 0, without the shells program.
+    static func pulseFrames(_ drawing: WavefrontWeaverLitDrawing,
+                            label: String) throws -> (still: StillImage, later: StillImage, bare: StillImage) {
+        let host: RenderHost = try RenderHost(scene: drawing)
+        let still: StillImage = try Self.still(host, size: Lit.size)
+        drawing.setBeat(pulseBeat)
+        let later: StillImage = try Self.still(host, size: Lit.size)
+        drawing.setBeat(0)
+        drawing.drawOrderForTesting = Lit.order(without: [.shells])
+        let bare: StillImage = try Self.still(host, size: Lit.size)
+        XCTAssertNil(drawing.sceneReason, "\(label): \(drawing.sceneReason ?? "")")
+        XCTAssertNil(drawing.fallbackReason, "\(label): \(drawing.fallbackReason ?? "")")
+        XCTAssertNil(host.lastError, "\(label): \(String(describing: host.lastError))")
+        Lit.finish(host, label)
+        return (still: still, later: later, bare: bare)
+    }
+
+    /// Only the shells pulse in this look, so a pixel of the uncoded shell alone must not change with the beat.
+    func testLostShellVertexUncodesThatShellOnly() throws {
+        let entry: WeaveCurriculumEntry = try Lit.entry(Lit.largestID)
+        let look: WeaveLook = try Lit.steadyLook(0, pulse: true)
+        let base: WavefrontSceneSnapshot = try WavefrontWeaverSceneCompiler.compile(entry.level, state: entry.target,
+                                                                                    tier: 0)
+        let matrix: Mat4 = Lit.viewProjection(base)
+        var parts: [WavefrontScenePart] = base.parts
+        guard let chosen = Self.clearestShells(parts, matrix: matrix, size: Lit.size) else {
+            XCTFail("\(entry.level.id) needs a shells part")
+            return
+        }
+        let whole: WavefrontScenePart = parts[chosen.slot]
+        let short: Mesh = Self.withoutLastVertex(whole.mesh)
+        parts[chosen.slot] = WavefrontScenePart(kind: whole.kind, index: whole.index, role: whole.role, mesh: short,
+                                                records: whole.records)
+        let doctored: WavefrontSceneSnapshot = Self.snapshot(base, parts: parts, lost: 1)
+
+        let healthy: WavefrontWeaverLitDrawing = try Lit.drawing(entry, state: entry.target, look: look)
+        let sound: (still: StillImage, later: StillImage, bare: StillImage) = try Self.pulseFrames(
+            healthy, label: "sound shells")
+        XCTAssertNil(healthy.codeReason, "\(healthy.codeReason ?? "")")
+        let drawing: WavefrontWeaverLitDrawing = try Lit.drawing(entry, state: entry.target, look: look)
+        drawing.useSnapshotForTesting(doctored)
+        let broken: (still: StillImage, later: StillImage, bare: StillImage) = try Self.pulseFrames(
+            drawing, label: "lost shell vertex")
+        let reason: String = drawing.codeReason ?? "nil"
+        XCTAssertTrue(reason.contains("shells \(whole.index)"), "the reason names the part: \(reason)")
+        XCTAssertEqual(drawing.uncodedKeys, [WeaveLitKey(kind: .shells, index: whole.index)], "only that part")
+
+        let shown: [Bool] = ProjectedCoverage.mask([short], viewProjection: matrix, size: Lit.size).cells
+        let near: [Bool] = ProjectedCoverage.mask([whole.mesh], viewProjection: matrix, size: Lit.size)
+            .dilated(radius: 1).cells
+        let crossed: [Bool] = chosen.others.dilated(radius: 1).cells
+        var own: [Int] = []
+        var pulsing: Int = 0
+        var moved: Int = 0
+        var otherShells: Int = 0
+        var othersChanged: Int = 0
+        for p in 0..<near.count {
+            if !near[p] {
+                if !Lit.same(broken.still, sound.still, p) || !Lit.same(broken.later, sound.later, p) {
+                    othersChanged += 1
+                }
+                if chosen.others.cells[p] && !Lit.same(broken.still, broken.bare, p) { otherShells += 1 }
+            } else if shown[p] && !crossed[p] && !Lit.same(broken.still, broken.bare, p) {
+                own.append(p)
+                if !Lit.same(sound.still, sound.later, p) { pulsing += 1 }
+                if !Lit.same(broken.still, broken.later, p) { moved += 1 }
+            }
+        }
+        let most: Double = max(Lit.brightest(broken.still, own), Lit.brightest(broken.later, own))
+        print("PROBE lit-code-shells \(entry.level.id) \(own.count) \(String(format: "%.6f", most)) \(reason)")
+        XCTAssertGreaterThanOrEqual(own.count, Lit.leastPixels, "the uncoded shell has measured pixels")
+        XCTAssertLessThanOrEqual(Lit.encoded(most), Lit.encoded(WeaveShading.cap) + Lit.byteStep,
+                                 "the uncoded shell reaches \(most)")
+        XCTAssertGreaterThan(pulsing, 0, "the coded shell pulses on these pixels, so the next check can fail")
+        XCTAssertEqual(moved, 0, "the uncoded shell has gain 1 at every beat")
+        XCTAssertGreaterThanOrEqual(otherShells, Lit.leastPixels, "another shell shows beside it")
+        XCTAssertEqual(othersChanged, 0, "every other part keeps its pixels at both beats")
+    }
+
+    // MARK: - T-R03G1805-045 tier steps and cameras
+
+    /// How many parts of `next` have no part of the same kind, index and mesh in `old`.
+    static func changedParts(_ old: WavefrontSceneSnapshot, _ next: WavefrontSceneSnapshot) -> Int {
+        var changed: Int = 0
+        for part in next.parts {
+            var kept: Bool = false
+            for before in old.parts where before.kind == part.kind && before.index == part.index {
+                kept = before.mesh == part.mesh
+            }
+            if !kept { changed += 1 }
+        }
+        return changed
+    }
+
+    /// ww-001 has one source, so the three steps retire fewer renderers than the shared bound that would release all
+    /// and count every program again: the program count must not move at all.
+    func testTierStepsKeepThePrograms() throws {
+        let entry: WeaveCurriculumEntry = try Lit.entry("ww-001")
+        var fresh: [Int: StillImage] = [:]
+        for tier in [0, 2, 3] { fresh[tier] = try Lit.plainStill(entry, tier: tier, size: Lit.size) }
+        XCTAssertNotEqual(fresh[0], fresh[2], "tier 2 looks different, so the comparison can fail")
+        XCTAssertNotEqual(fresh[2], fresh[3], "tier 3 looks different, so the comparison can fail")
+        let drawing: WavefrontWeaverLitDrawing = try Lit.drawing(entry, state: entry.target, look: try Lit.look(0))
+        let host: RenderHost = try RenderHost(scene: drawing)
+        _ = try Self.still(host, size: Lit.size)
+        let programs: Int = drawing.programBuilds
+        XCTAssertGreaterThan(programs, 0, "the first frame builds the programs")
+        var old: WavefrontSceneSnapshot = try WavefrontWeaverSceneCompiler.compile(entry.level, state: entry.target,
+                                                                                   tier: 0)
+        for tier in [2, 3, 0] {
+            let next: WavefrontSceneSnapshot = try WavefrontWeaverSceneCompiler.compile(
+                entry.level, state: entry.target, tier: tier)
+            let changed: Int = Self.changedParts(old, next)
+            let builds: Int = drawing.partBuilds
+            drawing.setLook(try Lit.look(tier))
+            let image: StillImage = try Self.still(host, size: Lit.size)
+            print("PROBE lit-tier-step \(tier) changed \(changed) builds \(drawing.partBuilds - builds) "
+                  + "programs \(drawing.programBuilds) retired \(drawing.retiredCount)")
+            XCTAssertGreaterThan(changed, 0, "tier \(tier): the detail changes a part")
+            XCTAssertEqual(drawing.partBuilds - builds, changed, "tier \(tier): exactly the changed parts are built")
+            XCTAssertEqual(drawing.programBuilds, programs, "tier \(tier): no program is built again")
+            XCTAssertEqual(image, fresh[tier], "tier \(tier): the picture is a fresh drawing's")
+            XCTAssertNil(drawing.sceneReason, "\(drawing.sceneReason ?? "")")
+            XCTAssertNil(drawing.fallbackReason, "\(drawing.fallbackReason ?? "")")
+            old = next
+        }
+        Lit.finish(host, "tier-steps")
+    }
+
+    func testOppositeCamerasReorderTheShells() throws {
+        let entry: WeaveCurriculumEntry = try Lit.entry(Lit.crossingID)
+        let snapshot: WavefrontSceneSnapshot = try WavefrontWeaverSceneCompiler.compile(
+            entry.level, state: entry.target, tier: 0)
+        let states: WeaveStateUniforms = Lit.states(entry, snapshot)
+        let front: OrbitCamera = WavefrontWeaverSceneCompiler.camera(snapshot)
+        var back: OrbitCamera = front
+        back.yaw += Double.pi
+        var backFarther: OrbitCamera = back
+        backFarther.distance *= 1.05
+        let frontOrder: [Int] = states.shellOrder(eye: front.eye)
+        let backOrder: [Int] = states.shellOrder(eye: back.eye)
+        XCTAssertNotEqual(frontOrder, backOrder, "\(entry.level.id): the opposite view has another order")
+        XCTAssertEqual(states.shellOrder(eye: backFarther.eye), backOrder, "a step back keeps the order")
+
+        let drawing: WavefrontWeaverLitDrawing = try Lit.drawing(entry, state: entry.target, look: try Lit.look(0))
+        let host: RenderHost = try RenderHost(scene: drawing)
+        let first: StillImage = try Self.still(host, size: Self.flashSize)
+        let builds: Int = drawing.partBuilds
+        var updates: Int = drawing.partUpdates
+        XCTAssertEqual(drawing.shellIndices, frontOrder, "the first order is the framing camera's")
+        let steps: [(name: String, camera: OrbitCamera, order: [Int], raise: Int)] = [
+            (name: "same", camera: front, order: frontOrder, raise: 0),
+            (name: "back", camera: back, order: backOrder, raise: 1),
+            (name: "back again", camera: back, order: backOrder, raise: 0),
+            (name: "back, farther", camera: backFarther, order: backOrder, raise: 0),
+            (name: "front", camera: front, order: frontOrder, raise: 1),
+        ]
+        for step in steps {
+            drawing.camera = step.camera
+            updates += step.raise
+            XCTAssertEqual(drawing.shellIndices, step.order, "\(step.name): the shells go far to near")
+            XCTAssertEqual(drawing.partUpdates, updates, "\(step.name): one update per changed order")
+            let image: StillImage = try Self.still(host, size: Self.flashSize)
+            if step.order == frontOrder {
+                XCTAssertEqual(image, first, "\(step.name): the first picture")
+            } else {
+                XCTAssertNotEqual(image, first, "\(step.name): another view")
+            }
+        }
+        print("PROBE lit-cameras \(entry.level.id) \(frontOrder) \(backOrder) updates \(drawing.partUpdates)")
+        XCTAssertEqual(drawing.partBuilds, builds, "a new order builds no part")
+        XCTAssertNil(drawing.fallbackReason, "\(drawing.fallbackReason ?? "")")
+        Lit.finish(host, "cameras")
     }
 
     // MARK: - T-R03G1805-024 fail closed

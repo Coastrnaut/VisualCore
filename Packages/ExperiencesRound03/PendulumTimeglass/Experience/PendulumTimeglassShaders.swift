@@ -40,6 +40,8 @@ enum PendulumTimeglassShaders {
     /// The seven part programs in `TimeglassProgram` order, 0 … 6.
     static let partPrograms: [Int] = [TimeglassProgram.machinery, .marks, .dial, .echoes, .pendulum, .cursor,
                                       .verdict].map { $0.rawValue }
+    /// The part programs with a deforming vertex text of their own; every other one uses `vertex`.
+    private static let deformingPrograms: [TimeglassProgram] = [.pendulum, .cursor]
     /// The backdrop's program, 7.
     static let backdropProgram: Int = TimeglassProgram.backdrop.rawValue
     /// The order in which a frame draws: the backdrop, then the parts. Every part is opaque and depth tested, so the
@@ -378,16 +380,18 @@ enum PendulumTimeglassShaders {
 
     // MARK: Table
 
-    /// The eight expanded programs by class, merged from three calls of the shared table: one call takes one vertex
-    /// text. A deforming stage whose include cannot be expanded keeps its include line. A program is compiled only
-    /// when a part of its class is first drawn. Cost: one expansion per program, once per process. Deterministic.
+    /// The eight expanded programs by class: `partPrograms` and the backdrop, merged from three calls of the shared
+    /// table, because one call takes one vertex text. A deforming stage whose include cannot be expanded keeps its
+    /// include line. A program is compiled only when a part of its class is first drawn. Cost: one expansion per
+    /// program, once per process. Deterministic.
     static let table: [Int: LitProgramSource] = {
+        let programs: [TimeglassProgram] = partPrograms.compactMap { TimeglassProgram(rawValue: $0) }
         var table: [Int: LitProgramSource] = rows(
-            [.machinery, .marks, .dial, .echoes, .verdict], vertex: vertex, vertexName: vertexName,
+            programs.filter { !deformingPrograms.contains($0) }, vertex: vertex, vertexName: vertexName,
             backdrop: LitBackdropProgram(program: backdropProgram, vertex: backdropVertex,
                                          vertexName: backdropVertexName, fragment: fragment(program: .backdrop),
                                          fragmentName: fragmentName(program: .backdrop)))
-        for program in [TimeglassProgram.pendulum, .cursor] {
+        for program in programs where deformingPrograms.contains(program) {
             let name: String = deformingVertexName(program)
             let source: String = deformingVertex(program: program)
             let text: String = (try? LitProgramSource.expandIncludes(source, named: name)) ?? source

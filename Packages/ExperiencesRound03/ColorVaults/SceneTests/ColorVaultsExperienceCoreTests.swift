@@ -710,6 +710,43 @@ import VisualCoreTestSupport
         #expect(try engine.digest().hex == Self.digest(good))
     }
 
+    /// FR-R03G1608-008, last sentence: a refused save reaches the app as `snapshot.corrupt` with the typed reason in
+    /// its text, a save of a newer build as `snapshot.newer-schema`; both leave the state as it was.
+    @Test func theEngineNamesARefusedAndANewerSave() async throws {
+        let id: ExperienceID = try #require(ExperienceID(rawValue: Self.experienceID))
+        var engine: ExperienceEngine<Core> = ExperienceEngine<Core>(id: id)
+        try await engine.prepare(seed: 0)
+        let before: StateDigest = try engine.digest()
+        let failed: Core = try await Self.driver("failed-leak").core
+        let honest: ExperienceSnapshot = try Self.snapshot(failed, id: id)
+        // The failed play claims to be solved: well-formed text that its setting does not give.
+        let object: Any = try ColorVaultsSaveStates.object(try failed.snapshotPayload())
+        let claimed: Any = try ColorVaultsSaveStates.edited(object, path: ["play", "outcome"], op: "set",
+                                                            newValue: "solved")
+        let lying: ExperienceSnapshot = try ExperienceSnapshot(
+            experience: id, schemaVersion: Core.schemaVersion, seed: 0, stepIndex: 0, digest: honest.digest,
+            payload: StrictJSON.canonical(claimed))
+        let newer: ExperienceSnapshot = try ExperienceSnapshot(
+            experience: id, schemaVersion: Core.schemaVersion + 1, seed: 0, stepIndex: 0, digest: honest.digest,
+            payload: try failed.snapshotPayload())
+        let cases: [(snapshot: ExperienceSnapshot, code: String, text: String)] = [
+            (lying, "snapshot.corrupt", "statusMismatch"), (newer, "snapshot.newer-schema", "")]
+        for one in cases {
+            do {
+                try engine.restore(one.snapshot)
+                Issue.record("\(one.code): the engine restored the save")
+            } catch {
+                #expect(error.code == one.code, "\(error)")
+                var reason: String = ""
+                if case .snapshot(.corrupt(let text)) = error { reason = text }
+                #expect(one.text.isEmpty || reason.contains(one.text), "\(one.code): \(reason)")
+            }
+            #expect(try engine.digest() == before, "\(one.code) changes nothing")
+        }
+        try engine.restore(honest)
+        #expect(try engine.digest() == honest.digest, "the honest save of the same play restores")
+    }
+
     /// The snapshot the engine would write for `core`: its payload and its digest at the current schema.
     static func snapshot(_ core: Core, id: ExperienceID) throws -> ExperienceSnapshot {
         let digest: StateDigest = try #require(StateDigest(hex: try Self.digest(core)))

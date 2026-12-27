@@ -1,5 +1,5 @@
 // PhotonOrchardLookParityTests — feature R03-G17-05 T-R03G1705-020, 024 (agent E) (US1 AC2; US2 AC3; FR-R03G1705-009,
-// 013; SC-R03G1705-001, 007; research D3 … D6, D9, D15; contracts/look.md, contracts/translucent.md §Semantics 4, 5).
+// 012; SC-R03G1705-001, 007; research D3 … D6, D9, D15; contracts/look.md, contracts/translucent.md §Semantics 4, 5).
 // The GLSL of `PhotonOrchardShaders` equals its CPU twin `OrchardShading` within 2/255 per channel, every grid drawn
 // through the shared `ParityRun.draw` (one host, each `ParityScene` replacing the previous one) and destroyed with 0
 // leaked GPU objects:

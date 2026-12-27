@@ -1,5 +1,5 @@
 // PhotonOrchardLitStillTests — feature R03-G17-05 T-R03G1705-024, 028, 031, 035 (agent E) (US1 AC1; US2 AC4; US3; US4;
-// US5 AC3; FR-R03G1705-010 … 013; SC-R03G1705-002, 004 … 008; spec §Replay; plan §Simulator matrix; research D6 … D8,
+// US5 AC3; FR-R03G1705-010 … 012; SC-R03G1705-002, 004 … 008; spec §Replay; plan §Simulator matrix; research D6 … D8,
 // D15; contracts/look.md, contracts/translucent.md). Real GL frames of the lit orchards.
 //
 // A level is measured with three draws on one host at one size: (1) `PhotonOrchardLitDrawing` alone (no glow), (2) the

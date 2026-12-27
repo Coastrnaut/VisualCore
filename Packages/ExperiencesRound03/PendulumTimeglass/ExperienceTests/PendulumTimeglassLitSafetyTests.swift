@@ -8,6 +8,14 @@
 //   - reduceFlashingHalvesTheGlowAndLimits: the graph's intensity is half, the glow graph's limiter runs once, the band
 //     gain is 0.3 … 0.7 of the full one and the beat runs on (`PROBE reduce-flashing <id> <ratio>`).
 //   - reduceMotionHoldsTheBeatAndCuts: two beats draw equal bytes, and any frame of a step draws the end tick.
+//   - refusedUpdateKeepsThePicture (T-R03G1905-047): a tick beyond the horizon sets `sceneReason` and keeps the picture
+//     byte for byte; a good request clears the reason and moves the picture. badStepsDrawTheEndTick: a jump of two
+//     ticks, frame -1, frame N + 1 and length 0 each draw the end tick. nilLengthIsTheLooks: `length` nil draws the
+//     step of the look's transition length.
+//   - oneRequestRecodesOnlyWhatChanged (T-R03G1905-048): one toggle codes at most the toggled pendulum's dial, echoes
+//     and pendulum parts and the verdict (an echo stack has no codes; its pass through the cache is counted), one tick
+//     the cursor and the pendulums that moved, a frame within a step nothing; every other part keeps its renderer
+//     (`PROBE recode <request> <codings> <builds>`).
 //   - brokenProgramsDrawTheFlatScene: a refused setup and a refused build after two parts set `fallbackReason` and draw
 //     the flat scene of R03-G19-04.
 //   - overQuotaGlowPassesTheSceneThrough: with a graph made heavier than the memory quota at 2,048 px the effect scene
@@ -254,6 +262,170 @@ final class PendulumTimeglassLitSafetyTests: XCTestCase {
         XCTAssertNotEqual(step, end, "without Reduce Motion the step is drawn")
     }
 
+    // MARK: - T-R03G1905-047 refused and cut requests
+
+    func testRefusedUpdateKeepsThePicture() throws {
+        let shot: TimeglassLitShot = try Self.moving(Self.lowTick)
+        let drawing: PendulumTimeglassLitDrawing = try TimeglassLitFixture.drawing(
+            shot, look: try TimeglassLitFixture.look())
+        let host: RenderHost = try RenderHost(scene: drawing)
+        let before: StillImage = try TimeglassLitFixture.frame(host, size: Self.size)
+        XCTAssertNil(drawing.sceneReason, drawing.sceneReason ?? "")
+        drawing.update(schedule: shot.schedule, tick: shot.entry.level.horizon + 1)
+        XCTAssertNotNil(drawing.sceneReason, "a tick beyond the horizon is refused")
+        let kept: StillImage = try TimeglassLitFixture.frame(host, size: Self.size)
+        XCTAssertEqual(kept, before, "the previous picture stays")
+        XCTAssertNotNil(drawing.sceneReason, "a frame does not clear the reason")
+        XCTAssertNil(drawing.fallbackReason, drawing.fallbackReason ?? "")
+        drawing.update(schedule: shot.schedule, tick: Self.highTick)
+        XCTAssertNil(drawing.sceneReason, "an accepted request clears the reason")
+        let moved: StillImage = try TimeglassLitFixture.frame(host, size: Self.size)
+        XCTAssertNotEqual(moved, before, "an accepted request changes the picture")
+        TimeglassLitFixture.expectLit(drawing, "refused update")
+        TimeglassLitFixture.finish(host, "refused update")
+    }
+
+    func testBadStepsDrawTheEndTick() throws {
+        let look: TimeglassLook = try TimeglassLitFixture.look()
+        let shot: TimeglassLitShot = try Self.moving(Self.lowTick)
+        let end: StillImage = try TimeglassLitFixture.plain(try Self.moving(Self.highTick), look: look,
+                                                            size: Self.size)
+        let drawing: PendulumTimeglassLitDrawing = try TimeglassLitFixture.drawing(shot, look: look)
+        let host: RenderHost = try RenderHost(scene: drawing)
+        let cases: [(name: String, from: Int, frame: Int, length: Int)] = [
+            (name: "jump", from: Self.highTick - 2, frame: 4, length: Self.stepLength),
+            (name: "frame -1", from: Self.lowTick, frame: -1, length: Self.stepLength),
+            (name: "frame N + 1", from: Self.lowTick, frame: Self.stepLength + 1, length: Self.stepLength),
+            (name: "length 0", from: Self.lowTick, frame: 0, length: 0),
+        ]
+        for item in cases {
+            drawing.update(schedule: shot.schedule, tick: item.from)
+            let start: StillImage = try TimeglassLitFixture.frame(host, size: Self.size)
+            XCTAssertNotEqual(start, end, "\(item.name): the start tick is another picture")
+            drawing.setTransition(from: item.from, to: Self.highTick, frame: item.frame, length: item.length)
+            let cut: StillImage = try TimeglassLitFixture.frame(host, size: Self.size)
+            XCTAssertEqual(cut, end, "\(item.name): the end tick is drawn")
+        }
+        TimeglassLitFixture.expectLit(drawing, "bad steps")
+        TimeglassLitFixture.finish(host, "bad steps")
+    }
+
+    func testNilLengthIsTheLooks() throws {
+        // pt-058 swings at 1.05: its length is 17, neither the table's 18 nor the least length 16.
+        let look: TimeglassLook = try TimeglassLitFixture.look()
+        let shot: TimeglassLitShot = try TimeglassLitShot.start("pt-058", from: 0, to: 1, frame: 0)
+        let length: Int = look.transitionLength(variety: shot.variety)
+        XCTAssertNotEqual(length, look.transitionFrames, "the variety changes the length")
+        let drawing: PendulumTimeglassLitDrawing = try TimeglassLitFixture.drawing(shot, look: look)
+        let host: RenderHost = try RenderHost(scene: drawing)
+        drawing.setTransition(from: 0, to: 1, frame: 6)
+        let present: TimeglassPresent = drawing.present
+        let implied: StillImage = try TimeglassLitFixture.frame(host, size: Self.size)
+        drawing.setTransition(from: 0, to: 1, frame: 6, length: look.transitionFrames)
+        XCTAssertNotEqual(drawing.present, present, "another length is another present")
+        drawing.setTransition(from: 0, to: 1, frame: 6, length: length)
+        XCTAssertEqual(drawing.present, present, "nil takes the look's length")
+        let named: StillImage = try TimeglassLitFixture.frame(host, size: Self.size)
+        XCTAssertEqual(implied, named, "the same frame of the step")
+        TimeglassLitFixture.expectLit(drawing, "nil length")
+        TimeglassLitFixture.finish(host, "nil length")
+    }
+
+    // MARK: - T-R03G1905-048 recode bounds
+
+    /// The meshes of `snapshot` by part key.
+    static func meshes(_ snapshot: TimeglassSceneSnapshot) -> [TimeglassLitKey: Mesh] {
+        var out: [TimeglassLitKey: Mesh] = [:]
+        for part in snapshot.parts { out[TimeglassLitKey(kind: part.kind, index: part.index)] = part.mesh }
+        return out
+    }
+
+    /// Runs `request` on `drawing`, which shows `old`, draws one frame and checks that only the parts of `new` with
+    /// another mesh were coded and built, that all of them are in `allowed` and that the others keep their renderer.
+    func checkRecodes(_ name: String, _ drawing: PendulumTimeglassLitDrawing, _ host: RenderHost,
+                      from old: TimeglassSceneSnapshot, to new: TimeglassSceneSnapshot,
+                      allowed: Set<TimeglassLitKey>, request: () -> Void) throws {
+        let before: [TimeglassLitKey: Mesh] = Self.meshes(old)
+        // The renderers are held here, so an address cannot be used again by a new one.
+        var renderers: [TimeglassLitKey: ShaderMeshRenderer] = [:]
+        for part in old.parts {
+            renderers[TimeglassLitKey(kind: part.kind, index: part.index)] = drawing.renderer(part.kind, part.index)
+        }
+        XCTAssertEqual(renderers.count, before.count, "\(name): every part is built before")
+        let codings: Int = drawing.codings
+        let builds: Int = drawing.partBuilds
+        request()
+        _ = try TimeglassLitFixture.frame(host, size: Self.size)
+        TimeglassLitFixture.expectLit(drawing, name)
+        var changed: Int = 0
+        for part in new.parts {
+            let key: TimeglassLitKey = TimeglassLitKey(kind: part.kind, index: part.index)
+            let label: String = "\(name): \(part.kind.rawValue) \(part.index)"
+            if let kept = before[key], kept == part.mesh {
+                XCTAssertTrue(drawing.renderer(part.kind, part.index) === renderers[key], "\(label) was rebuilt")
+            } else {
+                changed += 1
+                XCTAssertTrue(allowed.contains(key), "\(label) may not change")
+            }
+        }
+        print("PROBE recode \(name) \(drawing.codings - codings) \(drawing.partBuilds - builds)")
+        XCTAssertLessThanOrEqual(drawing.codings - codings, allowed.count, "\(name): the allowed parts only")
+        XCTAssertEqual(drawing.codings - codings, changed, "\(name): the changed parts are coded once")
+        XCTAssertEqual(drawing.partBuilds - builds, changed, "\(name): the changed parts are built once")
+    }
+
+    func testOneRequestRecodesOnlyWhatChanged() throws {
+        let entry: TimeglassCurriculumEntry = try TimeglassLitShot.entry("pt-058")
+        let level: PendulumTimeglassLevel = entry.level
+        let start: TimeglassSchedule = level.startSchedule
+        let toggle: TimeglassToggle = try XCTUnwrap(PendulumTimeglassRun.moves(level, start).first)
+        let next: TimeglassSchedule = try XCTUnwrap(PendulumTimeglassRun.applied(level, start, toggle))
+        let tick: Int = Self.lowTick
+        let shot: TimeglassLitShot = TimeglassLitShot(entry: entry, schedule: start, tick: tick, step: nil)
+        let toggled: TimeglassLitShot = TimeglassLitShot(entry: entry, schedule: next, tick: tick, step: nil)
+        let later: TimeglassLitShot = TimeglassLitShot(entry: entry, schedule: next, tick: tick + 1, step: nil)
+        let old: TimeglassSceneSnapshot = try shot.snapshot()
+        let changed: TimeglassSceneSnapshot = try toggled.snapshot()
+        let moved: TimeglassSceneSnapshot = try later.snapshot()
+        let drawing: PendulumTimeglassLitDrawing = try TimeglassLitFixture.drawing(
+            shot, look: try TimeglassLitFixture.look())
+        let host: RenderHost = try RenderHost(scene: drawing)
+        _ = try TimeglassLitFixture.frame(host, size: Self.size)
+
+        let own: Set<TimeglassLitKey> = [
+            TimeglassLitKey(kind: .dial, index: toggle.pendulum),
+            TimeglassLitKey(kind: .echoes, index: toggle.pendulum),
+            TimeglassLitKey(kind: .pendulum, index: toggle.pendulum), TimeglassLitKey(kind: .verdict, index: 0),
+        ]
+        let codings: Int = drawing.codings
+        try checkRecodes("toggle", drawing, host, from: old, to: changed, allowed: own) {
+            drawing.update(schedule: next, tick: tick)
+        }
+        XCTAssertGreaterThan(drawing.codings, codings, "the toggled dial is coded again")
+
+        var stepped: Set<TimeglassLitKey> = [TimeglassLitKey(kind: .cursor, index: 0)]
+        for (index, record) in moved.pendulums.enumerated() where record.position != changed.pendulums[index].position {
+            stepped.insert(TimeglassLitKey(kind: .pendulum, index: index))
+        }
+        let rested: Int = drawing.codings
+        try checkRecodes("tick", drawing, host, from: changed, to: moved, allowed: stepped) {
+            drawing.update(schedule: next, tick: tick + 1)
+        }
+        XCTAssertGreaterThan(drawing.codings, rested, "the cursor is coded again")
+
+        // Forward and back over the step above the drawn tick: uniforms only.
+        for frame in [1, 9, 17] {
+            try checkRecodes("forward \(frame)", drawing, host, from: moved, to: moved, allowed: []) {
+                drawing.setTransition(from: tick + 1, to: tick + 2, frame: frame, length: 18)
+            }
+            XCTAssertGreaterThan(drawing.present.share, 0, "frame \(frame) lies within the step")
+            try checkRecodes("back \(frame)", drawing, host, from: moved, to: moved, allowed: []) {
+                drawing.setTransition(from: tick + 2, to: tick + 1, frame: frame, length: 18)
+            }
+        }
+        TimeglassLitFixture.finish(host, "recode bounds")
+    }
+
     // MARK: - T-R03G1905-030 fail-closed paths
 
     func testBrokenProgramsDrawTheFlatScene() throws {
@@ -283,8 +455,8 @@ final class PendulumTimeglassLitSafetyTests: XCTestCase {
     }
 
     func testOverQuotaGlowPassesTheSceneThrough() throws {
-        // A view whose glow graph alone exceeds the quota is too large for the lit targets themselves (the fallback test
-        // covers that), so the graph is made heavier instead: full-size limiter passes at a view that draws lit.
+        // A view whose glow graph alone exceeds the quota is too large for the lit targets themselves (the fallback
+        // test covers that), so the graph is made heavier instead: full-size limiter passes at a view that draws lit.
         let made: (scene: EffectScene, drawing: PendulumTimeglassLitDrawing) = try TimeglassLitFixture.finalScene(
             try Self.moving(), look: try TimeglassLitFixture.look(), reduceFlashing: true)
         let edge: Int = 2_048

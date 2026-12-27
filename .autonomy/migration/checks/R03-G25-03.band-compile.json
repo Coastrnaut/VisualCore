@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "GeodeLocksmithRecompileTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter GeodeLocksmithRecompileTests",
+  "elapsed_seconds": 18.555,
+  "exit_code": 0,
+  "finished": "2026-12-27T06:05:59+00:00",
+  "gate": "R03-G25-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G25-03.band-compile.log",
+  "log_sha256": "3fd70645942a3dd2b87b4c4d773b4134cb14562cf61b681248d3b71148abe9ac",
+  "name": "band-compile",
+  "started": "2026-12-27T06:05:40+00:00",
+  "timed_out": false
+}

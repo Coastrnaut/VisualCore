@@ -2121,6 +2121,36 @@ import VisualCoreTestSupport
         #expect(count == 17, "seventeen invalid looks refused")
     }
 
+    /// The five backdrops share the outer colour, the radius and the falloff of the first palette: a later palette with
+    /// another value is refused with its full field name and the value found (T-R03G1705-052).
+    @Test func backdropsShareTheirOuterShape() throws {
+        let good: LookFields = LookFields(try Self.look(0))
+        let base: RadialGradient = good.backdrops[4]
+        let outer: RGB = base.outer
+        let red: RGB = RGB(outer.x * 0.5, outer.y, outer.z)
+        let green: RGB = RGB(outer.x, outer.y * 0.5, outer.z)
+        let blue: RGB = RGB(outer.x, outer.y, outer.z * 0.5)
+        let cases: [(field: String, value: Double, gradient: RadialGradient)] = [
+            ("outer.r", red.x, try RadialGradient(inner: base.inner, outer: red, radius: base.radius,
+                                                  falloff: base.falloff)),
+            ("outer.g", green.y, try RadialGradient(inner: base.inner, outer: green, radius: base.radius,
+                                                    falloff: base.falloff)),
+            ("outer.b", blue.z, try RadialGradient(inner: base.inner, outer: blue, radius: base.radius,
+                                                   falloff: base.falloff)),
+            ("radius", base.radius * 1.25, try RadialGradient(inner: base.inner, outer: outer,
+                                                              radius: base.radius * 1.25, falloff: base.falloff)),
+            ("falloff", base.falloff * 1.25, try RadialGradient(inner: base.inner, outer: outer, radius: base.radius,
+                                                                falloff: base.falloff * 1.25)),
+        ]
+        var count: Int = 0
+        for one in cases {
+            var f: LookFields = good
+            f.backdrops[4] = one.gradient
+            Self.expectRefused(f, "backdrop.aurora." + one.field, one.value, &count)
+        }
+        #expect(count == cases.count)
+    }
+
     @Test func theFirstFailureIsNamed() throws {
         let good: LookFields = LookFields(try Self.look(0))
         var count: Int = 0

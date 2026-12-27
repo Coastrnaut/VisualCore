@@ -43,26 +43,8 @@ import VisualCoreTestSupport
     static let watchedNumber: Int = 41
     static let watchedCount: Int = 10
 
-    /// A core and the last tick used.
-    struct Driver {
-        var core: ColorVaultsExperienceCore
-        var tick: Int = 0
-
-        /// Applies `control` with `values` at the next tick; a refusal fails the test.
-        mutating func act(_ control: String, _ values: [Double] = []) {
-            tick += 1
-            let result: ActionResult = core.apply(ExperienceAction(control: control, values: values, step: tick))
-            #expect(result.isAccepted, "\(control) \(values) at tick \(tick): \(result.code)")
-        }
-
-        /// Opens level `number` and plays the first `count` stored turns of `entry` (all when nil).
-        mutating func play(_ number: Int, _ entry: VaultCurriculumEntry, _ count: Int? = nil) {
-            act("level.open", [Double(number)])
-            for turn in entry.turns.prefix(count ?? entry.turns.count) {
-                act("vault.turn", [Double(turn.control), Double(turn.direction)])
-            }
-        }
-    }
+    /// The shared driver: a core and the last tick used; `must` throws when an action is refused.
+    typealias Driver = CoreDriver<ColorVaultsExperienceCore>
 
     // MARK: - Helpers
 
@@ -70,12 +52,21 @@ import VisualCoreTestSupport
         try Lit.entry(VaultProgress.id(of: number), in: curriculum)
     }
 
+    /// Opens level `number` and plays the first `count` stored turns of `entry` (all when nil).
+    static func play(_ driver: inout Driver, _ number: Int, _ entry: VaultCurriculumEntry,
+                     _ count: Int? = nil) throws {
+        try driver.must("level.open", [Double(number)])
+        for turn in entry.turns.prefix(count ?? entry.turns.count) {
+            try driver.must("vault.turn", [Double(turn.control), Double(turn.direction)])
+        }
+    }
+
     /// A new core that solved levels 1 … `last` in order with their witnesses.
     static func solved(through last: Int, _ curriculum: ColorVaultsCurriculum) async throws -> Driver {
         var driver: Driver = Driver(core: try await ColorVaultsExperienceCore.prepare(seed: seed))
         for number in 1...last {
-            driver.play(number, try entry(number, in: curriculum))
-            driver.act("play.commit")
+            try play(&driver, number, try entry(number, in: curriculum))
+            try driver.must("play.commit")
         }
         #expect(driver.core.save.progress.solved.count == last, "\(last) levels are solved")
         return driver
@@ -127,7 +118,7 @@ import VisualCoreTestSupport
         let curriculum: ColorVaultsCurriculum = try ColorVaultsCurriculum.load()
         let entry: VaultCurriculumEntry = try Self.entry(Self.midNumber, in: curriculum)
         var driver: Driver = try await Self.solved(through: Self.midNumber - 1, curriculum)
-        driver.play(Self.midNumber, entry, Self.midTurns)
+        try Self.play(&driver, Self.midNumber, entry, Self.midTurns)
         let before: ColorVaultsSave = driver.core.save
         #expect(before.level == "cv-081" && before.play.outcome == .open && before.play.moves == Self.midTurns)
         #expect(before.play.setting.shifts == [0, 1, 9, 9, 11, 11, 3, 5, 8], "\(before.play.setting.shifts)")
@@ -164,8 +155,8 @@ import VisualCoreTestSupport
         }
         #expect(plain.outcome == .solved && plain.setting == entry.target, "\(plain.outcome.canonicalText)")
 
-        driver.act("watch.start", [Double(Self.watchedNumber)])
-        for _ in 0..<Self.watchedCount { driver.act("watch.step") }
+        try driver.must("watch.start", [Double(Self.watchedNumber)])
+        for _ in 0..<Self.watchedCount { try driver.must("watch.step") }
         let position: (step: Int, count: Int) = try #require(driver.core.watchPosition)
         #expect(position.step == Self.watchedCount && position.count == Self.watchedCount, "\(position)")
         let watched: VaultPlayState = try #require(driver.core.watchState).play.state

@@ -75,8 +75,6 @@ public final class PendulumTimeglassLitDrawing: LitPartRenderScene {
     private(set) var uncoded: Set<TimeglassLitKey> = []
     /// The wrapping effect scene's Reduce Flashing as last recorded (internal; tests).
     private(set) var reduceFlashing: Bool
-    /// The coded copies of the drawn snapshot by part key (internal; tests).
-    var coded: [TimeglassLitKey: CodedPart] { codedParts.entries }
     /// The coded copies made since creation (internal; a step within one snapshot adds none).
     var codings: Int { codedParts.codings }
 

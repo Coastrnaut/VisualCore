@@ -1,4 +1,4 @@
-// PhotonOrchardLitDrawing — feature R03-G17-05 T-R03G1705-030, 034 (agent D) (FR-R03G1705-010 … 013; plan §Context
+// PhotonOrchardLitDrawing — feature R03-G17-05 T-R03G1705-030, 034 (agent D) (FR-R03G1705-010 … 012; plan §Context
 // lifecycle, §Swift ↔ GLSL boundary and fail-closed paths; research D1, D2, D6, D7, D15; contracts/look.md
 // §PhotonOrchardExperience; constitution I, III). Draws one Photon Orchard level at one setting lit through the shared
 // keyed lit part drawing `LitPartDrawing<OrchardLitKey>` of VisualCoreRendering: one `ShaderMeshRenderer` per part with

@@ -17,6 +17,10 @@
 //   - everyCellIndexReadsItsValue: 4,096 points of a 4 × 4 × 4 lattice, walls and boundaries included, looked up by
 //     the GLSL `ww_cell` and compared with `WeaveShading.cell(at:size:)`; the arrays `u_field` and `u_marks` hold 64
 //     different values written by the test (analyze A29).
+//   - uniformValuesFollowLookVarietyAndState, frameWritersMatchTheTwin (T-R03G1805-044): the uniform writers of real
+//     frames. Every value function of `WavefrontWeaverShaders` equals the vector written out here, and `setPart` binds
+//     the grids of two real states whose fragments reach all 15 classes. Their look has 17 different numbers, so two
+//     swapped fields show. The backdrop grids are bound by `setBackdrop`.
 //   - shellCompositeMatchesTheBlend: one shell quad over the backdrop and two in draw order equal src + dst · (1 − α).
 //   - uniformVectorsStayWithinTheBudget, lookDigestIsPrinted.
 // Runs only on the iOS simulators. Deterministic: no clock, no random source. Explicit types, plain loops.
@@ -207,8 +211,10 @@ final class WavefrontWeaverLookParityTests: XCTestCase {
     static let ringRadius: Double = 0.4
     /// The steps of the oscillator's angle and of the radius code over a grid's diagonal.
     static let angleSteps: Int = 127
-    /// The backdrop's half diagonal in pixels (the centre is pixel (0, 0)), so q passes 1 inside the frame.
+    /// The backdrop's half diagonal in pixels, so q passes 1 inside the frame.
     static let backdropHalfDiagonal: Double = 96
+    /// The backdrop grids' centre in pixels: off the origin and off the diagonal.
+    static let backdropCentre: SIMD2<Float> = SIMD2<Float>(-8, -4)
     /// The eye of the composite scene.
     static let compositeEye: SIMD3<Float> = SIMD3<Float>(0.5, 0.25, 4)
     /// The renamed main of a program under test.
@@ -415,11 +421,10 @@ final class WavefrontWeaverLookParityTests: XCTestCase {
                                                    look.pulseLength(variety: variety), 0))
     }
 
-    /// The backdrop's uniforms with `backdropHalfDiagonal` around the pixel `centre`.
+    /// The backdrop's uniforms with `backdropHalfDiagonal` around the pixel `centre`, by the frame's own writer.
     static func bindBackdrop(_ program: ShaderProgram, look: WeaveLook, palette: WeavePalette, centre: SIMD2<Float>) {
-        RadialBackdropFrame.setFrame(program, centre: centre, halfDiagonal: Float(backdropHalfDiagonal))
-        RadialBackdropFrame.setGradient(program, look.backdrop(palette), inner: "u_inner", outer: "u_outer",
-                                        shape: "u_radial")
+        WavefrontWeaverShaders.setBackdrop(program, look: look, palette: palette, centre: centre,
+                                           halfDiagonal: Float(backdropHalfDiagonal))
     }
 
     /// The mark code that selects `partClass` in the marks and nodes programs.
@@ -519,7 +524,7 @@ final class WavefrontWeaverLookParityTests: XCTestCase {
         let leaked: Int = try ParityRun.draw(list, side: Self.grid, scene: { (palette: WeavePalette) -> ParityScene in
             ParityScene(fragment: source, name: "ww-parity-backdrop-\(palette.rawValue).frag",
                         setUniforms: { (program: ShaderProgram) -> Void in
-                            Self.bindBackdrop(program, look: look, palette: palette, centre: SIMD2<Float>(0, 0))
+                            Self.bindBackdrop(program, look: look, palette: palette, centre: Self.backdropCentre)
                         })
         }, inspect: { (palette: WeavePalette, frame: ParityFrame) -> Void in
             let name: String = "backdrop-\(palette.rawValue)"
@@ -533,8 +538,8 @@ final class WavefrontWeaverLookParityTests: XCTestCase {
             var worst: Int = 0
             for y in 0..<frame.height {
                 for x in 0..<frame.width {
-                    let fx: Double = Double(x) + 0.5
-                    let fy: Double = Double(y) + 0.5
+                    let fx: Double = Double(x) + 0.5 - Double(Self.backdropCentre.x)
+                    let fy: Double = Double(y) + 0.5 - Double(Self.backdropCentre.y)
                     let q: Double = (fx * fx + fy * fy).squareRoot() / Self.backdropHalfDiagonal
                     let linear: SIMD3<Double> = WeaveShading.backdrop(q: q, palette: palette, look: look)
                     let colour: SIMD3<Double> = LitShading.encode(LitShading.fitted(linear))
@@ -578,6 +583,258 @@ final class WavefrontWeaverLookParityTests: XCTestCase {
         var allHex: Bool = true
         for character in digest where !hex.contains(character) { allHex = false }
         XCTAssertTrue(digest.count == 64 && allHex, "the digest is 64 lowercase hex digits: \(digest)")
+    }
+
+    // MARK: - T-R03G1805-044 the uniform writers of real frames
+
+    /// One real state with the uniforms a frame of it uses.
+    struct RealScene {
+        let name: String
+        let size: GridPoint
+        let snapshot: WavefrontSceneSnapshot
+        let states: WeaveStateUniforms
+
+        /// The drawn radius count of source `index` by the shell records.
+        func radii(_ index: Int) -> Int {
+            for record in snapshot.shells where record.source == index { return record.radii.count }
+            return 0
+        }
+    }
+
+    /// One grid bound by `setPart`.
+    struct RealGrid {
+        let scene: RealScene
+        let kind: WavefrontPartKind
+        var index: Int = 0
+        var uncoded: Bool = false
+
+        var name: String { "real-\(scene.name)-\(kind.rawValue)-\(index)\(uncoded ? "-uncoded" : "")" }
+    }
+
+    /// A look with 17 different numbers, none a standard value but the light, the backdrops and the glow.
+    static func distinctLook() throws -> WeaveLook {
+        let l: WeaveLook = try look()
+        return try WeaveLook(tier: l.tier, light: l.light, shellAlpha: 0.31, alphaFloor: 0.37, shellHueShare: 0.29,
+                             shellGlow: 0.17, shellRim: 0.41, nodeCore: 0.71, ringCore: 0.61, ringDim: 0.33,
+                             oscCore: 0.19, handCore: 0.47, bodyTint: 0.53, warnTint: 0.83, pulseLength: 0.59,
+                             pulseAmplitude: 0.23, chaseAmplitude: 0.27, rhythmAmplitude: 0.11, beatPeriod: 300,
+                             backdrops: l.backdrops, glow: l.glow)
+    }
+
+    /// The start of ww-058 (4 × 4 × 1, not woven, a node on a burning cell) and the target of ww-085 (4 × 3 × 3,
+    /// woven, three sources).
+    static func realScenes() throws -> [RealScene] {
+        let curriculum: WavefrontWeaverCurriculum = try WavefrontWeaverCurriculum.load()
+        let variety: WeaveVariety = try Self.variety()
+        var out: [RealScene] = []
+        for id in ["ww-058", "ww-085"] {
+            let entry: WeaveCurriculumEntry = try WavefrontWeaverLitStillTests.entry(id, in: curriculum)
+            let state: WeaveState = id == "ww-058" ? entry.level.startState : entry.target
+            let snapshot: WavefrontSceneSnapshot = try WavefrontWeaverSceneCompiler.compile(entry.level, state: state,
+                                                                                            tier: 0)
+            let states: WeaveStateUniforms = WeaveStateUniforms(snapshot: snapshot, level: entry.level,
+                                                                palette: .twilight, variety: variety)
+            out.append(RealScene(name: id, size: entry.level.latticeSize, snapshot: snapshot, states: states))
+        }
+        return out
+    }
+
+    /// The world centre of `cell` in a lattice of `size`: x right, the layers up from 0.70, y away from the viewer.
+    static func worldCentre(_ cell: GridPoint, size: GridPoint) -> SIMD3<Double> {
+        let x: Double = Double(cell.x) - Double(size.x - 1) / 2
+        let z: Double = Double(size.y - 1) / 2 - Double(cell.y)
+        return SIMD3<Double>(x, 0.70 + Double(cell.z), z)
+    }
+
+    func testUniformValuesFollowLookVarietyAndState() throws {
+        typealias Shaders = WavefrontWeaverShaders
+        let look: WeaveLook = try Self.distinctLook()
+        let variety: WeaveVariety = try Self.variety()
+        XCTAssertEqual(Shaders.markLook(look, woven: false), Self.vector(0.61, 0.33, 0.83, 0), "u_markLook")
+        XCTAssertEqual(Shaders.markLook(look, woven: true), Self.vector(0.61, 0.33, 0.83, 1), "u_markLook, woven")
+        XCTAssertEqual(Shaders.sourceLook(look), Self.vector(0.19, 0.47, 0.53, 0.27), "u_sourceLook")
+        let crest: Double = look.shellAlpha * variety.shellOpacity
+        XCTAssertEqual(Shaders.shellLook(look, variety: variety), Self.vector(crest, 0.37, 0.29, 0.17), "u_shellLook")
+        let length: Double = look.pulseLength * variety.wavePace
+        XCTAssertEqual(Shaders.shellWave(look, variety: variety), Self.vector(0.41, 0.23, length, 0), "u_shellWave")
+        let bead: Double = look.nodeCore * variety.nodeGlow
+        XCTAssertEqual(Shaders.nodeLook(look, variety: variety), Self.vector(bead, 0.33, 0.83, 0), "u_nodeLook")
+
+        let beats: [(given: Int, drawn: Int)] = [(given: 0, drawn: 0), (given: 7, drawn: 7),
+                                                 (given: look.beatPeriod + 7, drawn: 7)]
+        let scenes: [RealScene] = try Self.realScenes()
+        for beat in beats {
+            XCTAssertEqual(Shaders.reducedBeat(beat.given, look: look), beat.drawn, "beat \(beat.given)")
+            XCTAssertEqual(Shaders.beat(look, beat: beat.given), Self.vector(Double(beat.drawn), 300, 0.41, 0.11),
+                           "u_beat at \(beat.given)")
+            for scene in scenes {
+                for record in scene.snapshot.sources {
+                    let k: Int = record.source
+                    let hue: Double = Double(WeaveShading.hueSteps[k])
+                    let coded: SIMD4<Float> = Self.vector(hue, Double(scene.radii(k)), Double(beat.drawn), 300)
+                    let plain: SIMD4<Float> = Self.vector(hue, 0, Double(beat.drawn), 300)
+                    XCTAssertEqual(Shaders.shell(scene.states, index: k, uncoded: false, look: look, beat: beat.given),
+                                   coded, "\(scene.name): u_shell \(k) at \(beat.given)")
+                    XCTAssertEqual(Shaders.shell(scene.states, index: k, uncoded: true, look: look, beat: beat.given),
+                                   plain, "\(scene.name): u_shell \(k) uncoded at \(beat.given)")
+                }
+            }
+        }
+        for scene in scenes {
+            let count: Int = scene.snapshot.sources.count
+            XCTAssertEqual(Shaders.lattice(scene.states), Self.vector(Double(scene.size.x), Double(scene.size.y),
+                                                                      Double(scene.size.z), Double(count)),
+                           "\(scene.name): u_lattice")
+            var drawnRadii: Int = 0
+            for record in scene.snapshot.sources {
+                let k: Int = record.source
+                drawnRadii += scene.radii(k)
+                let want: SIMD4<Float> = Self.vector(Double(WeaveShading.hueSteps[k]), Double(record.phase),
+                                                     record.anchored ? 1 : 0, record.locked ? 1 : 0)
+                XCTAssertEqual(Shaders.source(scene.states, index: k), want, "\(scene.name): u_source \(k)")
+                let at: SIMD3<Double> = Self.worldCentre(record.cell, size: scene.size)
+                XCTAssertEqual(Shaders.centre(scene.states, index: k, uncoded: false),
+                               Self.vector(at.x, at.y, at.z, 3), "\(scene.name): u_centre \(k)")
+                XCTAssertEqual(Shaders.centre(scene.states, index: k, uncoded: true),
+                               Self.vector(at.x, at.y, at.z, 0), "\(scene.name): u_centre \(k) uncoded")
+            }
+            XCTAssertGreaterThan(drawnRadii, 0, "\(scene.name): a shell is drawn")
+            XCTAssertEqual(Shaders.source(scene.states, index: count), .zero, "\(scene.name): no such source")
+        }
+    }
+
+    /// The lattice cell of grid cell (`cx`, `cy`): the 8 × 8 blocks run through the cells, x fastest, and repeat.
+    static func realCell(_ cx: Int, _ cy: Int, size: GridPoint) -> (index: Int, cell: GridPoint) {
+        let i: Int = latticeIndex(cx, cy) % (size.x * size.y * size.z)
+        return (i, GridPoint(x: i % size.x, y: (i / size.x) % size.y, z: i / (size.x * size.y)))
+    }
+
+    /// The part code of grid cell (`cx`, `cy`): the pieces 0 … 2 of a source, the radii 0 … 5 of shells, else 0.
+    static func realCode(_ kind: WavefrontPartKind, _ cx: Int, _ cy: Int) -> Int {
+        switch kind {
+        case .source: return (cx + cy) % 3
+        case .shells: return radiusCode(cx, cy)
+        case .ground, .rocks, .marks, .nodes: return 0
+        }
+    }
+
+    /// The program of the grid's kind, unchanged but for its interface, fed with the cell, code and angle.
+    static func realFragment(_ item: RealGrid) -> String {
+        let program: WeaveProgram = WeaveProgram(kind: item.kind)
+        let source: String = WavefrontWeaverShaders.programSource(classIndex: program.rawValue).fragment
+        let opened: (text: String, colour: String?) = openedSource(source)
+        guard let colour = opened.colour else {
+            XCTFail("\(item.name): program \(program) declares no out colour")
+            return source
+        }
+        let size: GridPoint = item.scene.size
+        let half: String = GLSLLiteral.vec3(SIMD3<Double>(Double(size.x - 1) / 2, 0.70, Double(size.y - 1) / 2))
+        var text: String = opened.text + "\n" + preamble()
+        text += "    int gx = int(cell.x + 0.5);\n    int gy = int(cell.y + 0.5);\n"
+        text += "    int at = (gx / 8 + 8 * (gy / 8)) % \(size.x * size.y * size.z);\n"
+        text += "    vec3 q = vec3(float(at % \(size.x)), float((at / \(size.x)) % \(size.y)), "
+        text += "float(at / \(size.x * size.y)));\n"
+        text += "    vec3 mid = \(half);\n"
+        text += "    v_world = vec3(q.x - mid.x, mid.y + q.z, mid.z - q.y);\n"
+        var code: String = "0"
+        if item.kind == .shells { code = "(gx + gy) % \(WeavePartCodes.maxRadii)" }
+        if item.kind == .source {
+            code = "(gx + gy) % 3"
+            let centre: SIMD3<Double> = worldCentre(item.scene.snapshot.sources[item.index].cell, size: size)
+            let pi: String = GLSLLiteral.float(Double.pi)
+            let steps: String = GLSLLiteral.float(Double(angleSteps))
+            text += "    float turn = -\(pi) + 2.0 * \(pi) * (cell.x + cell.y + 0.5) / \(steps);\n"
+            text += "    v_world = \(GLSLLiteral.vec3(centre)) + \(GLSLLiteral.float(ringRadius)) "
+            text += "* vec3(sin(turn), 0.0, -cos(turn));\n"
+        }
+        text += "    v_uv = vec2(float(\(code)) / \(GLSLLiteral.float(Double(WeavePartCodes.scale))), 0.0);\n"
+        text += "    v_normal = n;\n    v_toViewer = v;\n    \(innerMain)();\n"
+        text += "    ww_parityColour = clamp(vec4(\(colour).rgb, 1.0), 0.0, 1.0);\n}\n"
+        return text
+    }
+
+    /// The twin's class and premultiplied colour of grid cell (`cx`, `cy`) at `gridBeat`.
+    static func realTwin(_ item: RealGrid, cx: Int, cy: Int, look: WeaveLook,
+                         variety: WeaveVariety) -> (partClass: WeavePartClass, colour: SIMD3<Double>) {
+        let scene: RealScene = item.scene
+        let at: (index: Int, cell: GridPoint) = realCell(cx, cy, size: scene.size)
+        let code: Int = realCode(item.kind, cx, cy)
+        let partClass: WeavePartClass = WeaveShading.partClass(kind: item.kind, index: item.index, code: code,
+                                                               cell: at.cell, states: scene.states,
+                                                               coded: !item.uncoded)
+        let v: Double = partClass == .shell ? scene.states.field[at.index] : 0
+        var gain: Double = 1
+        if partClass == .shell {
+            gain = WeaveShading.pulseGain(code: code, count: item.uncoded ? 0 : scene.radii(item.index), look: look,
+                                          variety: variety, beat: gridBeat)
+        } else if partClass == .oscillator {
+            gain = WeaveShading.chaseGain(theta: angle(cx, cy), phase: scene.snapshot.sources[item.index].phase,
+                                          look: look, beat: gridBeat)
+        } else if partClass == .nodeBead {
+            gain = WeaveShading.beadGain(look: look, beat: gridBeat)
+        }
+        let linear: SIMD3<Double> = WeaveShading.colour(partClass, normal: ParityGrid.normal(cx),
+                                                        toViewer: ParityGrid.toViewer(cy), look: look,
+                                                        variety: variety, source: item.index, v: v, gain: gain)
+        let alpha: Double = WeaveShading.opacity(partClass, v: v, look: look, variety: variety)
+        return (partClass, LitShading.encode(LitShading.fitted(linear)) * alpha)
+    }
+
+    /// The grids of `scenes`: every kind and source, and one uncoded source and shells part of the last scene.
+    static func realGrids(_ scenes: [RealScene]) -> [RealGrid] {
+        var out: [RealGrid] = []
+        for scene in scenes {
+            out.append(RealGrid(scene: scene, kind: .marks))
+            out.append(RealGrid(scene: scene, kind: .nodes))
+            for index in 0..<scene.snapshot.sources.count {
+                out.append(RealGrid(scene: scene, kind: .source, index: index))
+                out.append(RealGrid(scene: scene, kind: .shells, index: index))
+            }
+        }
+        if let last = scenes.last {
+            out.append(RealGrid(scene: last, kind: .ground))
+            out.append(RealGrid(scene: last, kind: .rocks))
+            out.append(RealGrid(scene: last, kind: .source, index: 1, uncoded: true))
+            out.append(RealGrid(scene: last, kind: .shells, index: 1, uncoded: true))
+        }
+        return out
+    }
+
+    func testFrameWritersMatchTheTwin() throws {
+        let look: WeaveLook = try Self.distinctLook()
+        let variety: WeaveVariety = try Self.variety()
+        let scenes: [RealScene] = try Self.realScenes()
+        let list: [RealGrid] = Self.realGrids(scenes)
+        var seen: Set<Int> = []
+        var grids: Int = 0
+        let leaked: Int = try ParityRun.draw(list, side: Self.grid, scene: { (item: RealGrid) -> ParityScene in
+            ParityScene(fragment: Self.realFragment(item), name: "ww-parity-\(item.name).frag",
+                        setUniforms: { (program: ShaderProgram) -> Void in
+                            WavefrontWeaverShaders.setPart(
+                                program, kind: item.kind, index: item.index, states: item.scene.states,
+                                uploads: item.scene.states.uploads, look: look, beat: look.beatPeriod + Self.gridBeat,
+                                uncoded: item.uncoded)
+                        })
+        }, inspect: { (item: RealGrid, frame: ParityFrame) -> Void in
+            let table: [SIMD3<Int>] = ParityGrid.expectedTable(grid: Self.grid) {
+                (cx: Int, cy: Int) -> SIMD3<Double> in
+                let twin: (partClass: WeavePartClass, colour: SIMD3<Double>) = Self.realTwin(
+                    item, cx: cx, cy: cy, look: look, variety: variety)
+                seen.insert(twin.partClass.rawValue)
+                return twin.colour
+            }
+            let result: (worst: Int?, problems: [String]) = ParityGrid.inspect(
+                pixels: frame.pixels, width: frame.width, height: frame.height, grid: Self.grid, expected: table,
+                tolerance: Self.toleranceBytes, name: item.name, probe: "look-parity \(item.name)",
+                issues: frame.issues)
+            for problem in result.problems { XCTFail(problem) }
+            if result.worst != nil { grids += 1 }
+        })
+        XCTAssertEqual(leaked, 0, "frame writers: \(leaked) leaked GPU objects")
+        XCTAssertEqual(grids, list.count, "every grid is compared")
+        for partClass in WeavePartClass.allCases where partClass != .backdrop {
+            XCTAssertTrue(seen.contains(partClass.rawValue), "no fragment of \(partClass)")
+        }
     }
 
     // MARK: - T-R03G1805-008 composite

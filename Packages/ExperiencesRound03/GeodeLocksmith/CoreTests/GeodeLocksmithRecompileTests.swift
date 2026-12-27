@@ -155,4 +155,21 @@ struct RecompileRange: Sendable, Equatable, CustomTestStringConvertible {
             #expect(covered[index] == 1, "band \(index / 20) slot \(index % 20) covered \(covered[index]) times")
         }
     }
+
+    /// The public whole-band compile of the first band returns the stored entries 0 … 19 byte for byte, in the stored
+    /// order; a band outside the manifest is refused (T-R03G2503-072).
+    @Test func compileBandReturnsTheStoredBand() throws {
+        let standard: Manifest = Manifest.standard
+        let stored: [Entry] = try GeodeLocksmithCurriculumTests.storedBand(0)
+        let made: [Entry] = try Compiler.compileBand(standard, band: 0)
+        try #require(made.count == 20 && stored.count == 20)
+        for position in 0..<20 {
+            #expect(Self.bytes(made[position]) == Self.bytes(stored[position]), "position \(position)")
+        }
+        for band in [-1, 5] {
+            #expect(throws: GeodeLocksmithCurriculumError.shape(band: band, reason: "band"), "band \(band)") {
+                _ = try Compiler.compileBand(standard, band: band)
+            }
+        }
+    }
 }
