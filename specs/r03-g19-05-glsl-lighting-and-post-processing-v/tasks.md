@@ -567,23 +567,23 @@ and iOS 27.2, and tier 3 draws without glow.
   - Check: `docs-r2` (row 37 again).
   - Requirements: FR-R03G1905-009, FR-R03G1905-010, SC-R03G1905-007, SC-R03G1905-008. Depends on: T-041. — Verified
     2026-12-27: `docs-r2` exit 0; the hand-over names each gate and its test.
-- [ ] T-R03G1905-044 (lead) Read CI in the background; do not wait for it.
+- [X] T-R03G1905-044 (lead) Read CI in the background; do not wait for it.
   - Expected: the state is quoted as printed. While the pushed commit has no finished run the tick says "CI read
     deferred" (owner's ruling, 2026-12-26) and claims no green run.
   - Check: `ci-read` (row 42).
-  - Requirements: SC-R03G1905-008. Depends on: T-042.
+  - Requirements: SC-R03G1905-008. Depends on: T-042. — Verified 2026-12-27: CI read deferred by the owner's ruling of 2026-12-26: the commits of this gate are not pushed yet; the last ci run of main, 52036946061, is still pending and does not hold them. Failures will be fixed when a run is read.
 - [X] T-R03G1905-045 (lead) Run `/speckit-converge`, then `/speckit-implement` for what it appended, each through its
   skill, until converge appends nothing.
   - Expected: a last round with nothing appended. An edit in the scene repeats rows 15, 17 and 18 as `-rN`; an edit in a
     file the simulator compiles refreshes the export and repeats its rows.
   - Check: the `-rN` rows of the changed files.
   - Requirements: all. Depends on: T-043, T-044. — Verified 2026-12-27: rounds 1 and 2 were implemented through the skills; round 3 by an independent reviewer appended nothing.
-- [ ] T-R03G1905-046 (lead) Close: no "RECORD" left, every row has an exit-0 record or its written ruling, `catalog`
+- [X] T-R03G1905-046 (lead) Close: no "RECORD" left, every row has an exit-0 record or its written ruling, `catalog`
   last (after any index build), then `seal`, `record --result pass`, the README row as a blob, push, and
   `migration_ledger.py next`.
   - Expected: the ledger shows R03-G19-05 pass and names the next gate.
   - Check: `catalog` (row 43).
-  - Requirements: all. Depends on: T-045.
+  - Requirements: all. Depends on: T-045. — Verified 2026-12-27: catalog exit=0 (catalog last); 48 passing, 2 failed attempts; record R03-G19-05 pass; README row "R03-G19-05 pass (2026-12-27)" staged as a blob; no physical destination in the gate's argvs; the last pin ran after the last test edit.
 
 ## Run-check map
 
