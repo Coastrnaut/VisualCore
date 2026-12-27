@@ -37,9 +37,8 @@
   would mark them partial. §Product meaning and the user stories are readable without that knowledge.
 - "Meets measurable outcomes" means that the outcomes are defined and reachable by the model's figures. Nothing is
   built, so none is met yet.
-- No marker is in the spec. Five open points (shown tick, camera, dial rows, verdict part, extent of the lift) carry a
-  recommendation and a rejected alternative; the clarify step settles them. If one is decided otherwise, the model
-  figures and the records of that part change.
+- Clarify, 2026-12-27: the five open points are decided (§Clarifications); four as recommended, and the hexagonal
+  layout is now part of this gate's lift. Every item was evaluated again and holds.
 - Counted against the archived prompt: 5 user stories, 12 functional requirements, 8 success criteria, input schema,
   guardrails, impossible states, replay strategy, response to invalid action, UI behaviour, limits, 3 counterexamples,
   GL-still acceptance, provenance, exit gates, traceability, files and duplicate rejection are present.
@@ -49,4 +48,4 @@
 - The model counts vertices and triangles from the documented formulas of the shared builders. It does not check that
   the Swift meshes are closed or that shapes of one part keep a gap; that is proved at implement (FR-R03G2404-009).
 - Known weakness, stated in the spec: a seed star of a large mould covers as little as 5 px in a 256-pixel still.
-- Dependency: the four curriculum helpers of C10 are lifted here only if R03-G25-04 or another gate has not done it.
+- Dependency: this gate lifts the four helpers of C10 and the hexagonal layout before R03-G25-04 starts its scene.

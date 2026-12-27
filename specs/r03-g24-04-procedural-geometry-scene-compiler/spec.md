@@ -173,7 +173,8 @@ world unit. All sizes are proposals until the plan confirms them.
   <judge text>` (`impossible` on a certified-impossible level). A records digest is the SHA-256 of that text. The scene
   digest is the SHA-256 of "sf-scene 1\n<tier> <detail row>\n", the part lines with each mesh digest before the records,
   and the two closing lines.
-- **C10: Is anything lifted into VisualCore?** → Yes, the four curriculum helpers that R03-G24-03 and R03-G25-03 handed
+- **C10: Is anything lifted into VisualCore?** → Yes, the hexagonal world layout (Q5) and the four curriculum helpers
+  that R03-G24-03 and R03-G25-03 handed
   over, since both callers exist and neither helper is in VisualCore at `5fbe1c5ee`:
 
 | Helper | Caller 1 | Caller 2 |
@@ -184,36 +185,39 @@ world unit. All sizes are proposals until the plan confirms them.
 | `CurriculumRepair` that locks where the fewest solutions are left | SnowflakeFoundryCompiler.swift:406 … 428 | GeodeLocksmithCompiler.swift:319 |
 
   Both games forward to them with every pin unchanged (catalog digests, curriculum files, rejection counts). If
-  R03-G25-04 or another gate lifts them first, this gate only checks that and drops the task. The hexagonal layout and
-  the spire stay in the game (open point O5).
+  R03-G25-04 or another gate lifts them first, this gate only checks that and drops the task. The spire stays in the
+  game (Q5).
 - **C11: Which CI group runs the scene suites?** → Snowflake Foundry's suites move from group a to group h, beside
   Aurora Geode. Group a took 397 s on a loaded machine on 2026-12-27 and passed its 432 s warning line when Aurora's
   scene suites were in it; group h took 132 … 150 s. The local mirror of group h is measured on the final tree before
   the push. Rejected: a tenth group for one game; staying in group a.
 
-## Open points
+### Session 2026-12-27 (clarify)
 
-Each has a recommendation that the rest of this document already follows. The clarify step settles them.
+The lead decided these under the owner's standing delegation (CLAUDE.md rule 7).
 
-- **O1: Is the shown tick an input of the compiler?** Recommended: yes, tick 0 … T beside level, rule and tier, as in
-  Phase Garden. The player must be able to follow the growth, and each tick is a settled truth of the kernel. Rejected:
-  only the last frame (R03-G24-05 would have to build the earlier frames without records or pins).
-- **O2: Which camera?** Recommended: a steep view of this game, yaw 0 (north is up) and pitch 1.0, with the shared
-  target, distance factor and field of view. In the model no spire and only 11 of 1,862 empty plinths are more than half
-  hidden. Rejected: the shared pitch 0.35, where 170 empty plinths and 2,154 of 2,772 plinths under a spire are more
-  than half hidden, some almost completely. At pitch 1.0 still 355 plinths under a spire are more than half hidden, but
-  at least a fifth of each stays visible at 512 × 512.
-- **O3: One row of six dials or two rows of three?** Recommended: two rows of three. Neighbouring dials are then at
-  least 46.9 points apart on a 390 × 844 view for each of the 26,520 legal moulds. Rejected: one row with P a sixth of
-  the mould (38.1 points, below 44) or a quarter (44.1 points, but cells shrink from 15.0 to 12.6 points).
-- **O4: When is the verdict part built?** Recommended: at the last tick only, always, from `physicalJudge`; the
-  presenter chooses when to draw it. An earlier tick can look solved and not be: rule 101000 of sf-046 shows the target
-  at tick 4 of 5 and loses it at tick 5. Rejected: at every tick (the frame would announce a result that the judge does
-  not give yet).
-- **O5: What is lifted besides the four curriculum helpers?** Recommended: nothing now. The hexagonal world layout (cell
-  centre, outline of six bounds) and the faceted spire are listed as lift candidates; Geode Locksmith's scene
-  (R03-G25-04) is the second caller and does not exist yet, so that gate lifts them and this game forwards. Rejected:
-  lifting for one caller now (rule 13 asks for a helper that a second game would copy; its needs are unknown).
+- Q1: Is the shown tick an input of the compiler? → A: Yes, tick 0 … T beside level, rule and tier, as in Phase Garden.
+  The player must be able to follow the growth, and each tick is a settled truth of the kernel.
+  - Rejected: only the last frame (R03-G24-05 would have to build the earlier frames without records or pins).
+- Q2: Which camera? → A: A steep view of this game, yaw 0 (north is up) and pitch 1.0, with the shared target, distance
+  factor and field of view. In the model no spire and only 11 of 1,862 empty plinths are more than half hidden. 355
+  plinths under a spire are, but at least a fifth of each stays visible at 512 × 512.
+  - Rejected: the shared pitch 0.35, where 170 empty plinths and 2,154 of 2,772 plinths under a spire are more than half
+    hidden.
+- Q3: One row of six dials or two rows of three? → A: Two rows of three. Neighbouring dials are then at least 46.9
+  points apart on a 390 × 844 view for each of the 26,520 legal moulds.
+  - Rejected: one row with P a sixth of the mould (38.1 points, below 44) or a quarter (44.1 points, but cells shrink
+    from 15.0 to 12.6 points).
+- Q4: When is the verdict part built? → A: At the last tick only, always, from `physicalJudge`; the presenter chooses
+  when to draw it. An earlier tick can look solved and not be: rule 101000 of sf-046 shows the target at tick 4 of 5 and
+  loses it at tick 5.
+  - Rejected: at every tick (the frame would announce a result that the judge does not give yet).
+- Q5: What is lifted, and by which gate? → A: This gate is implemented before R03-G25-04 and lifts all five pieces that
+  both hexagonal games need, in one commit: the four curriculum helpers of C10 and the hexagonal world layout. The
+  layout maps an axial cell to a world point with a free origin, because this game centres the outline's bounding box
+  and Geode Locksmith the core. R03-G25-04 adopts it.
+  - Rejected: leaving the layout to the second caller (both specs exist, and a copy would live for a time); lifting the
+    spire (this game revolves a profile, Geode Locksmith cuts exact solids, so nothing is shared).
 
 ## Product meaning
 
@@ -361,7 +365,7 @@ save each frame as PNG with its SHA-256 and compare it with the CPU projection.
   last tick and follow `physicalJudge` (C5). No state may be told by colour alone.
 - **FR-R03G2404-006**: The records MUST state every value of C9 and MUST equal the kernel's frames, readout and
   judgement.
-- **FR-R03G2404-007**: The feature MUST provide the authored camera (O2) and, for R03-G24-06, the world centre of every
+- **FR-R03G2404-007**: The feature MUST provide the authored camera (Q2) and, for R03-G24-06, the world centre of every
   dial and cell (§Hit targets). It adds no gesture.
 - **FR-R03G2404-008**: Each tier MUST have the detail row of C7, and the scene MUST fit the tier's "Crystal solids"
   budget as planned by the shared batch planner. If it does not, the compiler MUST step down one row at a time, record
@@ -569,7 +573,7 @@ header or a bottom bar of R03-G24-07 makes them smaller and must be checked ther
 ## GL-still acceptance (code-only procedural art)
 
 - Five stills at 256 × 256 through the shared off-screen path (RenderHost.swift:499) with the shared Lambert part
-  drawing, black clear colour and the authored camera of O2.
+  drawing, black clear colour and the authored camera of Q2.
 - Colour roles (linear RGBA, for these stills only): mould (0.16, 0.20, 0.28, 1), rim (0.45, 0.60, 0.75, 1), studs
   (0.40, 0.45, 0.55, 1), target (0.90, 0.75, 0.40, 1), seeds (1.00, 0.95, 0.80, 1), console (0.20, 0.22, 0.30, 1), dial
   (0.80, 0.82, 0.88, 1), clock (0.95, 0.85, 0.55, 1), arms (0.60, 0.80, 0.95, 1), ice (0.80, 0.95, 1.00, 1), verdict
@@ -694,7 +698,8 @@ corners are lattice points already).
   `PartMeshDrawing`.
 - `Packages/ExperiencesRound03/SnowflakeFoundry/ExperienceTests/SnowflakeFoundryStillTests.swift`: the stills.
 - `docs/apps/snowflake-foundry/stills/ios27/`: five PNGs and `SHA256SUMS`.
-- Lift (C10): edits in `Packages/VisualCore/Sources/VisualCoreSimulation/CurriculumBandAssembly.swift`,
+- Lift (Q5): `Packages/VisualCore/Sources/VisualCoreScenes/HexLayout.swift` with its tests; edits in
+  `Packages/VisualCore/Sources/VisualCoreSimulation/CurriculumBandAssembly.swift`,
   `CurriculumStore.swift` and `CurriculumRepair.swift` and in
   `Packages/VisualCore/Sources/VisualCoreMath/HexSymmetry.swift`, their tests, `docs/api/visualcore-public-api.txt`, and
   the forwarding edits in the compilers and curricula of both games.
