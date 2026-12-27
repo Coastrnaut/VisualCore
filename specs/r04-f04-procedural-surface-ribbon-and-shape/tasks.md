@@ -608,12 +608,12 @@ The whole-package run and the reference regression (T-032, T-033) stand in Phase
 
 ## Phase 10: Close (lead)
 
-- [ ] T-R04F04-036 (lead) Reconcile spec, plan, research, data model, contracts and quickstart with the installed code
+- [X] T-R04F04-036 (lead) Reconcile spec, plan, research, data model, contracts and quickstart with the installed code
   and the measured values. Record dated "Reconcile amendments" below; "proposed" is dropped where a thing exists.
   - The public declarations of the four new files equal the contracts' signatures; `git show --stat` of the gate's
     commits names no `Package.swift`, `project.yml`, `ci.yml`, `Vendor/angle` or `External/projectm-ios` path.
   - Requirements: FR-R04F04-010, -012. Depends on: T-026, T-029, T-034, T-035.
-  - Expected: `docs-r2` (the argv of row 39) exits 0 when a document changed.
+  - Expected: `docs-r2` (the argv of row 39) exits 0 when a document changed. — Verified 2026-12-26: ten documents reconciled (I18 … I31) in bb6374af0; the overflow case found without a test has one (`suite-frame-r2`, 13 tests).
 - [ ] T-R04F04-037 (lead) Run `/speckit-converge`, then `/speckit-implement` for what it appended, each through its
   skill, until converge appends nothing.
   - A task that changes `VCS` or `VCST` repeats rows 12, 16, 19, 22, 29, 30, 33 and 49 under their next names, and rows

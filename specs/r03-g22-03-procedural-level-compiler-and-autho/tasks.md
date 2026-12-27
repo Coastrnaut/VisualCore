@@ -147,27 +147,37 @@ CPU per band 4 case and 10.2, 10.6, 6.7, 11.3 and 9.4 s per band 5 case; T-R03G2
   hunks noted), the `pgrep` of §Conventions. Apply the rulings of the analyze step to `SPEC/` first.
   `.specify/feature.json` may name another gate: the Spec Kit prerequisite script then needs
   `SPECIFY_FEATURE_DIRECTORY=SPEC` in full. Expected: no test run active; HEAD and every foreign path written into the
-  tick. Check: the printed output; no run-check. After: none. Refs: archived prompt. — Verified 2026-12-26: HEAD 40e1ed8e5, no app or package test run of the lead active (agents tested in their own exports). Foreign paths: README.md; the PhaseGardenSceneTests hunk of Package.swift and PhaseGarden/SceneTests/ (R03-G21-04); three new files in ColorVaults/Scene/ (R03-G16-06). The analyze rulings are committed in 47acd7b36.
+  tick. Check: the printed output; no run-check. After: none. Refs: archived prompt. — Verified 2026-12-26: HEAD
+  40e1ed8e5, no app or package test run of the lead active (agents tested in their own exports). Foreign paths:
+  README.md; the PhaseGardenSceneTests hunk of Package.swift and PhaseGarden/SceneTests/ (R03-G21-04); three new files
+  in ColorVaults/Scene/ (R03-G16-06). The analyze rulings are committed in 47acd7b36.
 - [X] T-R03G2203-002 (Lead) Host baseline. Expected: exit 0 and "Test run with 117 tests in 8 suites passed". Check:
   run-check `baseline` = `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
-  MoireObservatoryCoreTests`. After: 001. Refs: SC-R03G2203-008. — Verified 2026-12-26: baseline exit 0, "Test run with 117 tests in 8 suites passed".
+  MoireObservatoryCoreTests`. After: 001. Refs: SC-R03G2203-008. — Verified 2026-12-26: baseline exit 0, "Test run with
+  117 tests in 8 suites passed".
 - [X] T-R03G2203-003 (Lead) Declaration baseline. Expected: "public declarations: 146; undocumented: 0". Check:
   run-check `documented-decls-before` = `python3 scripts/check_public_api.py --packages
   Packages/ExperiencesRound03/MoireObservatory --baseline .build/r03g2203-mo-api.txt --update`. After: 001. Refs:
-  FR-R03G2203-012, SC-R03G2203-008. — Verified 2026-12-26: documented-decls-before exit 0, "public declarations: 146; undocumented: 0".
+  FR-R03G2203-012, SC-R03G2203-008. — Verified 2026-12-26: documented-decls-before exit 0, "public declarations: 146;
+  undocumented: 0".
 - [X] T-R03G2203-004 (Lead) Reproduce the model. Run the private `g2203` model (quickstart §1) with `python3 -I -B`,
   writing its output to `<scratch>`, never over the reference `out.txt`, and compare with `cmp`. Add the four "tasks"
   fixtures to the private model and print them. Expected: byte-equal output, catalog digest `ab7c5836…`, prediction
   digest `4953f192457d5b2cadd75387abbf6818ab862659e22cea0bd48b6f5dd705bbab`, 24 of 24 pins, the fixture table's values.
   Check: `cmp` exit 0 and the printed values, quoted in the tick. The model is private, so this is no run-check. After:
-  001. Refs: SC-R03G2203-004, SC-R03G2203-007. — Verified 2026-12-26: model exit 0, `cmp` silent (byte-equal), catalog digest ab7c5836…, prediction digest 4953f192…, pins equal 24 of 24. The tasks fixtures were printed by the private fixtures.py: search 3 accepted with slide and turn, search 0 strays; attempts 1 gives slot 2 accepted and slot 3 strays; seed+1 strays, then accepted with fingerprint 86c144c1…; standard seed 5e06b152….
+  001. Refs: SC-R03G2203-004, SC-R03G2203-007. — Verified 2026-12-26: model exit 0, `cmp` silent (byte-equal), catalog
+  digest ab7c5836…, prediction digest 4953f192…, pins equal 24 of 24. The tasks fixtures were printed by the private
+  fixtures.py: search 3 accepted with slide and turn, search 0 strays; attempts 1 gives slot 2 accepted and slot 3
+  strays; seed+1 strays, then accepted with fingerprint 86c144c1…; standard seed 5e06b152….
 - [X] T-R03G2203-005 (Lead) Freeze the names. In `<clone>` (a copy of `Packages` outside the repository), compile stubs
   of `contracts/compiler.md` with one test file per agent, then write `<scratch>/moire-names.md` from the contract: its
   public names, its two internal blocks (type-checked at analyze) and the owners of the test types: `ProofRange` (5
   cases), `modelDigest` and `pinnedDigest` in `MoireObservatoryCurriculumTests.swift`, `OracleRange` (12) in
   `MoireObservatoryOracleTests.swift`, `RecompileRange` (5) in `MoireObservatoryRecompileTests.swift`; the probe and
   pin-set files read the digests from there. Expected: the stubs build and every shared helper accepts the closures.
-  Check: `swift build --build-tests` exit 0 in `<clone>`, read by the lead. After: 001. Refs: FR-R03G2203-012. — Verified 2026-12-26: the stubs of the contract compile (`swift build --build-tests` exit 0 in the clone, log read by the lead).
+  Check: `swift build --build-tests` exit 0 in `<clone>`, read by the lead. After: 001. Refs: FR-R03G2203-012. —
+  Verified 2026-12-26: the stubs of the contract compile (`swift build --build-tests` exit 0 in the clone, log read by
+  the lead).
 
 **Checkpoint**: baselines recorded, model equal, names frozen. Agents A … H may start together.
 
@@ -183,7 +193,8 @@ CPU per band 4 case and 10.2, 10.6, 6.7, 11.3 and 9.4 s per band 5 case; T-R03G2
   attempts 0 and 10,001, a note of 81 characters and an empty one, search 10,000. Two bad fields report the first. The
   error's reason code is `r3-g22.curriculum`. Expected: they fail against the stubs. Check: the failing names from
   `<clone>`, then pass in `build` and `host-core`. After: 005. Refs: FR-R03G2203-003, FR-R03G2203-012, US5-AC1,
-  SC-R03G2203-007. — Verified 2026-12-26: `host-core-r3` exit 0 (175 tests in 14 suites); the named tests of `MoireObservatoryCompilerTests` are among them.
+  SC-R03G2203-007. — Verified 2026-12-26: `host-core-r3` exit 0 (175 tests in 14 suites); the named tests of
+  `MoireObservatoryCompilerTests` are among them.
 - [X] T-R03G2203-007 [P] (agent A) `MO/Core/MoireObservatoryCurriculum.swift`, part 1: `MoireObservatoryIdea`,
   `MoireObservatoryBandShape`, `MoireObservatoryRecipe`, `MoireObservatoryCurriculumManifest` checked through
   `CurriculumManifestCheck.validate`, `MoireObservatoryCurriculumEntry`, `MoireObservatoryCurriculum` and
@@ -193,18 +204,21 @@ CPU per band 4 case and 10.2, 10.6, 6.7, 11.3 and 9.4 s per band 5 case; T-R03G2
   within 1 … 40; slack 0 … 10 and moves.upperBound + slack ≤ 40; attempts 1 … 10,000; ideas non-empty; note 1 … 80;
   search 0 … 9,999; id a slug of 1 … 64. Expected: the tests of 006 pass once 008 is in. Check: `build` compiles it;
   `documented-api` finds every declaration documented. After: 005. Refs: FR-R03G2203-001, FR-R03G2203-003,
-  FR-R03G2203-012. — Verified 2026-12-26: `host-core-r3` exit 0 (175 tests in 14 suites) on the installed source; the tests written for it before the install pass.
+  FR-R03G2203-012. — Verified 2026-12-26: `host-core-r3` exit 0 (175 tests in 14 suites) on the installed source; the
+  tests written for it before the install pass.
 - [X] T-R03G2203-008 [P] (agent B) `MO/Core/MoireObservatoryCurriculum+Authored.swift`: `standard` with the seed, the
   five shapes of the band table and the ten recipes in order with search 20, 19, 0, 6, 4, 7, 263, 0, 6, 7 and the
   notes of data-model.md §Authored, copied verbatim (the longest has 63 characters). `try!` only here, behind 006's
   test. Expected: the manifest builds and equals the table. Check: 006's standard-manifest case. After: 005. Refs:
-  FR-R03G2203-002, FR-R03G2203-003, FR-R03G2203-008. — Verified 2026-12-26: `host-core-r3` exit 0 (175 tests in 14 suites) on the installed source; the tests written for it before the install pass.
+  FR-R03G2203-002, FR-R03G2203-003, FR-R03G2203-008. — Verified 2026-12-26: `host-core-r3` exit 0 (175 tests in 14
+  suites) on the installed source; the tests written for it before the install pass.
 - [X] T-R03G2203-009 (Lead) Prepare the resource in the working tree only: `resources:
   [.copy("Resources/MoireObservatoryCurriculum.json")]` in target `MoireObservatoryCore` of `PKG/Package.swift` (lines
   146 … 149 at tasks time; found by name), and the file holding `{}`. Without it SwiftPM generates no `Bundle.module`.
   Neither is committed before 048. Expected: a one-line diff in that target. Check: `git diff --
   Packages/ExperiencesRound03/Package.swift`; `build` compiles it. After: 001 and the window rule. Refs:
-  FR-R03G2203-010. — Verified 2026-12-26: `build` exit 0 with the `resources:` line and the `{}` file; the real resource replaced it at `resource-write`.
+  FR-R03G2203-010. — Verified 2026-12-26: `build` exit 0 with the `resources:` line and the `{}` file; the real resource
+  replaced it at `resource-write`.
 
 ## Phase 3: US1 — A complete, ordered catalog of 100 skies (P1, the MVP)
 
@@ -216,7 +230,8 @@ per band. Two test tasks of US3 and US5 stand here because the compiler parts th
   every period and sky; the five first drafts of §Fixtures with every field, reason and draw count; the anchor lit by
   every layer; allowance = hidden stars − targets; veils only among dark points and at most min(2, most forbidden); a
   draw taken even when its range holds one value. Expected: they fail against the stubs. Check: failing names from
-  `<clone>`; pass in `host-core`. After: 006. Refs: FR-R03G2203-004, edge cases E1, E3, E4. — Verified 2026-12-26: `host-core-r3` exit 0 (175 tests in 14 suites); the named tests of `MoireObservatoryCompilerTests` are among them.
+  `<clone>`; pass in `host-core`. After: 006. Refs: FR-R03G2203-004, edge cases E1, E3, E4. — Verified 2026-12-26:
+  `host-core-r3` exit 0 (175 tests in 14 suites); the named tests of `MoireObservatoryCompilerTests` are among them.
 - [X] T-R03G2203-011 [P] [US1] (agent D) Failing repair and start tests, same file: `revealing` equals the settings of
   the solver's certificate on a carrier level, for the first 50 attempts of each band; the repair takes the separator
   leaving the fewest revealing settings, targets before forbidden points, then the lowest row-major point; a lock only
@@ -224,35 +239,44 @@ per band. Two test tasks of US3 and US5 stand here because the compiler parts th
   `ambiguous` in bands 1 and 2 without a separator and after 16 rounds; the start from `CurriculumDraw.start` (half
   width 1, 32 tries) never equals the target, never reveals and lies in the band's moves; `outOfBand` when no try
   fits. Expected: fail against the stubs. Check: failing names from `<clone>`; pass in `host-core`. After: 010. Refs:
-  FR-R03G2203-004, edge cases E2, E4, E5, E8. — Verified 2026-12-26: `host-core-r3` exit 0 (175 tests in 14 suites); the named tests of `MoireObservatoryCompilerTests` are among them.
+  FR-R03G2203-004, edge cases E2, E4, E5, E8. — Verified 2026-12-26: `host-core-r3` exit 0 (175 tests in 14 suites); the
+  named tests of `MoireObservatoryCompilerTests` are among them.
 - [X] T-R03G2203-012 [US1] (agent C) `MO/Core/MoireObservatoryCompiler.swift`, part 1: constants (`maxRepairs` 16,
   `startTries` 32, `halfWidth` 1, `mostVeils` 2, `workBudget` 40,000), `unaliasedRotations(period:)`, `Draft` and
   `draft(shape:random:)` in the draw order of research D3: width, height, a period per layer, the pre-lock
   combination, a rotation per layer, anchor x then y, offsets without a draw, `strays` or `sparse`, target count,
   targets, veil count, veils. Expected: 010 passes. Check: 010's cases in `<clone>`, retested in `host-core`. After:
-  007, 010. Refs: FR-R03G2203-002, FR-R03G2203-004. — Verified 2026-12-26: `host-core-r3` exit 0 (175 tests in 14 suites) on the installed source; the tests written for it before the install pass.
+  007, 010. Refs: FR-R03G2203-002, FR-R03G2203-004. — Verified 2026-12-26: `host-core-r3` exit 0 (175 tests in 14
+  suites) on the installed source; the tests written for it before the install pass.
 - [X] T-R03G2203-013 [US1] (agent C) Part 2: `revealing` over a `Draft` (free layers ascending, first slowest, at most
   512 products of `UInt64` masks; the public form over a level calls it), `repaired` through `CurriculumRepair.repaired`
   with `CurriculumDraw.competitor`, `started` through `CurriculumDraw.start` over [rotation, offset, …] with sizes [8,
   p, …], its `solves` closure being membership in `revealing` of the repaired draft (no level can hold the hidden
-  start). Expected: 011 passes. Check: 011's cases, retested in `host-core`. After: 011, 012. Refs: FR-R03G2203-004. — Verified 2026-12-26: `host-core-r3` exit 0 (175 tests in 14 suites) on the installed source; the tests written for it before the install pass.
+  start). Expected: 011 passes. Check: 011's cases, retested in `host-core`. After: 011, 012. Refs: FR-R03G2203-004. —
+  Verified 2026-12-26: `host-core-r3` exit 0 (175 tests in 14 suites) on the installed source; the tests written for it
+  before the install pass.
 - [X] T-R03G2203-014 [P] [US3] (agent D) Failing acceptance and duplicate tests in
   `MoireObservatoryCompilerTests.swift`: counterexamples 1, 2 and 3 as in §Fixtures, slack 3 accepted; the key equal
   under all eight symmetries and under a relabeling of the layers, on mo-061 and on mo-081 (12 × 10, one locked layer);
   both mo-061 copies `duplicate` with band index 3, `untaught` with 2, `outOfBand` under band 3's shape; the same copy
   alone accepted; a level that repeats only the "mo-key" fingerprint refused `duplicate`. mo-061 and mo-081 come from
   their recipes, not from the resource. Expected: fail against the stubs. Check: failing names from `<clone>`; pass in
-  `host-core`. After: 011. Refs: FR-R03G2203-005, FR-R03G2203-007, SC-R03G2203-003, SC-R03G2203-007, edge cases E6, E7. — Verified 2026-12-26: `host-core-r3` exit 0 (175 tests in 14 suites); the named tests of `MoireObservatoryCompilerTests` are among them.
+  `host-core`. After: 011. Refs: FR-R03G2203-005, FR-R03G2203-007, SC-R03G2203-003, SC-R03G2203-007, edge cases E6, E7.
+  — Verified 2026-12-26: `host-core-r3` exit 0 (175 tests in 14 suites); the named tests of
+  `MoireObservatoryCompilerTests` are among them.
 - [X] T-R03G2203-015 [US1] (agent C) Part 3: `geometryKey` (eight `GridSymmetry` images, sorted `[p, locked, r′, o′]`
   entries, free layers `[p, 0, 0, 0]`, least fingerprint), `ideas(_:witness:)`, `accept` through
   `MoireObservatorySolver.solve` and `CurriculumAcceptance.accept` (largest budget 40, replay `verify`), `finish` in
   the order pre-check (`outOfBand`), accept, ideas (`untaught`), duplicate (`duplicate`). Expected: 014 passes. Check:
-  014's cases, retested in `host-core`. After: 013, 014. Refs: FR-R03G2203-005, FR-R03G2203-007, FR-R03G2203-008. — Verified 2026-12-26: `host-core-r3` exit 0 (175 tests in 14 suites) on the installed source; the tests written for it before the install pass.
+  014's cases, retested in `host-core`. After: 013, 014. Refs: FR-R03G2203-005, FR-R03G2203-007, FR-R03G2203-008. —
+  Verified 2026-12-26: `host-core-r3` exit 0 (175 tests in 14 suites) on the installed source; the tests written for it
+  before the install pass.
 - [X] T-R03G2203-016 [P] [US5] (agent D) Failing compile-refusal tests in `MoireObservatoryCompilerTests.swift`: recipe
   0 with search 3 gives `recipe(index: 0, reason: "idea")`, with search 0 `recipe(index: 0, reason: "strays")`; the
   unfillable band gives exactly `exhausted(band: 0, level: 3, rejections: ["strays": 1])` and no catalog. Expected: fail
   against the stubs. Check: failing names from `<clone>`; pass in `host-core`. After: 014. Refs: FR-R03G2203-008,
-  FR-R03G2203-009, FR-R03G2203-012, US5-AC2, SC-R03G2203-007. — Verified 2026-12-26: `host-core-r3` exit 0 (175 tests in 14 suites); the named tests of `MoireObservatoryCompilerTests` are among them.
+  FR-R03G2203-009, FR-R03G2203-012, US5-AC2, SC-R03G2203-007. — Verified 2026-12-26: `host-core-r3` exit 0 (175 tests in
+  14 suites); the named tests of `MoireObservatoryCompilerTests` are among them.
 - [X] T-R03G2203-017 [US1] (agent C) Part 4: `candidate`, `checkAuthored` (the rejection's own reason, or "idea"),
   `compile` with its `onBand` form, `compileBand`, `compileDetailed`, `compileSlot`, `placed`, `seenKeys` over
   `CurriculumBandAssembly.assemble`, `joinBands` and `CurriculumBandFiller.fillOne`. Level seed `derive(S, 20·band +
@@ -261,7 +285,9 @@ per band. Two test tasks of US3 and US5 stand here because the compiler parts th
   `LevelVarietyPlanner.planCurriculum`: scope "r03-g22"; palettes dusk, aurora, nebula, ember, deepfield; fringeGlow 0.8
   … 1.2, shimmer 0.85 … 1.15, driftPace 0.9 … 1.1. World = index / 10 + 1, tier = world. Expected: 016 passes; attempts
   65, 117, 131, 138, 585 per band. Check: `resource-write` prints them. After: 015, 008, 016. Refs: FR-R03G2203-001,
-  FR-R03G2203-002, FR-R03G2203-005, FR-R03G2203-009, FR-R03G2203-011, FR-R03G2203-012. — Verified 2026-12-26: `host-core-r3` exit 0 (175 tests in 14 suites) on the installed source; the tests written for it before the install pass.
+  FR-R03G2203-002, FR-R03G2203-005, FR-R03G2203-009, FR-R03G2203-011, FR-R03G2203-012. — Verified 2026-12-26:
+  `host-core-r3` exit 0 (175 tests in 14 suites) on the installed source; the tests written for it before the install
+  pass.
 - [X] T-R03G2203-018 [P] [US1] (agent E) Catalog tests in `MO/CoreTests/MoireObservatoryCurriculumTests.swift`: 100
   entries, 20 per band, ids `mo-001` … `mo-100`; every level within its band shape and at most three free layers, each
   of period 3 or more; generated moves never decrease; medians over 20 levels 2, 3, 4, 5, 6 (`PROBE
@@ -269,7 +295,8 @@ per band. Two test tasks of US3 and US5 stand here because the compiler parts th
   witness verifies; world and tier 1 … 10, ten each; palette and variety equal to the planner's. Expected: fail on the
   `{}` bootstrap, pass on the resource. Check: `host-core` lists the cases as passed. After: 005. Refs:
   FR-R03G2203-001, FR-R03G2203-003, FR-R03G2203-005, FR-R03G2203-011, US1-AC1, US1-AC2, SC-R03G2203-001,
-  SC-R03G2203-006. — Verified 2026-12-26: `host-core-r3` exit 0 (175 tests in 14 suites); the named tests of `MoireObservatoryCurriculumTests` are among them (`pin`: 17 tests).
+  SC-R03G2203-006. — Verified 2026-12-26: `host-core-r3` exit 0 (175 tests in 14 suites); the named tests of
+  `MoireObservatoryCurriculumTests` are among them (`pin`: 17 tests).
 - [X] T-R03G2203-019 [P] [US1] (agent G) `MO/CoreTests/MoireObservatoryProbeTests.swift`, probe part: CI mode 100
   attempts per band, full mode 1,000 under `VC_PROBE_FULL=1`, seeds `derive(0x2203 ^ (band + 1), k)` with the 0-based
   band and an empty seen set. Full mode asserts research D8: accepted 275, 164, 146, 75, 38; rejections ambiguous 462,
@@ -277,12 +304,14 @@ per band. Two test tasks of US3 and US5 stand here because the compiler parts th
   strays 145; ambiguous 496, outOfBand 3, sparse 463; moves, repair rounds and locks as the model. CI mode asserts
   accepted 27, 14, 12, 9, 3 and the rejections of the contract's §Fixtures. Prints the lines of plan §Probe lines; a
   test checks that a line has every promised field. Expected: both modes equal the model. Check: `probe-full` and
-  `probe`. After: 005. Refs: FR-R03G2203-004, FR-R03G2203-009. — Verified 2026-12-26: `probe-full` and `probe` exit 0, 3 tests each; the asserted counts of all five bands equal the model.
+  `probe`. After: 005. Refs: FR-R03G2203-004, FR-R03G2203-009. — Verified 2026-12-26: `probe-full` and `probe` exit 0, 3
+  tests each; the asserted counts of all five bands equal the model.
 - [X] T-R03G2203-020 [US1] (agent G) `writeCurriculum`, same file: returns at once without `VC_WRITE_CURRICULUM=1`; with
   it compiles the standard manifest through `compile(_:onBand:)` (attempts = 18 + the band's rejections), writes the
   resource and prints `PROBE compile`, `PROBE curriculum-digest`, `PROBE curriculum-model-digest equal|differ`, `PROBE
   resource-bytes` and `PROBE curriculum-line` for each entry. The target path comes from `#filePath` in the test, never
-  from `Core`. Expected: a no-op in every normal run. Check: `resource-write`. After: 019. Refs: FR-R03G2203-010. — Verified 2026-12-26: `resource-write` exit 0, digest equal to the model.
+  from `Core`. Expected: a no-op in every normal run. Check: `resource-write`. After: 019. Refs: FR-R03G2203-010. —
+  Verified 2026-12-26: `resource-write` exit 0, digest equal to the model.
 
 ## Phase 4: US2 — The same catalog everywhere (P1)
 
@@ -295,7 +324,8 @@ per band. Two test tasks of US3 and US5 stand here because the compiler parts th
   <moveCount> <target line>"; stored bytes canonical with one final LF and equal after decode and encode; variety
   outside the digest; band 1 compiled twice gives equal bytes; the seed+1 fixture through `compileSlot` with an empty
   seen set. Expected: pass on the resource. Check: `host-core`, then `pin`. After: 005. Refs: FR-R03G2203-002,
-  FR-R03G2203-010, US2-AC1, US2-AC2, SC-R03G2203-004. — Verified 2026-12-26: `host-core-r3` exit 0 (175 tests in 14 suites); the named tests of `MoireObservatoryCurriculumTests` are among them (`pin`: 17 tests).
+  FR-R03G2203-010, US2-AC1, US2-AC2, SC-R03G2203-004. — Verified 2026-12-26: `host-core-r3` exit 0 (175 tests in 14
+  suites); the named tests of `MoireObservatoryCurriculumTests` are among them (`pin`: 17 tests).
 - [X] T-R03G2203-022 [P] [US2] (agent E) `MO/CoreTests/MoireObservatoryCurriculumPinSetTests.swift`: one test; the pin
   is not "RECORD", has 64 lowercase hex digits and equals `modelDigest`. Expected: fails before the pin, passes after.
   Check: `pin-set`. After: 021. Refs: FR-R03G2203-010, SC-R03G2203-004. — Verified 2026-12-26: `pin-set` exit 0, 1 test.
@@ -305,12 +335,15 @@ per band. Two test tasks of US3 and US5 stand here because the compiler parts th
   position), moves the recompiled entry to the stored index through `placed`, checks its recipes, compares canonical
   bytes with the resource and prints `PROBE recompile`. A second test proves that the table covers every slot of every
   band exactly once. Expected: 100 of 100 entries equal. Check: `recompile-measure`, `host-core`. After: 005. Refs:
-  FR-R03G2203-002, FR-R03G2203-010, US2-AC1, SC-R03G2203-004. — Verified 2026-12-26: `recompile-measure` exit 0; 100 entries equal, the longest case 1.87 s, so one case per band stands.
+  FR-R03G2203-002, FR-R03G2203-010, US2-AC1, SC-R03G2203-004. — Verified 2026-12-26: `recompile-measure` exit 0; 100
+  entries equal, the longest case 1.87 s, so one case per band stands.
 - [X] T-R03G2203-024 [US2] (agent A) `MoireObservatoryCurriculum.swift`, part 2: `digest`, `encoded()` through
   `CurriculumDocument.encoded(using: CanonicalJSON.encoder)`, `resourceBytes()` through
   `CurriculumText.resourceData(bundle: .module, name:)`, and `load()` = `resourceBytes()` then `decode`. A missing
   resource throws `.resource`. A stored target line is accepted only when its setting's `MoireSetting.line` equals it.
-  Expected: 021's round trip passes. Check: `host-core`. After: 007. Refs: FR-R03G2203-010, US2-AC2. — Verified 2026-12-26: `host-core-r3` exit 0 (175 tests in 14 suites) on the installed source; the tests written for it before the install pass.
+  Expected: 021's round trip passes. Check: `host-core`. After: 007. Refs: FR-R03G2203-010, US2-AC2. — Verified
+  2026-12-26: `host-core-r3` exit 0 (175 tests in 14 suites) on the installed source; the tests written for it before
+  the install pass.
 
 ## Phase 5: US3 — Each sky is unique, reachable, proven and fair (P1)
 
@@ -322,13 +355,15 @@ oracles.
   `verifyCertificate` gives 1; `verify` holds; `revealing` counts 1; work at most 281. A second test: 100 distinct
   keys and 100 distinct "mo-key" fingerprints. Expected: 100 of 100. Check: `host-core` lists five passed cases.
   After: 005. Refs: FR-R03G2203-005, FR-R03G2203-006, FR-R03G2203-007, US3-AC1, SC-R03G2203-001, SC-R03G2203-002,
-  SC-R03G2203-003. — Verified 2026-12-26: `host-core-r3` exit 0 (175 tests in 14 suites); the named tests of `MoireObservatoryCurriculumTests` are among them (`pin`: 17 tests).
+  SC-R03G2203-003. — Verified 2026-12-26: `host-core-r3` exit 0 (175 tests in 14 suites); the named tests of
+  `MoireObservatoryCurriculumTests` are among them (`pin`: 17 tests).
 - [X] T-R03G2203-026 [P] [US3] (agent F) `PlainBits` in `MO/CoreTests/MoireObservatoryOracleTests.swift`: lit masks
   from the plain rule (a·x + b·y + o ≡ 0 mod p, with the ring written out in the test), count over every setting of
   the free layers, breadth-first distance over single-dial edits. It calls no compiler, solver or sky code. Its own
   tests compare it with the committed fixed levels and with `IndependentSky`. Expected: equal on every fixture. Check:
   `host-core`; a search of the type's body finds no `MoireObservatorySky`, `Solver` or `Compiler`. After: 005. Refs:
-  FR-R03G2203-006. — Verified 2026-12-26: `oracle-measure` exit 0, 7 tests with 22 oracle cases and 30 tampers (the agent had split the planned 12 ranges to stay under 10 s).
+  FR-R03G2203-006. — Verified 2026-12-26: `oracle-measure` exit 0, 7 tests with 22 oracle cases and 30 tampers (the
+  agent had split the planned 12 ranges to stay under 10 s).
 - [X] T-R03G2203-027 [US3] (agent F) `plainOraclesAndCertifyAgree(range:)`, same file, over the 12 `OracleRange` cases
   (band-order positions): `PlainBits` count 1 with the stored target and depth = moves; `IndependentSky.allSettings`
   count and `reachable` depth on the 40 levels of at most 1,024 settings; `IndependentSky.judgement` equal to
@@ -337,10 +372,13 @@ oracles.
   100,000 nodes: `valid`, one solved state, shortest = moves, one level at a time. Prints `PROBE oracle-seconds` and
   `PROBE oracle-explored-max` (model 145, 2,344, 1,024, 49,360, 76,800). A test proves that the table covers 100
   levels once and that exactly 40 are small. Expected: 100 of 100. Check: `oracle-measure`, `host-core`. After: 026.
-  Refs: FR-R03G2203-006, US3-AC2, US3-AC3, SC-R03G2203-002. — Verified 2026-12-26: `oracle-measure` exit 0, 7 tests with 22 oracle cases and 30 tampers (the agent had split the planned 12 ranges to stay under 10 s).
+  Refs: FR-R03G2203-006, US3-AC2, US3-AC3, SC-R03G2203-002. — Verified 2026-12-26: `oracle-measure` exit 0, 7 tests with
+  22 oracle cases and 30 tampers (the agent had split the planned 12 ranges to stay under 10 s).
 - [X] T-R03G2203-028 [US3] (Lead) Read agent C's and agent F's files side by side before installation. Expected: no
   shared formula source: the test ring and residue rule are written out, and no oracle calls `revealing`. Check: the
-  notes in the tick; no run-check. After: 017, 027. Refs: FR-R03G2203-006. — Verified 2026-12-26: both files read. The plain ring and residue rule are written out in the test; no count or depth calls `revealing`, the solver or the compiler. Only the tamper of S12 reads the compiler's key, and says so.
+  notes in the tick; no run-check. After: 017, 027. Refs: FR-R03G2203-006. — Verified 2026-12-26: both files read. The
+  plain ring and residue rule are written out in the test; no count or depth calls `revealing`, the solver or the
+  compiler. Only the tamper of S12 reads the compiler's key, and says so.
 
 ## Phase 6: US4 — An authored teaching sequence (P2)
 
@@ -351,11 +389,16 @@ oracles.
   lacks the second; position 1 uses the second; no other entry has a tag or note; moves 1, 2, 3, 3, 4, 4, 5, 5, 6, 6
   and the sky sizes of data-model.md §Authored; no entry uses an idea of a later band; ideas used by turn 96, slide
   92, trio 80, veil 59, lock 40, stray 34, wide 40, fine 38, quartet 20, cluster 2 levels. Expected: pass on the
-  resource. Check: `host-core`. After: 005. Refs: FR-R03G2203-008, US4-AC1, US4-AC2, SC-R03G2203-005. — Verified 2026-12-26: `host-core-r3` exit 0 (175 tests in 14 suites); the named tests of `MoireObservatoryCurriculumTests` are among them (`pin`: 17 tests).
+  resource. Check: `host-core`. After: 005. Refs: FR-R03G2203-008, US4-AC1, US4-AC2, SC-R03G2203-005. — Verified
+  2026-12-26: `host-core-r3` exit 0 (175 tests in 14 suites); the named tests of `MoireObservatoryCurriculumTests` are
+  among them (`pin`: 17 tests).
 - [X] T-R03G2203-030 [US4] (Lead) Read the ten notes against their levels before `resource-write`: each is true of its
   sky, targets, forbidden points, allowance and moves, and is plain English of at most 80 characters. A rewording goes
   through agent B's file only and before 036. Expected: ten confirmed notes. Check: the list in the tick; the digest
-  does not cover notes, the byte comparison does. After: 008, 004. Refs: FR-R03G2203-008. — Verified 2026-12-26: all ten notes read against their levels: turn and slide moves only as named, three and four lattices, the veiled point, the locked lattice, the allowance of 2, 9 × 9 after at most 8 wide, periods 6, 5, 5 and eight marked stars. The longest has 63 characters.
+  does not cover notes, the byte comparison does. After: 008, 004. Refs: FR-R03G2203-008. — Verified 2026-12-26: all ten
+  notes read against their levels: turn and slide moves only as named, three and four lattices, the veiled point, the
+  locked lattice, the allowance of 2, 9 × 9 after at most 8 wide, periods 6, 5, 5 and eight marked stars. The longest
+  has 63 characters.
 
 ## Phase 7: US5 — Refusals and reports (P2)
 
@@ -367,7 +410,9 @@ oracles.
   solve of the mirrored level, or an earlier check would refuse it. Every tamper but the two of S13 carries a digest
   recomputed from its own tree. Each asserts its stated error: schema 0 and 2 `schema(0)`, `schema(2)`; S13 `digest`;
   all others `resource`. The table and its count (30) are checked, and the untouched tree decodes. Expected: 30 of 30
-  refused. Check: `oracle-measure`, `host-core`. After: 027. Refs: FR-R03G2203-010, US5-AC3, SC-R03G2203-007. — Verified 2026-12-26: `oracle-measure` exit 0, 7 tests with 22 oracle cases and 30 tampers (the agent had split the planned 12 ranges to stay under 10 s).
+  refused. Check: `oracle-measure`, `host-core`. After: 027. Refs: FR-R03G2203-010, US5-AC3, SC-R03G2203-007. — Verified
+  2026-12-26: `oracle-measure` exit 0, 7 tests with 22 oracle cases and 30 tampers (the agent had split the planned 12
+  ranges to stay under 10 s).
 - [X] T-R03G2203-032 [US5] (agent A) `MoireObservatoryCurriculum.swift`, part 3: `decode` with S1 … S13 in order:
   schema; id; 100 entries; 20 per band; ids in place; level decodes; not flagged; target a board that reveals; witness
   legal and ending at the target; move count; budget not below the moves; known idea; contrast the first breaking edit;
@@ -375,17 +420,20 @@ oracles.
   Garden's `witness(_:)` does); authored flag, idea and note exactly at positions 0 and 1; keys and fingerprints
   distinct; digest. No solve. `idea` is read as text. Each entry's key is computed once; the keys were the largest part
   of the scratch decoder's 0.11 s (0.07 s). Expected: 031 passes. Check: `host-core`; `load-measure`. After: 024, 031.
-  Refs: FR-R03G2203-010, FR-R03G2203-012, US5-AC3, SC-R03G2203-009. — Verified 2026-12-26: `host-core-r3` exit 0 (175 tests in 14 suites) on the installed source; the tests written for it before the install pass.
+  Refs: FR-R03G2203-010, FR-R03G2203-012, US5-AC3, SC-R03G2203-009. — Verified 2026-12-26: `host-core-r3` exit 0 (175
+  tests in 14 suites) on the installed source; the tests written for it before the install pass.
 
 ## Phase 8: Install, measure, resource and pin (lead)
 
 - [X] T-R03G2203-033 (Lead) Install the nine drafted files. Scan each: LF, line length, the source rules of
   §Conventions, no "RECORD" but the digest pin, only frozen names. From here the lead is the only writer. Expected:
   `git status --short` adds only the nine files, the bootstrap and the `Package.swift` line. Check: the scan output in
-  the tick. After: 006 … 032. Refs: FR-R03G2203-012. — Verified 2026-12-26: nine files installed; 0 lines over 120 characters, no absolute path, no address, "RECORD" only in the digest pin.
+  the tick. After: 006 … 032. Refs: FR-R03G2203-012. — Verified 2026-12-26: nine files installed; 0 lines over 120
+  characters, no absolute path, no address, "RECORD" only in the digest pin.
 - [X] T-R03G2203-034 (Lead) Build. Expected: "Build complete!", no new warning in `MO`. Check: run-check `build` =
   `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests`. After: 033, 009. Refs:
-  FR-R03G2203-012. — Verified 2026-12-26: `build` exit 0, no warning in Moiré Observatory. The tree also held R03-G23-03's nine files.
+  FR-R03G2203-012. — Verified 2026-12-26: `build` exit 0, no warning in Moiré Observatory. The tree also held
+  R03-G23-03's nine files.
 - [X] T-R03G2203-035 (Lead) Full probe. Expected: the per-band counts of 019 equal the model; a non-zero test count. A
   difference is traced draw by draw from the first draft on. Check: run-check `probe-full` = `env VC_PROBE_FULL=1
   timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryProbeTests`. After: 034.
@@ -394,47 +442,59 @@ oracles.
   curriculum-model-digest equal`, attempts 65, 117, 131, 138, 585, 100 `curriculum-line` lines, bytes and seconds
   noted. The next build copies the file. Check: run-check `resource-write` = `env VC_WRITE_CURRICULUM=1 timeout 540
   swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryProbeTests/writeCurriculum`. After:
-  035, 030. Refs: FR-R03G2203-001, FR-R03G2203-010, US1-AC1. — Verified 2026-12-26: `resource-write` exit 0, 1 test; attempts 65, 117, 131, 138, 585 and every rejection count equal; 100 lines; 78,929 bytes; 2.6 s.
+  035, 030. Refs: FR-R03G2203-001, FR-R03G2203-010, US1-AC1. — Verified 2026-12-26: `resource-write` exit 0, 1 test;
+  attempts 65, 117, 131, 138, 585 and every rejection count equal; 100 lines; 78,929 bytes; 2.6 s.
 - [X] T-R03G2203-037 [US2] (Lead) Measure `load()`, alone. Read `PROBE load seconds` of `loadTimeIsPrinted` (agent E,
   021). Expected: 1 test executed and at most 1.0 s, quoted in the tick; exit 0 alone does not prove the budget.
   Check: run-check `load-measure` = `timeout 540 swift test --package-path Packages/ExperiencesRound03 --no-parallel
-  --filter MoireObservatoryCurriculumTests/loadTimeIsPrinted`. After: 036. Refs: FR-R03G2203-010, SC-R03G2203-009. — Verified 2026-12-26: `load-measure` exit 0, 1 test: 0.102 s (limit 1.0 s).
+  --filter MoireObservatoryCurriculumTests/loadTimeIsPrinted`. After: 036. Refs: FR-R03G2203-010, SC-R03G2203-009. —
+  Verified 2026-12-26: `load-measure` exit 0, 1 test: 0.102 s (limit 1.0 s).
 - [X] T-R03G2203-038 [US2] (Lead) Only if 037 prints more than 1.0 s: first `sample` the run and remove waste in the key
   and mask code, then measure again. If still above, move only the geometry key of S12 into the host test
   `storedKeysAreDistinct` over all 100 stored entries; `decode` keeps the "mo-key" comparison (equal levels, without a
   hash if that is cheaper), the contrast (one judgement a level) and `verify`. Then `decode` refuses 29 tampers and that
   test the mirrored mo-061, by name, as FR-010 says. Expected: `load-measure-r2` at most 1.0 s and 30 of 30 tampers
   refused. Otherwise ticked "not needed" with the measured value. Check: run-check `load-measure-r2`, same argv as 037.
-  After: 037. Refs: FR-R03G2203-010, SC-R03G2203-009, SC-R03G2203-007. — Verified 2026-12-26: not needed, `load-measure` printed 0.102 s.
+  After: 037. Refs: FR-R03G2203-010, SC-R03G2203-009, SC-R03G2203-007. — Verified 2026-12-26: not needed, `load-measure`
+  printed 0.102 s.
 - [X] T-R03G2203-039 [US2] (Lead) Measure the recompiles. Expected: 100 entries equal; each `PROBE recompile` case at
   most 10 s serial. A longer case is split by slots, then `recompile-measure-r2`. Check: run-check `recompile-measure`
   = `timeout 540 swift test --package-path Packages/ExperiencesRound03 --no-parallel --filter
-  MoireObservatoryRecompileTests`. After: 036, 038. Refs: FR-R03G2203-002, SC-R03G2203-004. — Verified 2026-12-26: `recompile-measure` exit 0; 100 entries equal; the five cases took 0.18, 0.43, 0.28, 0.49 and 1.87 s.
+  MoireObservatoryRecompileTests`. After: 036, 038. Refs: FR-R03G2203-002, SC-R03G2203-004. — Verified 2026-12-26:
+  `recompile-measure` exit 0; 100 entries equal; the five cases took 0.18, 0.43, 0.28, 0.49 and 1.87 s.
 - [X] T-R03G2203-040 [US3] (Lead) Measure the oracles. Expected: 12 range cases and 30 tampers pass, explored maxima
   equal the model, each case at most 10 s serial. A longer range is split by positions, then `oracle-measure-r2`.
   Check: run-check `oracle-measure` = `timeout 540 swift test --package-path Packages/ExperiencesRound03 --no-parallel
-  --filter MoireObservatoryOracleTests`. After: 036, 038. Refs: FR-R03G2203-006, SC-R03G2203-002, SC-R03G2203-007. — Verified 2026-12-26: `oracle-measure` exit 0; explored maxima 145, 2,344, 1,024, 49,360 and 76,800 equal the model; the longest printed case took 7.6 s.
+  --filter MoireObservatoryOracleTests`. After: 036, 038. Refs: FR-R03G2203-006, SC-R03G2203-002, SC-R03G2203-007. —
+  Verified 2026-12-26: `oracle-measure` exit 0; explored maxima 145, 2,344, 1,024, 49,360 and 76,800 equal the model;
+  the longest printed case took 7.6 s.
 - [X] T-R03G2203-041 (Lead) CI-mode probe. Expected: the CI counts of 019, `writeCurriculum` a no-op, the resource
   unchanged. Check: run-check `probe` = `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
-  MoireObservatoryProbeTests`. After: 039, 040. Refs: FR-R03G2203-009. — Verified 2026-12-26: `probe` exit 0, 3 tests; the resource did not change.
+  MoireObservatoryProbeTests`. After: 039, 040. Refs: FR-R03G2203-009. — Verified 2026-12-26: `probe` exit 0, 3 tests;
+  the resource did not change.
 - [X] T-R03G2203-042 [US2] (Lead) First RECORD run. Expected: exit 0, 13 suites (8 old, 5 new), at least 118 tests, no
   case over 30 s, the digest printed. Check: run-check `host-core` = `timeout 540 swift test --package-path
   Packages/ExperiencesRound03 --filter MoireObservatoryCoreTests --skip MoireObservatoryCurriculumPinSetTests`. After:
-  041. Refs: all requirements (the RECORD run; 046 is the proof). — Verified 2026-12-26: `host-core` exit 0, 174 tests in 13 suites in 27.7 s.
+  041. Refs: all requirements (the RECORD run; 046 is the proof). — Verified 2026-12-26: `host-core` exit 0, 174 tests
+  in 13 suites in 27.7 s.
 - [X] T-R03G2203-043 [US2] (Lead) Second RECORD run on the same tree. Expected: the same test count and digest as 042,
   equal to `modelDigest`. If not equal, no pin is written. Check: run-check `host-core-r2`, same argv as 042. After:
-  042. Refs: FR-R03G2203-010, SC-R03G2203-004. — Verified 2026-12-26: `host-core-r2` exit 0, 174 tests in 13 suites; the same digest ab7c5836…, equal to the model.
+  042. Refs: FR-R03G2203-010, SC-R03G2203-004. — Verified 2026-12-26: `host-core-r2` exit 0, 174 tests in 13 suites; the
+  same digest ab7c5836…, equal to the model.
 - [X] T-R03G2203-044 [US2] (Lead) Pin. Write the digest printed by 042 and 043 into `pinnedDigest`; read its cases.
   Expected: the suite passes with a non-zero test count. Check: run-check `pin` = `timeout 540 swift test
   --package-path Packages/ExperiencesRound03 --filter MoireObservatoryCurriculumTests`. After: 043. Refs:
-  FR-R03G2203-010, US2-AC2. — Verified 2026-12-26: `pin` exit 0, 17 tests; the printed digest was written into `pinnedDigest`.
+  FR-R03G2203-010, US2-AC2. — Verified 2026-12-26: `pin` exit 0, 17 tests; the printed digest was written into
+  `pinnedDigest`.
 - [X] T-R03G2203-045 [US2] (Lead) Pin set. Expected: "Test run with 1 test in 1 suite passed". Check: run-check
   `pin-set` = `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
-  MoireObservatoryCurriculumPinSetTests`. After: 044. Refs: SC-R03G2203-004. — Verified 2026-12-26: `pin-set` exit 0, 1 test in 1 suite.
+  MoireObservatoryCurriculumPinSetTests`. After: 044. Refs: SC-R03G2203-004. — Verified 2026-12-26: `pin-set` exit 0, 1
+  test in 1 suite.
 - [X] T-R03G2203-046 (Lead) The whole target on the sealing tree. Expected: 14 suites; one test more than 042; the 117
   old tests and their pins unchanged (`git diff --stat` shows no R03-G22-01/02 file). Check: run-check `host-core-r3`
   = `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryCoreTests`. After:
-  045. Refs: SC-R03G2203-001 … SC-R03G2203-008. — Verified 2026-12-26: `host-core-r3` exit 0, 175 tests in 14 suites; no file of R03-G22-01 or -02 changed.
+  045. Refs: SC-R03G2203-001 … SC-R03G2203-008. — Verified 2026-12-26: `host-core-r3` exit 0, 175 tests in 14 suites; no
+  file of R03-G22-01 or -02 changed.
 - [ ] T-R03G2203-047 (Lead) Static checks and neighbours, five run-checks. Expected: `documented-decls` = `python3
   scripts/check_public_api.py --packages Packages/ExperiencesRound03/MoireObservatory --baseline
   .build/r03g2203-mo-api.txt --update` prints 146 + N and undocumented 0; `documented-api` = `python3
@@ -505,10 +565,10 @@ oracles.
   gate record says "CI read deferred" with the run id and no claim of success, and the read is done later. A failure
   is fixed before the next gate. Check: run-check `ci-read` = `gh run view <run id> --json
   conclusion,headSha,status,workflowName`, or the deferral sentence. After: 055. Refs: SC-R03G2203-008.
-- [ ] T-R03G2203-058 (Lead) Reconcile the documents with the source: contract, data model, quickstart and plan take
+- [X] T-R03G2203-058 (Lead) Reconcile the documents with the source: contract, data model, quickstart and plan take
   the installed names, signatures, ranges and counts; every FR, SC, scenario, edge case and tamper has a passing test.
   Expected: no open difference. Check: the difference list in the tick; `docs-r2` if a file changed. After: 056. Refs:
-  all.
+  all. — Verified 2026-12-26: eight documents reconciled with the installed code (A25 … A41); the open values name their checks.
 - [ ] T-R03G2203-059 (Lead) Converge: invoke the converge skill; implement what it appends through the implement
   skill; repeat until a run appends nothing. A code change repeats `host-core-r4` onwards, `pin-set-rN` and, if a
   shipped or test file changed, `core-27-x-r2`. Expected: the last run appends no task. Check: its result, quoted.
@@ -755,3 +815,108 @@ run-checks stay; only row 20 (`core-27-x`) has a new argv. "Scratch" below means
 - **P14. An unknown idea tag.** If the stored entry types `idea` as the enum, the tag fails while parsing, before S1.
   The error is the same `resource`, but the order of the spec is lost. Proposed: store it as text, as Phase Garden
   does.
+
+## Reconcile amendments (2026-12-26)
+
+Made for T-R03G2203-053 (the table of plan §Measured against predicted) and T-R03G2203-058 from the installed sources
+and the run-check records. No box, "Verified" line or checklist marker was changed. Open checks read "after <check>".
+
+- **A25 (installed surface).** Every public name, signature and constant of the contract is installed as written. The
+  contract is marked installed, with the count: 146 declarations before, 221 after (+75), 0 undocumented
+  (`documented-decls`). Further internal members are listed there; `StoredContrast` and `StoredEntry` are also
+  `Sendable`, `checkAuthored` is `@discardableResult`.
+- **A26 (`standard`).** The contract and T-008 allow `try!`; the installed `standard` uses `do`/`catch` with a
+  `preconditionFailure`. Contract corrected.
+- **A27 (manifest field).** Spec §Input schema named the manifest's shapes `bands`; the field is `shapes`, and
+  `authored` holds the recipes.
+- **A28 (oracle ranges).** 22 `OracleRange` cases are installed, not the 12 of T-005, T-027, T-040 and A10: agent F
+  split bands 4 and 5 after a scratch case took 13.2 s. `oracle-measure`: longest 7.634 s; bands 4 and 5 together 84.3
+  s. T-040's split did not fire. Plan, research D6 and contract say so.
+- **A29 (memory bound).** With 19 cases in bands 4 and 5 the plan's 1.2 GB for nine cases becomes at most 2.5 GB
+  (19 × 130 MB, if all ran at once). Arithmetic only.
+- **A30 (order proof of the tampers).** Since most refusals share `resource`, the tests also walk the documented order
+  on the altered tree (`CheckOrder`): its first failure must be the tamper's check. Two tests go beyond T-031:
+  `storedTreeReencodesAndPassesEveryCheck` and `earlierRefusalsWinAndFurtherFieldsAreChecked`. The log has 29 `PROBE
+  tamper` lines, because the file cut in half has no tree to walk; all 30 cases pass.
+- **A31 (measured values).** The plan table, research §Measurements at implement and quickstart §Measured values are
+  filled from the logs. Digest, attempts, rejections, medians and explored maxima equal the model. The most settings
+  (76,800) stay a model value: no log prints them. The resource has 78,929 bytes, inside the estimate.
+- **A32 (load).** `load-measure` printed 0.102 s, so T-038's fallback is unused and `decode` refuses all 30 tampers.
+- **A33 (parallel times).** The longest oracle case printed 21.827 s (`host-core-r2`), under the 30 s rule. The lines
+  "passed after 31.653 seconds" (22 cases) and "29.525 seconds" (`revealingEqualsTheSolverCertificate`, 5 cases) count
+  from the first case; no log gives single times for the second.
+- **A34 (sealing tree).** §Conventions wants only this gate's paths under `Packages/ExperiencesRound03` before
+  `host-core-r3` and `pin-set`. T-034 records R03-G23-03's nine uncommitted files in the tree at `build`; they were
+  committed at 19:58 (`7498771c0`), after both runs. They belong to another target that the filter does not run. The
+  export of HEAD for `core-27-x` is the clean-tree run.
+- **A35 (order of commits).** The curriculum commit `d8ea3ce4c` was made before T-047 was complete: `type-check-scan`
+  and `round03-curricula` have no record. The README row and testing entry (`aaf1f2d97`) came before the evidence
+  commit. Still to run: these two, `core-27-x`, `ci-mirror-g`, `script-tests-a` … `-c`, `docs`, `autocreator`,
+  `ci-read`, `catalog`.
+- **A36 (probe lines).** Bands are printed 0-based. `oracle-explored-max` also names its range, `compile` ends with the
+  model's counts, and the `tamper` lines are new. Plan §Probe lines follows.
+- **A37 (line references).** `MoireObservatoryCore` is at `Package.swift:153-157`, Phase Garden's resource line at :168.
+  The cited lines of VisualCore and of R03-G22-01/02 still hold.
+- **A38 (T-051, group c).** No `ci-mirror-c` runs under this gate. `R03-G20-04.ci-mirror-c-r2` ran the group c filter
+  that `5063511ad` left (without Time-Lock Labyrinth, with Phase Garden and Moire Observatory) after this gate's
+  curriculum commit: exit 0, 454.537 s, Moire Observatory "Test run with 175 tests in 14 suites passed". That is above
+  432 s (noted) and 4.5 s below 459 s, so the rule of T-051 did not fire. The filter in row 21 is out of date.
+- **A39 (T-052, group g).** The lead moved both games all the same, before either gains more suites: `1769e6c06`, its
+  own commit with a dated comment, puts `PhaseGarden|MoireObservatory` into the new group g (ci.yml:343-344) and
+  leaves `PhasePrism|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|WavefrontWeaver` in group c (ci.yml:316).
+  This replaces three rules: the move at 459 s, group e first (it now holds `PendulumTimeglass|TimeLockLabyrinth`,
+  290.6 s in `R03-G20-04.ci-mirror-e`), and "Each gate moves only its own game" with "Phase Garden is never moved
+  here" (§Shared files). Rows 22 … 24 are not run. In their place stands a 32nd name, `ci-mirror-g` = `timeout 540
+  swift test --package-path Packages/ExperiencesRound03 --filter 'PhaseGarden|MoireObservatory'` (T-052). Group g's
+  seconds: after ci-mirror-g. Group c's new filter is not mirrored; it is the measured one without two games. The
+  commit was made before group g was measured. Each of the 57 test targets matches exactly one group filter.
+- **A40 (decoder order).** `decode` checks S2, then S3 … S5 on all rows, then S6 to the authored tag entry by entry,
+  then S12 and S13. So a later S6 fault is found after an earlier entry's S11 or contrast fault. Only `resource` is
+  reported in either case. Data-model §Decoder says so.
+- **A41 (wording).** "Proposed", "estimate" and "expected" are dropped in spec, plan, contracts and research where the
+  thing exists or was measured; spec §Proposed files is now §Files.
+
+### Carry-forward to X-R03-G22
+
+Run `MoireObservatoryCoreTests` on iOS 26.5: 175 tests and the pinned digest `ab7c5836…`. Until then no document
+states an iOS 26.5 result for this curriculum.
+
+### Proof of the requirements
+
+`host-core-r3` (175 tests in 14 suites, exit 0) ran every host test named here.
+
+| Requirement | Proving test or check |
+|---|---|
+| FR-R03G2203-001 | `catalogHoldsOneHundredLevelsInBandOrder`; `resource-write` |
+| FR-R03G2203-002 | `firstBandCompilesTwiceToTheSameBytes`, `anotherSeedGivesAnotherLevel`, `rangeRecompilesByteForByte`; no clock, system random or file input: read in the source |
+| FR-R03G2203-003 | `standardManifestEqualsTheTables`, `shapeFieldsAreRefusedByName`, `boundaryShapesAreAccepted`, `levelsFitTheirBandShapes` |
+| FR-R03G2203-004 | `firstDraftsEqualTheModel`, `draftsFollowTheDrawOrder`, `oneValuedRangesStillDraw`, `repairStepsEqualTheModel`, `startsFollowTheSharedDraw`, `probe`; `probe-full` |
+| FR-R03G2203-005 | `theCounterexamplesAreRefused`, `acceptanceReachesItsGuards`, `witnessesVerifyAndEditEachChangedDialOnce`, `rangeIsUniqueAndProven` |
+| FR-R03G2203-006 | `rangeIsUniqueAndProven`, `plainOraclesAndCertifyAgree`, `plainBitsEqualsTheReferenceOnTheFixedLevels`; `PlainBits` calls no game code: read in the source (T-028) |
+| FR-R03G2203-007 | `storedKeysAreDistinct`, `geometryKeyIgnoresSymmetryAndLayerOrder`, `geometryKeyReadsTheSkyAndNotTheStart`, `aRepeatedKeyOrFingerprintAloneIsADuplicate` |
+| FR-R03G2203-008 | `authoredLevelsOpenEachBand`, `ideasAreTaughtBeforeUse`, `authoredRecipesEqualTheModel`, `aRefusedRecipeStopsTheCompile` |
+| FR-R03G2203-009 | `anUnfillableBandIsExhausted`, `shapeFieldsAreRefusedByName` (attempts) |
+| FR-R03G2203-010 | `digestIsPrintedAndCompared`, `digestIsRebuiltFromTheLines`, `storedBytesAreCanonical`, `digestIsPinnedToTheModel`, `rangeRecompilesByteForByte`, `tamperIsRefused`; `load-measure` |
+| FR-R03G2203-011 | `varietyEqualsThePlan`, `varietyIsOutsideTheDigest`, `catalogHoldsOneHundredLevelsInBandOrder` (world, tier) |
+| FR-R03G2203-012 | `manifestFieldsAreRefused`, `theFirstBadFieldIsReported`, `recipeFieldsAreRefusedByName`, `slotsOutsideTheBandAreRefused`; shared helpers: read in the source; `documented-api` |
+| SC-R03G2203-001 | `catalogHoldsOneHundredLevelsInBandOrder`, `witnessesVerifyAndEditEachChangedDialOnce` |
+| SC-R03G2203-002 | `rangeIsUniqueAndProven`, `plainOraclesAndCertifyAgree`, `rangesCoverTheCatalogOnce`; `oracle-measure` |
+| SC-R03G2203-003 | `storedKeysAreDistinct`, `copiesOfTheWideLevelAreRefused` |
+| SC-R03G2203-004 | host: `digestIsPrintedAndCompared`, `digestIsPinnedToTheModel`, `rangeRecompilesByteForByte`; iOS 27.2 after core-27-x; iOS 26.5 after X-R03-G22 |
+| SC-R03G2203-005 | `authoredLevelsOpenEachBand`, `ideasAreTaughtBeforeUse` |
+| SC-R03G2203-006 | `movesRiseWithinAndAcrossBands` |
+| SC-R03G2203-007 | the refusal tests of FR-012, `anUnfillableBandIsExhausted`, `theCounterexamplesAreRefused`, `tamperIsRefused` (30 of 30) |
+| SC-R03G2203-008 | old pins: `host-core-r3`, and `d8ea3ce4c` changes no R03-G22-01/02 file; `api-baseline`; group time after ci-mirror-g |
+| SC-R03G2203-009 | `load-measure`: 0.102 s |
+| US1 1, 2 | `catalogHoldsOneHundredLevelsInBandOrder`; `movesRiseWithinAndAcrossBands` |
+| US2 1, 2 | `firstBandCompilesTwiceToTheSameBytes`, `rangeRecompilesByteForByte`; `digestIsPrintedAndCompared` (iOS 27.2 after core-27-x) |
+| US3 1, 2, 3 | `rangeIsUniqueAndProven`; `plainOraclesAndCertifyAgree` (scenarios 2 and 3) |
+| US4 1, 2 | `authoredLevelsOpenEachBand`; `ideasAreTaughtBeforeUse` |
+| US5 1, 2, 3 | `theFirstBadFieldIsReported`; `anUnfillableBandIsExhausted`; `tamperIsRefused` |
+| E1 | `unaliasedRotationsEqualPlainLitSets` |
+| E2, E8 | `repairStepsEqualTheModel` |
+| E3 | `draftsFollowTheDrawOrder`, `firstDraftsEqualTheModel`, `probe` |
+| E4 | `bandsWithoutSeparatorsAreNeverRepaired`, `draftsFollowTheDrawOrder` |
+| E5 | `startsFollowTheSharedDraw`, `aStartThatNeverFitsIsOutOfBand` |
+| E6 | `theCounterexamplesAreRefused` |
+| E7 | `copiesOfTheWideLevelAreRefused`, `geometryKeyIgnoresSymmetryAndLayerOrder` |

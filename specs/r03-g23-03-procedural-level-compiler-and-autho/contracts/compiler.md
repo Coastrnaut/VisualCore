@@ -1,4 +1,4 @@
-# Contract: `AuroraGeodeCompiler` (proposed)
+# Contract: `AuroraGeodeCompiler` (installed 2026-12-26, commit `7498771c0`)
 
 A caseless public enum in `AuroraGeode/Core/AuroraGeodeCompiler.swift`. Pure functions; no clock, system random source,
 file or solver-independent judgement.
@@ -116,6 +116,11 @@ extension AuroraGeodeCompiler {
 }
 ```
 
+Internal names of the installed file beyond this block: the constants `carrierID` ("ag-shell"), `trekSteps` 4,
+`trioSources` 3 and `wideSide` 8, `factorial(_:)`, `maskBit(facet:band:)`, `fans(_:x:y:)` (the eight fan masks of a
+point), `isOnePlacement(_:witness:wanted:)` and `placement(of:in:)`. The order rule of the repair, `separator`, and the
+compass map, `compassImages`, are private.
+
 - The public `compile`, `compileBand`, `compileSlot` and `accept` call the internal forms with empty closures. The
   compiler reads no clock: the write path and the tests take times in their own `observe` closure.
 - **Figures of a band.** Attempts = the sum of `attempt` + 1 over the `filled` events of slots 2 … 19; solves and work
@@ -197,8 +202,9 @@ the variety of `LevelVarietyPlanner.planCurriculum` (scope "r03-g23") are set. A
 
 ## Fixtures
 
-Values of the lead's model, computed with the unchanged model (tasks and analyze, 2026-12-26). They are predictions; the
-Swift values are the evidence. `S` is the standard seed, k an attempt, "slot" a band position, bands count from 1.
+Values of the lead's model, computed with the unchanged model (tasks and analyze, 2026-12-26). The installed tests
+assert them and pass (`host-core-r3`, `probe-full`). `S` is the standard seed, k an attempt, "slot" a band position,
+bands count from 1.
 
 | Fixture | Data | Expected |
 |---|---|---|
@@ -235,7 +241,9 @@ attempts per band, one case per band:
 | 5 | accepted 1; ambiguous 78, outOfBand 21 |
 
 Full mode (`VC_PROBE_FULL=1`) runs 1,000 attempts per band in the ten `ProbeRange` cases below, because whole bands 3, 4
-and 5 pass 10 s serial (19.3, 10.6 and 11.5 s in a scratch run). Seconds are that run's (debug, serial, loaded machine):
+and 5 pass 10 s serial (19.3, 10.6 and 11.5 s in a scratch run). Seconds are that run's (debug, serial, loaded machine);
+the installed probe prints no seconds per case, so they are not measured on the installed code. All ten counts were
+reproduced (`probe-full`):
 
 | Case | Band | Attempts | Expected | Seconds |
 |---|---|---|---|---|
@@ -261,14 +269,24 @@ The counter's and the repair's tests, counterexamples 2a and 2b among them, are 
 |---|---|
 | `carrierExistsExactlyWhenEverySideIsLeft` | widths and heights 4 … 10, 21,412 cut sets with a carrier |
 | `draftFollowsTheDrawOrder` | the five first drafts of §Fixtures: every field and the number of draws |
-| `imagesPreserveSolving` | eight images of three catalog-like levels keep `aurora` = targets for the mapped target |
+| `imagesPreserveSolving` | eight images of ag-041, ag-062 and ag-081 keep `aurora` = targets for the mapped target |
 | `mirroredAndRelabeledCopiesAreRefused` | ag-062 through `finish`: `duplicate` at band index 3, `untaught` at 2 |
 | `counterexample3a`, `counterexample3b`, `counterexample3c` | the spec's three cases with their stated numbers |
 | `committedFixturesFollowThePlacementRule` | fx-small accepted as one placement, cx-detour 3 placements |
 | `unfillableBandNamesItsCounts` | attempts 1 → `exhausted` with the counts of §Fixtures |
+| `constantsAreTheContracts`, `rebuiltChangesOnlyIdAndBudget`, `aSolvingStartIsAnInvalidLevel` | the fixed values; id and budget only; `keyLevel` refuses a solving start |
+| `aDraftWithoutASideIsRefusedAsShape` | 14 of the first 100 probe attempts of band index 3, six draws each |
+| `theFirstDraftOfBandFourWalksToItsStart` | sources 1 and 2 locked (one of them by the repair), 5 draws of the walk, start `2.3/0,2.4/3,1.3/4`, lower bound 2 |
+| `acceptanceChecksUniquenessMovesAndBudget` | `ambiguous`, `outOfBand`, `overBudget`, a stranded and an unsolvable level both `unsolvable` |
+| `recipesGiveTheStatedLevels` | ag-062 and ag-081 from their recipes |
+| `keysAreEqualUnderEverySymmetryAndRelabeling`, `keysTellLevelsApart` | 48 images each of ag-062 and ag-081 with one key and one goal; other starts, locks and levels differ |
+| `lowerBoundTakesTheBestRelabeling`, `ideasFollowTheirConditions`, `introductionsAreTheShapesNewIdeas` | swapped sources; each idea on one level and off another (14 levels); bands of the ideas |
+| `aThirdLevelOfOneGoalIsRefused`, `bandReportsItsFiguresAndRefusals` | `repeatGoal` after `duplicate`; the compile of band indices 0 and 1 with its figures and the six refusals of §Fixtures |
+| `badRecipesAreRefused`, `bandsAndSlotsOutsideTheirRangeAreRefused` | recipe 0 at search 7 and 0; bands −1 and 5, slots −1, 0, 1 and 20 |
+| `rangesCoverEverySlotOnce` (recompile suite) | the 8 ranges hold each of the 100 slots once and 110 solves |
 | `recompileMatchesTheResource(range)` | 8 ranges; whole-entry bytes; every `SolveRecord` agrees; the case's number of solves |
 
-The bytes are compared on the host and on iOS 27.2 alike, as in Phase Garden's suites.
+The bytes are compared on the host (`recompile-measure`, `host-core-r3`) and on iOS 27.2 (after core-27) alike.
 
 Each recompile case asserts its number of solves (accepted slots plus refused solves) as a model literal: 25, 21, 24,
 20 for bands 1 … 4 and 7, 5, 5, 3 for the four ranges of band 5, 110 in all. No sum over cases is taken, since

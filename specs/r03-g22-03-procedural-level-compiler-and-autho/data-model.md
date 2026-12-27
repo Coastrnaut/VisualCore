@@ -1,7 +1,8 @@
 # Data model: R03-G22-03 — Moire Observatory curriculum
 
 Values are immutable `Sendable` structs (contracts/compiler.md). Integers decide every level; the variety record is
-the only floating-point data. Model values from the plan model (research D0 … D12).
+the only floating-point data. Model values from the plan model (research D0 … D12). Installed as described (reconciled
+2026-12-26, `d8ea3ce4c`); the installed code reproduces the model's catalog digest (`resource-write`).
 
 ## Band shapes (standard manifest; plan A4)
 
@@ -77,27 +78,30 @@ equals the image of its lit set.
 
 ## Decoder (S1 … S13; contracts/catalog-resource.md)
 
-Not a catalog document → `resource`; S1 schema ≠ 1 → `schema(n)`; then each `resource`: S2 id ≠ "moire-observatory"; S3
-entries ≠ 100; S4 a band without 20 entries or an entry whose band ≠ index / 20; S5 an index out of place or a level id
-≠ `mo-NNN`; S6 a level that does not decode (`MoireObservatoryLevel.decode`, any R03-G22-01 refusal); S7 a flagged level
-(`certifiedImpossible`); S8 a target that is not a board (`MoireObservatoryPuzzle.isBoard`,
-`MoireObservatorySolver.swift:293`) or does not reveal (`physicalJudge`); S9 a witness whose replay from the start does
-not reach the target (`PuzzleReplay.replayed` over `MoireObservatoryPuzzle`, which refuses an illegal edit); S10 a move
-count ≠ the witness length; S11 a budget below the move count; then, per entry as Phase Garden, an unknown idea, a
-contrast other than the first breaking edit and its judgement, or a witness that does not `verify` (its `changedEntries`
-recomputed as the number of dials in which the target differs from the start, so a padded witness is refused), an
-`authored` flag other than (index mod 20 < 2) or an idea and note not present exactly when authored; S12 a geometry key
-or "mo-key" fingerprint (recomputed, internal `seenKeys(of:)`) shared by two entries; S13 the recomputed digest ≠ the
-stored one → `digest`. No solve runs at load: the contrast is the first edit of `MoireObservatorySky.moves` from the
-target that does not reveal (at most 48 judgements, on the model's levels at most a few),
-`MoireObservatoryReplay.verify` replays the stored edits without searching, and the key is 8 images with one image dial
-per locked layer. Budget: `load()` over all 100 entries at most 1.0 s on the host in a debug build, measured by
-`load-measure`. A scratch decoder in this order took about 0.11 s of CPU (analyze, debug, loaded machine): S12 0.07 s,
-`verify` 0.02 s, the contrast 0.003 s. Above 1.0 s only the geometry key of S12 moves, into the host test
-`storedKeysAreDistinct` over the stored entries. The decoder then still refuses two entries whose levels are equal once
-rebuilt with id "mo-key" and budget 40, and keeps every other check, so it refuses 29 of the 30 tampers; the mirrored
-copy of mo-061 is the one that test catches. Not re-checked at load: uniqueness, ideas, tags, notes, band order, world,
-tier, variety, attempts, repairs and rejections (host tests prove them).
+As installed, S3 … S5 run over all rows first, S6 to the authored tag entry by entry, then S12 and S13.
+
+Not a catalog document → `resource`; S1 schema ≠ 1 → `schema(n)`; then each `resource`: S2 id ≠ "moire-observatory";
+S3 entries ≠ 100; S4 a band without 20 entries or an entry whose band ≠ index / 20; S5 an index out of place or a
+level id ≠ `mo-NNN`; S6 a level that does not decode (`MoireObservatoryLevel.decode`, any R03-G22-01 refusal); S7 a
+flagged level (`certifiedImpossible`); S8 a target that is not a board (`MoireObservatoryPuzzle.isBoard`,
+`MoireObservatorySolver.swift:293`) or does not reveal (`physicalJudge`); S9 a witness whose replay from the start
+does not reach the target (`PuzzleReplay.replayed` over `MoireObservatoryPuzzle`, which refuses an illegal edit); S10
+a move count ≠ the witness length; S11 a budget below the move count; then, per entry as Phase Garden, an unknown
+idea, a contrast other than the first breaking edit and its judgement, or a witness that does not `verify` (its
+`changedEntries` recomputed as the number of dials in which the target differs from the start, so a padded witness is
+refused), an `authored` flag other than (index mod 20 < 2) or an idea and note not present exactly when authored; S12
+a geometry key or "mo-key" fingerprint (recomputed, internal `seenKeys(of:)`) shared by two entries; S13 the
+recomputed digest ≠ the stored one → `digest`. No solve runs at load: the contrast is the first edit of
+`MoireObservatorySky.moves` from the target that does not reveal (at most 48 judgements, on the model's levels at most
+a few), `MoireObservatoryReplay.verify` replays the stored edits without searching, and the key is 8 images with one
+image dial per locked layer. Budget: `load()` over all 100 entries at most 1.0 s on the host in a debug build,
+measured by `load-measure`: 0.102 s, so the fallback below is not used. A scratch decoder in this order took about
+0.11 s of CPU (analyze, debug, loaded machine): S12 0.07 s, `verify` 0.02 s, the contrast 0.003 s. Above 1.0 s only
+the geometry key of S12 moves, into the host test `storedKeysAreDistinct` over the stored entries. The decoder then
+still refuses two entries whose levels are equal once rebuilt with id "mo-key" and budget 40, and keeps every other
+check, so it refuses 29 of the 30 tampers; the mirrored copy of mo-061 is the one that test catches. Not re-checked at
+load: uniqueness, ideas, tags, notes, band order, world, tier, variety, attempts, repairs and rejections (host tests
+prove them).
 
 ## Tampers (30; at least one per refusal)
 

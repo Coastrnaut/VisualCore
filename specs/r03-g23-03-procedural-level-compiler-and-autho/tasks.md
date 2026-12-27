@@ -116,27 +116,36 @@ the authored levels in spec §Authored levels. No value is repeated here. T-R03G
   hunks noted), the `pgrep` of §Conventions. Apply the rulings of the analyze step to `SPEC/` first. If
   `.specify/feature.json` names another gate, the Spec Kit prerequisite script needs `SPECIFY_FEATURE_DIRECTORY` set
   to this gate's directory. Expected: no test run of the lead active; HEAD and every foreign path written into the
-  tick. Check: the printed output; no run-check. After: none. Refs: archived prompt. — Verified 2026-12-26: HEAD ba4aba9e2, one commit ahead of origin/main; foreign paths in the tree: Color Vaults and Phase Garden sources, `Package.swift` (Phase Garden hunk), README.md and the documents of R03-G16-06 and R03-G21-04; one lead run (Phase Garden, no edits under Packages meanwhile) was active; the analyze rulings stand in ba4aba9e2.
+  tick. Check: the printed output; no run-check. After: none. Refs: archived prompt. — Verified 2026-12-26: HEAD
+  ba4aba9e2, one commit ahead of origin/main; foreign paths in the tree: Color Vaults and Phase Garden sources,
+  `Package.swift` (Phase Garden hunk), README.md and the documents of R03-G16-06 and R03-G21-04; one lead run (Phase
+  Garden, no edits under Packages meanwhile) was active; the analyze rulings stand in ba4aba9e2.
 - [X] T-R03G2303-002 (Lead) Base of the unchanged checks. Expected: exit 0 with no file listed (it did at tasks time).
   If R03-G24-03's or R03-G25-03's lift is committed first, only VisualCoreMath files of that gate may be listed: the
   tick names the commit and `baseline-head-r2` runs with that commit as base for the two VisualCore paths. The
   old tests are not run again on unchanged code: the record `R03-G23-02.host-core-r5` (110 tests in 9 suites) stands.
-  Check: run-check `baseline-head`. After: 001. Refs: SC-R03G2303-008. — Verified 2026-12-26: baseline-head exit 0, no file listed.
+  Check: run-check `baseline-head`. After: 001. Refs: SC-R03G2303-008. — Verified 2026-12-26: baseline-head exit 0, no
+  file listed.
 - [X] T-R03G2303-003 (Lead) Declaration baseline. Expected: "public declarations: 140; undocumented: 0". Check:
-  run-check `documented-decls-before`. After: 001. Refs: FR-R03G2303-012, SC-R03G2303-008. — Verified 2026-12-26: documented-decls-before exit 0, "public declarations: 140; undocumented: 0".
+  run-check `documented-decls-before`. After: 001. Refs: FR-R03G2303-012, SC-R03G2303-008. — Verified 2026-12-26:
+  documented-decls-before exit 0, "public declarations: 140; undocumented: 0".
 - [X] T-R03G2303-004 (Lead) Reproduce the model. Run the private `g2303` model with `python3 -B`, writing its output
   to `<scratch>`, never over a reference file, and compare with `cmp`. Print every row of §Fixtures that the output
   does not hold from a private script beside it. Expected: byte-equal output, catalog digest `264830f1…`, prediction
   digest `e26f3115799714682ebbeca51e489804cc0eecea4871f1de4edee6ffe0476d22`, `direct.py` 110 solver runs, the fixture
   tables' values. Check: `cmp` exit 0 and the printed values, quoted in the tick. The model is private, so this is no
-  run-check. After: 001. Refs: SC-R03G2303-004, SC-R03G2303-007. — Verified 2026-12-26: the model's output is byte-equal to the reference (`cmp` exit 0): catalog digest 264830f1…, prediction digest e26f3115…; `direct.py` run beside it, its last lines read.
+  run-check. After: 001. Refs: SC-R03G2303-004, SC-R03G2303-007. — Verified 2026-12-26: the model's output is byte-equal
+  to the reference (`cmp` exit 0): catalog digest 264830f1…, prediction digest e26f3115…; `direct.py` run beside it, its
+  last lines read.
 - [X] T-R03G2303-005 (Lead) Freeze the names. In `<clone>`, compile the Swift blocks of the three contracts with trivial
   bodies and real calls to the shared helpers, with one empty suite per test file, then copy them to
   `<scratch>/geode-names.md` with the homes of the test types: `ProbeRange` in the probe file, `RecompileRange` in the
   recompile file, `ProofRange` in the oracle file, `modelCatalogDigest`, `pinnedCatalogDigest` and the once-per-process
   `stored` catalog in the curriculum file. The analyze step type-checked the same blocks at `2f7b9db3f`; this repeats
   it at HEAD. Expected: the stubs build and every shared helper accepts the closures. Check: `swift build
-  --build-tests` exit 0 in `<clone>`, read by the lead. After: 001. Refs: FR-R03G2303-012. — Verified 2026-12-26: the contract stubs of both surfaces built with `--build-tests` in the agent's export (exit 0 read from its log file); the installed sources build in R03-G22-03's `build` record, which compiled both games.
+  --build-tests` exit 0 in `<clone>`, read by the lead. After: 001. Refs: FR-R03G2303-012. — Verified 2026-12-26: the
+  contract stubs of both surfaces built with `--build-tests` in the agent's export (exit 0 read from its log file); the
+  installed sources build in R03-G22-03's `build` record, which compiled both games.
 
 **Checkpoint**: base clean, model equal, names frozen. Agents A, B and C may start together.
 
@@ -152,7 +161,9 @@ the authored levels in spec §Authored levels. No value is repeated here. T-R03G
   outside a bound: an id of 65 characters, a name of 33, sides to 11, attempts 0 and 10,001, `moves.upperBound` +
   `slack` = 41, an empty note, search 10,000. Two bad fields report the first. The reason code is `r3-g23.curriculum`.
   Expected: they fail against the stubs. Check: the failing names from `<clone>`; pass in `host-core`. After: 005.
-  Refs: FR-R03G2303-003, FR-R03G2303-012, US5-AC1, SC-R03G2303-007. — Verified 2026-12-26: `host-core-r3` exit 0 (176 tests in 15 suites); the tests named here are among them. That they failed against the stubs was seen in the agents' scratch packages only.
+  Refs: FR-R03G2303-003, FR-R03G2303-012, US5-AC1, SC-R03G2303-007. — Verified 2026-12-26: `host-core-r3` exit 0 (176
+  tests in 15 suites); the tests named here are among them. That they failed against the stubs was seen in the agents'
+  scratch packages only.
 - [X] T-R03G2303-007 [P] (agent B) Failing stage tests in `AG/CoreTests/AuroraGeodeCompilerTests.swift`:
   `carrierExistsExactlyWhenEverySideIsLeft` (21,412 cut sets); `draftFollowsTheDrawOrder` (the five first drafts of
   §Fixtures with every field; draws counted by comparing the generator with a second one after that many `next()`
@@ -164,7 +175,9 @@ the authored levels in spec §Authored levels. No value is repeated here. T-R03G
   `counterRefusesThreeFreeSources` (three and four free sources); `repairLocksTheRuledSource` (counterexample 2b);
   `repairStopsAtTheMost` (counterexample 2a); the walked start of band 4's first draft. Expected: they fail against
   the stubs. Check: failing names from `<clone>`; `counter-solver`, then `host-core`. After: 005. Refs:
-  FR-R03G2303-004, FR-R03G2303-005, FR-R03G2303-007, SC-R03G2303-007, edge cases E1, E2, E6, E8. — Verified 2026-12-26: `host-core-r3` exit 0 (176 tests in 15 suites); the tests named here are among them. That they failed against the stubs was seen in the agents' scratch packages only.
+  FR-R03G2303-004, FR-R03G2303-005, FR-R03G2303-007, SC-R03G2303-007, edge cases E1, E2, E6, E8. — Verified 2026-12-26:
+  `host-core-r3` exit 0 (176 tests in 15 suites); the tests named here are among them. That they failed against the
+  stubs was seen in the agents' scratch packages only.
 - [X] T-R03G2303-008 [P] (agent A) `AG/Core/AuroraGeodeCurriculum.swift`, part 1: `AuroraGeodeIdea`,
   `AuroraGeodeBandShape`, `AuroraGeodeRecipe`, `AuroraGeodeCurriculumManifest` checked through
   `CurriculumManifestCheck.validate`, `AuroraGeodeCurriculumEntry`, `AuroraGeodeCurriculum` and
@@ -176,19 +189,22 @@ the authored levels in spec §Authored levels. No value is repeated here. T-R03G
   `ideas` "not empty"; recipes "band = index / 2 ("band"); position = index mod 2 ("position"); note 1 … 80 characters
   ("note"); search 0 … 9,999 ("search")"; `id` "slug of at most 64 characters". Expected: 006 passes once 009 is in.
   Check: `build` compiles it; `documented-decls` finds every declaration documented. After: 005. Refs:
-  FR-R03G2303-001, FR-R03G2303-003, FR-R03G2303-012. — Verified 2026-12-26: `host-core-r3` exit 0 (176 tests in 15 suites) on the installed source; the tests written for it pass.
+  FR-R03G2303-001, FR-R03G2303-003, FR-R03G2303-012. — Verified 2026-12-26: `host-core-r3` exit 0 (176 tests in 15
+  suites) on the installed source; the tests written for it pass.
 - [X] T-R03G2303-009 (agent A) `AG/Core/AuroraGeodeCurriculum+Authored.swift`: `standard` with the seed, the five
   shapes and the ten recipes in order with search 149, 3, 39, 7, 4, 66, 47, 100, 657, 3 and the notes of spec
   §Authored levels, copied verbatim (the longest has 72 characters). A `try!` only here, behind 006's test. Expected:
   the manifest builds and equals the table. Check: 006's standard-manifest case in `host-core`. After: 008. Refs:
-  FR-R03G2303-002, FR-R03G2303-003, FR-R03G2303-009. — Verified 2026-12-26: `host-core-r3` exit 0 (176 tests in 15 suites) on the installed source; the tests written for it pass.
+  FR-R03G2303-002, FR-R03G2303-003, FR-R03G2303-009. — Verified 2026-12-26: `host-core-r3` exit 0 (176 tests in 15
+  suites) on the installed source; the tests written for it pass.
 - [X] T-R03G2303-010 (agent A) `AG/Core/AuroraGeodeCompiler.swift`, part 1: `workBudget`
   (`AuroraGeodeSolver.defaultBudget`), `maxRepairs` 3; carrier, draft in the normative draw order of
   contracts/compiler.md, shell level, fan masks from the eight rays of a point, `placements(_:targets:)`, `repaired`
   through `CurriculumRepair.repaired` with `CurriculumDraw.competitor`, `started` through `PuzzleWalk.walk` and
   `PuzzleReplay.replayed`. Only the public `interior` and `exits` are read. Expected: 007 passes. Check: 007's cases in
   `<clone>`, retested in `counter-solver` and `host-core`. After: 007, 008. Refs: FR-R03G2303-002, FR-R03G2303-004,
-  FR-R03G2303-005. — Verified 2026-12-26: `host-core-r3` exit 0 (176 tests in 15 suites) on the installed source; the tests written for it pass.
+  FR-R03G2303-005. — Verified 2026-12-26: `host-core-r3` exit 0 (176 tests in 15 suites) on the installed source; the
+  tests written for it pass.
 - [X] T-R03G2303-011 (agent B) Failing acceptance tests, same file as 007: `counterexample3a`, `counterexample3b`,
   `counterexample3c` with their stated numbers; `committedFixturesFollowThePlacementRule`; `imagesPreserveSolving`;
   the geometry key and the goal key equal under all eight symmetries and every relabeling on ag-062 and on ag-081 (8 ×
@@ -198,18 +214,21 @@ the authored levels in spec §Authored levels. No value is repeated here. T-R03G
   `solutionCount` 2 with one free source. ag-062 and ag-081 come from their recipes, not from the resource. No key
   text is compared with a model value. Expected: fail against the stubs. Check: failing names from `<clone>`; pass in
   `host-core`. After: 007. Refs: FR-R03G2303-006, FR-R03G2303-008, FR-R03G2303-009, SC-R03G2303-007, edge cases E2,
-  E3, E4, E5. — Verified 2026-12-26: `host-core-r3` exit 0 (176 tests in 15 suites); the tests named here are among them. That they failed against the stubs was seen in the agents' scratch packages only.
+  E3, E4, E5. — Verified 2026-12-26: `host-core-r3` exit 0 (176 tests in 15 suites); the tests named here are among
+  them. That they failed against the stubs was seen in the agents' scratch packages only.
 - [X] T-R03G2303-012 (agent A) Compiler, part 2: `lowerBound`, `accept` through `AuroraGeodeSolver.solve` and
   `CurriculumAcceptance.accept` (largest budget 40; `stranded` maps to `unsolvable`; unique = f! solutions, each a
   relabeling of the hidden placement; replay on the level rebudgeted to moves + slack), `ideas`, `geometryKey` through
   `CanonicalJSON.leastFingerprint` over 8 · n! images, `goalKey`, and `finish` in the order `outOfBand`, acceptance,
   `untaught`, `duplicate`, `repeatGoal`. Expected: 011 passes. Check: 011's cases, retested in `host-core`. After: 010,
-  011. Refs: FR-R03G2303-006, FR-R03G2303-008, FR-R03G2303-009, FR-R03G2303-012. — Verified 2026-12-26: `host-core-r3` exit 0 (176 tests in 15 suites) on the installed source; the tests written for it pass.
+  011. Refs: FR-R03G2303-006, FR-R03G2303-008, FR-R03G2303-009, FR-R03G2303-012. — Verified 2026-12-26: `host-core-r3`
+  exit 0 (176 tests in 15 suites) on the installed source; the tests written for it pass.
 - [X] T-R03G2303-013 (Lead) Prepare the resource in the working tree only: `resources:
   [.copy("Resources/AuroraGeodeCurriculum.json")]` in target `AuroraGeodeCore` of `PKG/Package.swift` (found by name),
   and the file holding `{}` and one LF. Without it SwiftPM generates no `Bundle.module`. Neither is committed before
   048. Expected: a one-line change in that target. Check: `git diff -- Packages/ExperiencesRound03/Package.swift`;
-  `build` compiles it. After: 001 and the window rule. Refs: FR-R03G2303-011. — Verified 2026-12-26: `build` exit 0 with the `resources:` line and the `{}` file; `resource-write` then replaced the file.
+  `build` compiles it. After: 001 and the window rule. Refs: FR-R03G2303-011. — Verified 2026-12-26: `build` exit 0 with
+  the `resources:` line and the `{}` file; `resource-write` then replaced the file.
 
 **Checkpoint**: drafts, counter, acceptance and keys tested in the clones.
 
@@ -226,14 +245,18 @@ per band.
   2,482 (generated `attempt` + 1); rejection sums `ambiguous` 2,918, `duplicate` 1, `invalidLevel` 15, `outOfBand`
   951, `repeatGoal` 5, `shape` 112, `untaught` 4. Expected: fail on the `{}` bootstrap, pass on the resource. Check:
   `host-core` lists the cases as passed. After: 006. Refs: FR-R03G2303-001, FR-R03G2303-003, FR-R03G2303-010,
-  FR-R03G2303-011, US1-AC1, US1-AC2, SC-R03G2303-001, SC-R03G2303-006, SC-R03G2303-007. — Verified 2026-12-26: `host-core-r3` exit 0 (176 tests in 15 suites); the tests named here are among them. That they failed against the stubs was seen in the agents' scratch packages only.
+  FR-R03G2303-011, US1-AC1, US1-AC2, SC-R03G2303-001, SC-R03G2303-006, SC-R03G2303-007. — Verified 2026-12-26:
+  `host-core-r3` exit 0 (176 tests in 15 suites); the tests named here are among them. That they failed against the
+  stubs was seen in the agents' scratch packages only.
 - [X] T-R03G2303-015 [P] [US1] (agent B) `AG/CoreTests/AuroraGeodeProbeTests.swift`, probe part: CI mode 100 attempts
   per band, full mode 1,000 under `VC_PROBE_FULL=1` in the ten `ProbeRange` cases of §Fixtures (whole bands 3, 4 and 5
   pass 10 s serial), seeds `derive(0x2303 ^ band index, k)`, empty seen set and goals. Both modes assert the accepted
   counts and rejections of §Fixtures and that every reason is one of data-model.md §Rejection reasons. Prints the
   lines of plan §Probe lines; a test checks that a line has every promised field and that the ten cases cover 1,000
   attempts of each band once. Expected: both modes equal the model. Check: `probe-full` and `probe`. After: 005. Refs:
-  FR-R03G2303-004, FR-R03G2303-010, SC-R03G2303-007. — Verified 2026-12-26: `host-core-r3` exit 0 (176 tests in 15 suites); the tests named here are among them. That they failed against the stubs was seen in the agents' scratch packages only.
+  FR-R03G2303-004, FR-R03G2303-010, SC-R03G2303-007. — Verified 2026-12-26: `host-core-r3` exit 0 (176 tests in 15
+  suites); the tests named here are among them. That they failed against the stubs was seen in the agents' scratch
+  packages only.
 - [X] T-R03G2303-016 [US1] (agent A) Compiler, part 3: `candidate`, `checkAuthored` (the rejection's own reason, or
   "idea"), `compile`, `compileBand`, `compileSlot(_:band:slot:seen:goals:)`, `authoredSlots`, `placed` and the other
   internal forms of contracts/compiler.md with their `observe` closure, over `CurriculumBandAssembly.assemble`,
@@ -244,12 +267,14 @@ per band.
   facetSheen 0.85 … 1.15, shimmerPace 0.9 … 1.1. World = tier = index / 10 + 1. Every count, solve, filled slot and
   finished band reports its `Event`; no clock is read. Expected: the model's catalog. Check: `resource-write` prints
   `curriculum-model-digest equal`. After: 009, 012. Refs: FR-R03G2303-001, FR-R03G2303-002, FR-R03G2303-006,
-  FR-R03G2303-008, FR-R03G2303-010, FR-R03G2303-011, FR-R03G2303-012. — Verified 2026-12-26: `host-core-r3` exit 0 (176 tests in 15 suites) on the installed source; the tests written for it pass.
+  FR-R03G2303-008, FR-R03G2303-010, FR-R03G2303-011, FR-R03G2303-012. — Verified 2026-12-26: `host-core-r3` exit 0 (176
+  tests in 15 suites) on the installed source; the tests written for it pass.
 - [X] T-R03G2303-017 [US1] (agent B) Same file as 015: `writeCurriculum` returns at once without
   `VC_WRITE_CURRICULUM=1`; with it compiles the standard manifest, writes the resource beside the source found from
   `#filePath` (never printed) and prints the slot, compile, digest, model-digest and byte lines of plan §Probe lines.
   `compileTimeOfTheCatalog` prints seconds per band only under `VC_PROBE_FULL=1`. Expected: both are no-ops in every
-  normal run. Check: `resource-write`, `compile-time`, `probe`. After: 015. Refs: FR-R03G2303-011. — Verified 2026-12-26: `host-core-r3` exit 0 (176 tests in 15 suites) on the installed source; the tests written for it pass.
+  normal run. Check: `resource-write`, `compile-time`, `probe`. After: 015. Refs: FR-R03G2303-011. — Verified
+  2026-12-26: `host-core-r3` exit 0 (176 tests in 15 suites) on the installed source; the tests written for it pass.
 
 **Checkpoint**: the MVP is written; it is proven by 035.
 
@@ -259,7 +284,9 @@ per band.
 
 - [X] T-R03G2303-018 [P] [US2] (agent C) `AG/CoreTests/AuroraGeodeCurriculumPinSetTests.swift`: one test; the pin is
   not "RECORD", has 64 lowercase hex digits and equals `modelCatalogDigest`. Expected: fails before the pin, passes
-  after. Check: `pin-set`. After: 005. Refs: FR-R03G2303-011, SC-R03G2303-004. — Verified 2026-12-26: `host-core-r3` exit 0 (176 tests in 15 suites); the tests named here are among them. That they failed against the stubs was seen in the agents' scratch packages only.
+  after. Check: `pin-set`. After: 005. Refs: FR-R03G2303-011, SC-R03G2303-004. — Verified 2026-12-26: `host-core-r3`
+  exit 0 (176 tests in 15 suites); the tests named here are among them. That they failed against the stubs was seen in
+  the agents' scratch packages only.
 - [X] T-R03G2303-019 [P] [US2] (agent C) `AG/CoreTests/AuroraGeodeRecompileTests.swift`:
   `recompileMatchesTheResource(range)` over the 8 `RecompileRange` cases. Authored slots go through `authoredSlots`, a
   generated slot through `compileSlot` with the band's stored authored entries and stored generated entries of lower
@@ -269,7 +296,8 @@ per band.
   3) and, through the observer, placements · f! = `solutionCount` on every one. A second test proves that the table
   covers every slot of every band once. Prints `PROBE recompile`. Expected: 100 of 100 entries equal, 110 solves.
   Check: `recompile-measure`, `host-core`. After: 005. Refs: FR-R03G2303-002, FR-R03G2303-007, FR-R03G2303-011,
-  US2-AC1, SC-R03G2303-004, SC-R03G2303-007. — Verified 2026-12-26: `host-core-r3` exit 0 (176 tests in 15 suites); the tests named here are among them. That they failed against the stubs was seen in the agents' scratch packages only.
+  US2-AC1, SC-R03G2303-004, SC-R03G2303-007. — Verified 2026-12-26: `host-core-r3` exit 0 (176 tests in 15 suites); the
+  tests named here are among them. That they failed against the stubs was seen in the agents' scratch packages only.
 - [X] T-R03G2303-020 [P] [US2] (agent C) Digest and load tests in `AuroraGeodeCurriculumTests.swift`:
   `modelCatalogDigest` (the full `264830f1…` value) and `pinnedCatalogDigest` ("RECORD" at first); the non-failing
   helper prints both digest lines and compares once pinned; the digest rebuilt in the test from "aurora-geode" and the
@@ -277,13 +305,16 @@ per band.
   `encoded()` equals the resource bytes, one final LF; `loadTimeIsPrinted` calls `load()` once, prints `PROBE load` and
   asserts only the count; band index 0 compiled twice gives equal bytes; the seed + 1 fixture through `compileSlot`.
   Expected: pass on the resource. Check: `host-core`, then `pin`. After: 014. Refs: FR-R03G2303-002, FR-R03G2303-011,
-  US2-AC1, US2-AC2, SC-R03G2303-004, SC-R03G2303-009. — Verified 2026-12-26: `host-core-r3` exit 0 (176 tests in 15 suites); the tests named here are among them. That they failed against the stubs was seen in the agents' scratch packages only.
+  US2-AC1, US2-AC2, SC-R03G2303-004, SC-R03G2303-009. — Verified 2026-12-26: `host-core-r3` exit 0 (176 tests in 15
+  suites); the tests named here are among them. That they failed against the stubs was seen in the agents' scratch
+  packages only.
 - [X] T-R03G2303-021 [US2] (agent A) `AuroraGeodeCurriculum.swift`, part 2: `digest` through
   `CurriculumText.catalogDigest`, `encoded()` through `CurriculumDocument.encoded(using: CanonicalJSON.encoder)` with
   the stored entry of contracts/catalog-resource.md §Form (`idea` kept as text), `resourceBytes()` through
   `CurriculumText.resourceData(bundle: .module, name:)`, and `load()` = `resourceBytes()` then `decode`. A missing
   resource throws `.resource`. Expected: 020's round trip passes. Check: `host-core`. After: 008, 020. Refs:
-  FR-R03G2303-011, US2-AC2. — Verified 2026-12-26: `host-core-r3` exit 0 (176 tests in 15 suites) on the installed source; the tests written for it pass.
+  FR-R03G2303-011, US2-AC2. — Verified 2026-12-26: `host-core-r3` exit 0 (176 tests in 15 suites) on the installed
+  source; the tests written for it pass.
 
 ## Phase 5: US3 — Each crystal is unique, reachable, proven and fair (P1)
 
@@ -295,7 +326,9 @@ per band.
   f!; `verify` holds; at most 2 free sources; work at most 38,168. A test proves that the table covers 100 levels
   once. Another: 100 distinct keys and fingerprints, at most 2 levels per goal and band, 95 goals. Prints `PROBE
   proof`. Expected: 100 of 100. Check: `proof-measure`, `host-core`. After: 005. Refs: FR-R03G2303-006,
-  FR-R03G2303-007, FR-R03G2303-008, US3-AC1, SC-R03G2303-001, SC-R03G2303-002, SC-R03G2303-003. — Verified 2026-12-26: `host-core-r3` exit 0 (176 tests in 15 suites); the tests named here are among them. That they failed against the stubs was seen in the agents' scratch packages only.
+  FR-R03G2303-007, FR-R03G2303-008, US3-AC1, SC-R03G2303-001, SC-R03G2303-002, SC-R03G2303-003. — Verified 2026-12-26:
+  `host-core-r3` exit 0 (176 tests in 15 suites); the tests named here are among them. That they failed against the
+  stubs was seen in the agents' scratch packages only.
 - [X] T-R03G2303-023 [US3] (agent C) Oracle half, same file, a second parameterised test over the same table: the plain
   count (`AuroraGeodeFixtures.allSettings` judged with `AuroraGeodeReference.aurora`) equals f! and forms one
   placement; the plain breadth-first depth over `AuroraGeodeReference.successors` equals the moves;
@@ -303,15 +336,19 @@ per band.
   largest node budget answers `valid`, shortest = moves, 1 solved state, or 2 on exactly ag-074, ag-076, ag-091,
   ag-096, ag-097 and ag-100. One level at a time. It calls no compiler, counter or solver. Prints `PROBE oracle`.
   Expected: 100 of 100. Check: `proof-measure`, `host-core`. After: 022. Refs: FR-R03G2303-007, US3-AC2,
-  SC-R03G2303-002. — Verified 2026-12-26: `host-core-r3` exit 0 (176 tests in 15 suites); the tests named here are among them. That they failed against the stubs was seen in the agents' scratch packages only.
+  SC-R03G2303-002. — Verified 2026-12-26: `host-core-r3` exit 0 (176 tests in 15 suites); the tests named here are among
+  them. That they failed against the stubs was seen in the agents' scratch packages only.
 - [X] T-R03G2303-024 [P] [US3] (agent B) `mirroredAndRelabeledCopiesAreRefused` in `AuroraGeodeCompilerTests.swift`:
   the ag-062 copies of §Fixtures through `finish`: `duplicate` at band index 3, `untaught` at 2, accepted at 3 with an
   empty seen set; a third level of one goal `repeatGoal` (band 1, slot 4, k 5 after the slots before it). Expected:
   fail against the stubs, pass with 012. Check: `host-core`. After: 011. Refs: FR-R03G2303-008, SC-R03G2303-003, edge
-  case E7. — Verified 2026-12-26: `host-core-r3` exit 0 (176 tests in 15 suites); the tests named here are among them. That they failed against the stubs was seen in the agents' scratch packages only.
+  case E7. — Verified 2026-12-26: `host-core-r3` exit 0 (176 tests in 15 suites); the tests named here are among them.
+  That they failed against the stubs was seen in the agents' scratch packages only.
 - [X] T-R03G2303-025 [US3] (Lead) Read agent A's compiler and agent C's oracle file side by side before installation.
   Expected: no oracle calls `placements`, `AuroraGeodeCrystal.exits` or the solver in its plain half, and no test
-  value was taken from A's output. Check: the notes in the tick; no run-check. After: 016, 023. Refs: FR-R03G2303-007. — Verified 2026-12-26: read side by side before the install: the plain half of the oracle file calls no `placements`, `exits` or solver.
+  value was taken from A's output. Check: the notes in the tick; no run-check. After: 016, 023. Refs: FR-R03G2303-007. —
+  Verified 2026-12-26: read side by side before the install: the plain half of the oracle file calls no `placements`,
+  `exits` or solver.
 
 ## Phase 6: US4 — An authored teaching sequence (P2)
 
@@ -323,11 +360,14 @@ per band.
   uses the second; no other entry has a tag or note; moves 2, 1, 2, 3, 3, 3, 4, 4, 5, 5; no entry uses an idea of a
   later band; ideas used by spill 89, turn 88, anchor 72, bevel 60, trio 40, twin 28, prism 25, overlap 24, trek 10,
   wide 6 levels. Expected: pass on the resource. Check: `host-core`. After: 020. Refs: FR-R03G2303-009, US4-AC1,
-  US4-AC2, SC-R03G2303-005. — Verified 2026-12-26: `host-core-r3` exit 0 (176 tests in 15 suites); the tests named here are among them. That they failed against the stubs was seen in the agents' scratch packages only.
+  US4-AC2, SC-R03G2303-005. — Verified 2026-12-26: `host-core-r3` exit 0 (176 tests in 15 suites); the tests named here
+  are among them. That they failed against the stubs was seen in the agents' scratch packages only.
 - [X] T-R03G2303-027 [US4] (Lead) Read the ten notes against their levels before `resource-write`: each is true of its
   crystal, targets, locks and witness, and is plain English of at most 80 characters. A rewording goes through agent
   A's file only and before 035. Expected: ten confirmed notes. Check: the list in the tick; the digest does not cover
-  notes, the byte comparison does. After: 004, 009. Refs: FR-R03G2303-009. — Verified 2026-12-26: all ten notes read against their levels before `resource-write`; each is true of its crystal (the widest generated crystal before ag-081 has 7 sides, then 8).
+  notes, the byte comparison does. After: 004, 009. Refs: FR-R03G2303-009. — Verified 2026-12-26: all ten notes read
+  against their levels before `resource-write`; each is true of its crystal (the widest generated crystal before ag-081
+  has 7 sides, then 8).
 
 ## Phase 7: US5 — Refusals and reports (P2)
 
@@ -340,20 +380,25 @@ per band.
   edit with its own right reason. The mirrored copy of ag-063 in place of ag-064 takes its target, witness and
   contrast from a solve of the mirrored level. Each asserts the error case and, for `resource`, the step through
   `refusal(of:)`. The count per step and the total (35) are checked, and the untouched tree decodes. Expected: 35 of
-  35 refused at their named step. Check: `host-core`. After: 026. Refs: FR-R03G2303-011, US5-AC3, SC-R03G2303-007. — Verified 2026-12-26: `host-core-r3` exit 0 (176 tests in 15 suites); the tests named here are among them. That they failed against the stubs was seen in the agents' scratch packages only.
+  35 refused at their named step. Check: `host-core`. After: 026. Refs: FR-R03G2303-011, US5-AC3, SC-R03G2303-007. —
+  Verified 2026-12-26: `host-core-r3` exit 0 (176 tests in 15 suites); the tests named here are among them. That they
+  failed against the stubs was seen in the agents' scratch packages only.
 - [X] T-R03G2303-029 [P] [US5] (agent B) Compile refusals in `AuroraGeodeCompilerTests.swift`:
   `unfillableBandNamesItsCounts` gives exactly `exhausted(band: 0, level: 2, rejections: ["ambiguous": 1])` and no
   catalog; recipe 0 with search 7 gives `recipe(index: 0, reason: "idea")`, with search 0 `recipe(index: 0, reason:
   "ambiguous")`; `compileBand` at 5 and `compileSlot` at slots 1 and 20 are refused as in 016. Expected: fail against
   the stubs. Check: failing names from `<clone>`; pass in `host-core`. After: 024. Refs: FR-R03G2303-009,
-  FR-R03G2303-010, FR-R03G2303-012, US5-AC2, SC-R03G2303-007. — Verified 2026-12-26: `host-core-r3` exit 0 (176 tests in 15 suites); the tests named here are among them. That they failed against the stubs was seen in the agents' scratch packages only.
+  FR-R03G2303-010, FR-R03G2303-012, US5-AC2, SC-R03G2303-007. — Verified 2026-12-26: `host-core-r3` exit 0 (176 tests in
+  15 suites); the tests named here are among them. That they failed against the stubs was seen in the agents' scratch
+  packages only.
 - [X] T-R03G2303-030 [US5] (agent A) `AuroraGeodeCurriculum.swift`, part 3: `decode` through
   `CurriculumDocument.decodeCatalog` with S0 … S17 in the order of contracts/catalog-resource.md, S6 … S15 entry by
   entry, S16 after all entries, the target text strict ("the parsed setting's `line` must equal the stored text"), S15
   equal to `AuroraGeodeSolver.contrast(_:target:)`. One internal `checked(_:)` throws a `Refusal` that names its step;
   `decode` throws that refusal's public error and `refusal(of:)` returns its name, so there is no second decoder. No
   solve; each key is computed once. Expected: 028 passes. Check: `host-core`; `load-measure`. After: 021, 028. Refs:
-  FR-R03G2303-011, FR-R03G2303-012, US5-AC3, SC-R03G2303-009. — Verified 2026-12-26: `host-core-r3` exit 0 (176 tests in 15 suites) on the installed source; the tests written for it pass.
+  FR-R03G2303-011, FR-R03G2303-012, US5-AC3, SC-R03G2303-009. — Verified 2026-12-26: `host-core-r3` exit 0 (176 tests in
+  15 suites) on the installed source; the tests written for it pass.
 
 **Checkpoint**: nine files handed over.
 
@@ -362,7 +407,9 @@ per band.
 - [X] T-R03G2303-031 (Lead) Install the nine files. Scan each: LF, line length, the source rules of §Conventions, no
   "RECORD" but the digest pin, only frozen names; compare every cross-file name with its declaration. From here the
   lead is the only writer. Expected: `git status --short` adds only the nine files, the bootstrap and the
-  `Package.swift` line. Check: the scan output in the tick. After: 006 … 030. Refs: FR-R03G2303-002, FR-R03G2303-012. — Verified 2026-12-26: nine files installed and scanned; every cross-file name found; the only "RECORD" was the digest pin.
+  `Package.swift` line. Check: the scan output in the tick. After: 006 … 030. Refs: FR-R03G2303-002, FR-R03G2303-012. —
+  Verified 2026-12-26: nine files installed and scanned; every cross-file name found; the only "RECORD" was the digest
+  pin.
 - [X] T-R03G2303-032 (Lead) Build. Expected: "Build complete!", no new warning in `AG`. Check: run-check `build`.
   After: 013, 031. Refs: FR-R03G2303-012. — Verified 2026-12-26: `build` exit 0.
 - [X] T-R03G2303-033 (Lead) Counter against solver. Expected: 1 test passed. A difference stops the gate: corner ties
@@ -371,14 +418,18 @@ per band.
 - [X] T-R03G2303-034 (Lead) Full probe. Expected: ten range cases, accepted 92, 57, 99, 38, 14 by band and the
   rejections of §Fixtures; `compileTimeOfTheCatalog` runs with it (about 40 s); a non-zero test count. A difference is
   traced draw by draw from the first draft on. Check: run-check `probe-full`. After: 033. Refs: FR-R03G2303-004,
-  SC-R03G2303-007. — Verified 2026-12-26: `probe-full` exit 0; accepted 92, 57, 99, 38, 14 by band and 236, 309, 197, 872, 2,482 attempts, as the model.
+  SC-R03G2303-007. — Verified 2026-12-26: `probe-full` exit 0; accepted 92, 57, 99, 38, 14 by band and 236, 309, 197,
+  872, 2,482 attempts, as the model.
 - [X] T-R03G2303-035 [US1] (Lead) Write the resource, alone. Expected: "Test run with 1 test in 1 suite passed",
   `PROBE curriculum-model-digest equal`, attempts 236, 309, 197, 872, 2,482, agreement on 110 solves, bytes and
   seconds noted. On `differ`, compare the slot lines with research D7 and stop. The next build copies the file. Check:
-  run-check `resource-write`. After: 027, 034. Refs: FR-R03G2303-001, FR-R03G2303-011, US1-AC1. — Verified 2026-12-26: `resource-write` exit 0, 1 test; digest `264830f1…`, model digest equal, 110 agreeing solves, 72,253 bytes, 37.7 s of compile time.
+  run-check `resource-write`. After: 027, 034. Refs: FR-R03G2303-001, FR-R03G2303-011, US1-AC1. — Verified 2026-12-26:
+  `resource-write` exit 0, 1 test; digest `264830f1…`, model digest equal, 110 agreeing solves, 72,253 bytes, 37.7 s of
+  compile time.
 - [X] T-R03G2303-036 [US2] (Lead) Measure `load()`, alone. Expected: 1 test executed and `PROBE load seconds` at most
   1.0 s with 100 entries, quoted in the tick; exit 0 alone does not prove the budget. Check: run-check `load-measure`.
-  After: 035. Refs: FR-R03G2303-011, SC-R03G2303-009. — Verified 2026-12-26: `load-measure` exit 0, 1 test: `PROBE load seconds=0.335 entries=100`.
+  After: 035. Refs: FR-R03G2303-011, SC-R03G2303-009. — Verified 2026-12-26: `load-measure` exit 0, 1 test: `PROBE load
+  seconds=0.335 entries=100`.
 - [X] T-R03G2303-037 [US2] (Lead) Only if 036 prints more than 1.0 s: first `sample` the run and remove waste in the
   key code, then measure again. If still above, the fallback of FR-R03G2303-011: only the geometry keys of S16 move,
   to the host test `mirroredCopyFailsTheKeyTest` over the stored entries; `decode` keeps `hasDistinctLevels(_:)`, and
@@ -388,27 +439,36 @@ per band.
   SC-R03G2303-009. — Verified 2026-12-26: not needed: `load-measure` printed 0.335 s.
 - [X] T-R03G2303-038 [US2] (Lead) Measure the recompiles. Expected: 100 entries equal, 110 solves; each `PROBE
   recompile` case at most 10 s serial. A longer case is split by slots, then `recompile-measure-r2`. Check: run-check
-  `recompile-measure`. After: 037. Refs: FR-R03G2303-002, SC-R03G2303-004, SC-R03G2303-007. — Verified 2026-12-26: `recompile-measure` exit 0; eight cases, the longest 8.0 s serial.
+  `recompile-measure`. After: 037. Refs: FR-R03G2303-002, SC-R03G2303-004, SC-R03G2303-007. — Verified 2026-12-26:
+  `recompile-measure` exit 0; eight cases, the longest 8.0 s serial.
 - [X] T-R03G2303-039 [US3] (Lead) Measure proofs and oracles. Expected: 8 proof and 8 oracle cases pass, each at most
   10 s serial. A longer case is split by places (case 7 is one level and cannot be), then `proof-measure-r2`. Check:
-  run-check `proof-measure`. After: 037. Refs: FR-R03G2303-007, SC-R03G2303-002. — Verified 2026-12-26: `proof-measure` exit 0, but the oracle case of places 11 … 19 took 12.9 s, so it was split into 11 … 14 and 15 … 19 (nine cases); `proof-measure-r2` exit 0, the longest case 8.1 s serial.
+  run-check `proof-measure`. After: 037. Refs: FR-R03G2303-007, SC-R03G2303-002. — Verified 2026-12-26: `proof-measure`
+  exit 0, but the oracle case of places 11 … 19 took 12.9 s, so it was split into 11 … 14 and 15 … 19 (nine cases);
+  `proof-measure-r2` exit 0, the longest case 8.69 s serial.
 - [X] T-R03G2303-040 (Lead) CI-mode probe. Expected: the CI counts of §Fixtures, both tool tests no-ops, the resource
-  unchanged. Check: run-check `probe`. After: 038, 039. Refs: FR-R03G2303-010. — Verified 2026-12-26: `probe` exit 0, 5 tests; accepted 12, 12, 12, 6, 1 of 100 attempts per band; both tool tests did nothing.
+  unchanged. Check: run-check `probe`. After: 038, 039. Refs: FR-R03G2303-010. — Verified 2026-12-26: `probe` exit 0, 5
+  tests; accepted 12, 12, 12, 6, 1 of 100 attempts per band; both tool tests did nothing.
 - [X] T-R03G2303-041 [US2] (Lead) First RECORD run. Expected: exit 0, 14 suites (9 old, 5 new), more than 110 tests,
-  no case over 30 s, the digest printed. Check: run-check `host-core`. After: 040. Refs: FR-R03G2303-011. — Verified 2026-12-26: `host-core` exit 0, 175 tests in 14 suites, digest `264830f1…`.
+  no case over 30 s, the digest printed. Check: run-check `host-core`. After: 040. Refs: FR-R03G2303-011. — Verified
+  2026-12-26: `host-core` exit 0, 175 tests in 14 suites, digest `264830f1…`.
 - [X] T-R03G2303-042 [US2] (Lead) Second RECORD run on the same tree. Expected: the same test count and digest as 041,
   equal to `modelCatalogDigest`. If not equal, no pin is written. Check: run-check `host-core-r2`. After: 041. Refs:
-  FR-R03G2303-011, SC-R03G2303-004. — Verified 2026-12-26: `host-core-r2` exit 0, 175 tests in 14 suites, the same digest, equal to the model's.
+  FR-R03G2303-011, SC-R03G2303-004. — Verified 2026-12-26: `host-core-r2` exit 0, 175 tests in 14 suites, the same
+  digest, equal to the model's.
 - [X] T-R03G2303-043 [US2] (Lead) Pin. Write the digest printed by 041 and 042 into `pinnedCatalogDigest`. Expected:
-  the suite passes with a non-zero test count. Check: run-check `pin`. After: 042. Refs: FR-R03G2303-011, US2-AC2. — Verified 2026-12-26: `pin` exit 0 with the printed digest.
+  the suite passes with a non-zero test count. Check: run-check `pin`. After: 042. Refs: FR-R03G2303-011, US2-AC2. —
+  Verified 2026-12-26: `pin` exit 0 with the printed digest.
 - [X] T-R03G2303-044 [US2] (Lead) Pin set. Expected: "Test run with 1 test in 1 suite passed". Check: run-check
   `pin-set`. After: 043. Refs: SC-R03G2303-004. — Verified 2026-12-26: `pin-set` exit 0, 1 test in 1 suite.
 - [X] T-R03G2303-045 (Lead) The whole target on the sealing tree. Expected: 15 suites, one test more than 041, the 110
-  old tests among them. Check: run-check `host-core-r3`. After: 044. Refs: SC-R03G2303-001 … SC-R03G2303-008. — Verified 2026-12-26: `host-core-r3` exit 0, 176 tests in 15 suites.
+  old tests among them. Check: run-check `host-core-r3`. After: 044. Refs: SC-R03G2303-001 … SC-R03G2303-008. — Verified
+  2026-12-26: `host-core-r3` exit 0, 176 tests in 15 suites.
 - [X] T-R03G2303-046 (Lead) Old files and declarations. Expected: `g2301-unchanged` and `g2302-unchanged` list
   nothing; `documented-decls` prints 208 (140 + 68, unless converge changed the surface) and undocumented 0;
   `documented-api` exits 0. Check: the four run-checks, read one by one. After: 045. Refs: FR-R03G2303-012,
-  SC-R03G2303-008. — Verified 2026-12-26: `g2301-unchanged` and `g2302-unchanged` list nothing; `documented-decls` 208, 0 undocumented; `documented-api` exit 0.
+  SC-R03G2303-008. — Verified 2026-12-26: `g2301-unchanged` and `g2302-unchanged` list nothing; `documented-decls` 208,
+  0 undocumented; `documented-api` exit 0.
 - [ ] T-R03G2303-047 (Lead) Compiler checks and neighbours. Expected: `type-check-scan` has no warning in this gate's
   files (after a cold stop at 540 s the rerun reuses the cache); `compile-time` prints release seconds per band, on
   which nothing depends; `round03-curricula` passes every curriculum, test count quoted; `api-baseline` passes with no
@@ -418,7 +478,10 @@ per band.
   `Package.swift` hunk, the check records, the ticks. Its push waits for 053 (and 054), because a slow group a would
   turn CI red; if another gate pushes `main` in between, the commit goes with it, and 053 is then read before the next
   push. Expected: `git show --stat` lists only these; the staged resource equals the tested one. Check: `git show
-  --stat HEAD`; `python3 scripts/prepush_scan.py` exit 0. After: 047. Refs: FR-R03G2303-011. — Verified 2026-12-26: committed with this tick after `round03-curricula` (exit 0, 23 suites) and `api-baseline` (6,571, unchanged); `type-check-scan` and `compile-time` of T-047 follow in one cold run after the next installs. The staged resource is the file of `resource-write` (72,253 bytes).
+  --stat HEAD`; `python3 scripts/prepush_scan.py` exit 0. After: 047. Refs: FR-R03G2303-011. — Verified 2026-12-26:
+  committed with this tick after `round03-curricula` (exit 0, 23 suites) and `api-baseline` (6,571, unchanged);
+  `type-check-scan` and `compile-time` of T-047 follow in one cold run after the next installs. The staged resource is
+  the file of `resource-write` (72,253 bytes).
 - [ ] T-R03G2303-049 [US2] (Lead) A second whole compile on the committed tree. Expected: `resource-write-r2` prints
   the same digest and byte count; `resource-equal` lists nothing. Check: run-checks `resource-write-r2`, then
   `resource-equal`. After: 048. Refs: FR-R03G2303-002, US2-AC1, SC-R03G2303-004.
@@ -444,16 +507,16 @@ per band.
   export are reused; "timed out while preparing to run tests": `sample` the simulator's xctest process before any
   retry. Check: run-check `core-27`; scan the record at once for forbidden paths. After: 051. Refs: US2-AC2,
   SC-R03G2303-004.
-- [ ] T-R03G2303-053 (Lead) Group a mirror, alone. Copy the filter that names `AuroraGeode` from ci.yml verbatim at run
+- [X] T-R03G2303-053 (Lead) Group a mirror, alone. Copy the filter that names `AuroraGeode` from ci.yml verbatim at run
   time (group a, line 296 at tasks time). Expected: exit 0, each test-run line quoted, the elapsed seconds judged: up
   to 432 s nothing; above 432 s noted in the evidence note; 459 s or more, or a stop at 540 s, starts 054. Base
   335.4 s, forecast 365 … 485 s. A test is never shortened or dropped to fit. Check: run-check `ci-mirror-a`. After:
-  048. Refs: SC-R03G2303-008.
-- [ ] T-R03G2303-054 (Lead) Only if 053 fires: move `AuroraGeode` from group a to a new group alone at the next free
+  048. Refs: SC-R03G2303-008. — Verified 2026-12-26: `ci-mirror-a` exit 0 in 353 s with the committed filter of eight games, below the 432 s warning line.
+- [X] T-R03G2303-054 (Lead) Only if 053 fires: move `AuroraGeode` from group a to a new group alone at the next free
   letter (g at analyze, since f is Color Vaults'), after reading every filter and letter again, with a dated comment,
   in **its own commit** with these checks. Expected: both groups below 459 s, and each round-three suite in exactly
   one group. Otherwise ticked "not needed" with the seconds of 053. Check: run-checks `ci-mirror-<letter>` and
-  `ci-mirror-a-r2`. After: 053. Refs: SC-R03G2303-008.
+  `ci-mirror-a-r2`. After: 053. Refs: SC-R03G2303-008. — Verified 2026-12-26: not due; T-R03G2303-053 measured 353 s.
 - [ ] T-R03G2303-055 (Lead) **Evidence commit**: the records of 049 … 054, the measured seconds, counts and byte size
   in `research.md`, the evidence note, the ticks; then the first push. Expected: every planned figure has a measured
   value with its check name. Check: `git show --stat HEAD`; `prepush_scan.py` exit 0; push. After: 050, 052, 054.
@@ -475,10 +538,10 @@ per band.
   deferred; the gate record then says "CI read deferred" with the run id and no claim of success, and the read is done
   later. A failure is fixed before the next gate. Check: run-check `ci-read`, or the deferral sentence. After: 057.
   Refs: SC-R03G2303-008.
-- [ ] T-R03G2303-060 (Lead) Reconcile the documents with the source: contracts, data model, quickstart and plan take
+- [X] T-R03G2303-060 (Lead) Reconcile the documents with the source: contracts, data model, quickstart and plan take
   the installed names, signatures, ranges and counts; the hand-over line for R03-G23-04 (check ag-081 … ag-100 first)
   is kept; every FR, SC, scenario, edge case and tamper has a passing test. Expected: no open difference. Check: the
-  difference list in the tick; `docs-r2` if a file changed. After: 058. Refs: all.
+  difference list in the tick; `docs-r2` if a file changed. After: 058. Refs: all. — Verified 2026-12-26: nine documents reconciled with the installed code (A31 … A46), the longest serial case corrected to 8.69 s; the open values name their checks.
 - [ ] T-R03G2303-061 (Lead) Converge: invoke the converge skill; implement what it appends through the implement
   skill; repeat until a run appends nothing. A code change repeats `host-core-r4` onwards, `pin-set-r2` onwards,
   `vc-unchanged-r2` and, if a shipped or test file changed, `core-27-r2` or the next free name. Expected: the last run
@@ -685,3 +748,101 @@ Made by `/speckit-analyze` (findings N1 … N30 in its report); no box was ticke
 - A29 (new, push): the constitution asks for a push right after each commit; 048 states why and how long this one waits
   and what happens when another gate pushes first.
 - A30 (new, ticks): the tick format of constitution VI stands in §Conventions.
+
+## Reconcile amendments (2026-12-26)
+
+Made for T-R03G2303-055 (measured values) and T-R03G2303-060 from the installed sources and the run-check records; no
+box, "Verified" line or checklist marker was changed. Open checks are written "after <check>".
+
+- A31 (nine proof ranges): `ProofRange` has nine cases, not the eight of §Range tables. The oracle case of band index 4,
+  places 11 … 19, took 12.9 s in `proof-measure`, so it is now 11 … 14 and 15 … 19; the recompile table keeps 8.
+- A32 (longest case; the tick is corrected): in `proof-measure-r2` the longest case is the proof of band index 2 with 8.69 s. The 8.1 s in the
+  "Verified" line of T-039 is the longest case of band index 4 only. The bound of 10 s holds either way.
+- A33 (30 s rule): three cases passed 30 s in the parallel runs: recompile slots 12 … 16 (31.87 s) and 7 … 11 (30.02 s)
+  of band index 4 in `host-core`, and the proof of band index 4, places 0 … 4 (30.40 s) in `host-core-r2`;
+  `host-core-r3` stayed below (29.55 s). The spec keeps its rule and states the misses; no range was changed here.
+- A34 (counter test parts): `counterEqualsTheSolver` has six cases: the small levels, band indices 0 and 1, and band
+  index 2 in three parts (attempts 0 … 45, 46 … 87, 88 … 128).
+- A35 (order as executed): the curriculum commit `7498771c0` was made before `type-check-scan` and `compile-time`
+  (T-047), and it reached origin with later commits of other gates before `ci-mirror-a` (T-053), so the wait of A29 did
+  not hold. A finding of those checks needs a second commit. The README row and the testing entry (T-057) were committed
+  early, in `e7e5d48e6`.
+- A36 (load): 0.335 s serial (`load-measure`), so the fallback of A5 was not taken: `hasDistinctLevels(_:)` and
+  `mirroredCopyFailsTheKeyTest` do not exist, and `decode` refuses all 35 tampers. The 1.2 s printed in two parallel
+  runs is not the budget's figure.
+- A37 (model reproduced): `resource-write` gave the model's digest, 72,253 bytes, 4,096 attempts, 110 of 110 agreeing
+  solves, 259,125 work and 1,504,096 `exits` calls; `probe-full` the ten counts of the full probe; `probe` those of the
+  short one. No predicted value differed.
+- A38 (names beyond the contracts): the internal names of the installed files are listed in contracts/compiler.md and
+  contracts/catalog-resource.md. `standard` ends in `preconditionFailure` if its own check throws, not in the `try!` of
+  T-009. `digest` uses the helper overload `catalogDigest(id:entries:line:)`; the bytes are those of the contract.
+- A39 (error reasons): the compiler also throws `shape` with "band" and "position", and "level" (which cannot fire);
+  the counter returning nil is `invalidLevel`; every source pre-locked is `invalidLevel` in the draft.
+- A40 (decoder order): S2 … S5 run before the entry loop, S4 and S5 each over all entries; S9 asks `isSolved`, which
+  calls `physicalJudge`.
+- A41 (tests beyond the tables): 66 new tests in 6 suites. The contracts now name those their tables lacked, among them
+  `targetTextIsStrict`, `bandReportsItsFiguresAndRefusals` and `theFirstDraftOfBandFourWalksToItsStart`. The fan test
+  reads the fans through `placements`; the goal cap and distinct keys are in the oracle suite.
+- A42 (file sizes): the plan's estimates (1,300 and 1,900 lines) are replaced by the installed 1,892 and 3,200.
+  `Package.swift` lines are now :142 … 146.
+- A43 (CI letters): group e holds `PendulumTimeglass|TimeLockLabyrinth` (`5063511ad`), f `ColorVaults` (`ca378e829`), g
+  `PhaseGarden|MoireObservatory` (`1769e6c06`). The next free letter is h, not the g of A14 and T-054. Group a's filter
+  is unchanged. Seconds and the move decision: after ci-mirror-a.
+- A44 (measured values): quickstart §Measured values, plan §Proof and recompile ranges and research §Measurements at
+  implement are filled from the records. Open: `type-check-scan`, `compile-time`, `resource-write-r2`, `resource-equal`,
+  `vc-unchanged`, `core-27`, `ci-mirror-a`, the script tests, `ci-read`, `catalog`.
+- A45 (parallel compile figure): `compileTimeOfTheCatalog` ran beside the ten probe cases in `probe-full`; its band
+  seconds are not serial figures. The ten cases print no seconds, so theirs are not measured on the installed code.
+- A46 (wording): "proposed", "proposal" and "not yet built" are dropped where the thing exists; spec §Proposed files is
+  now §Files, and research §Not verified before implement is now §Measurements at implement.
+
+### Carry-forward
+
+1. X-R03-G23: run `AuroraGeodeCurriculumTests` and `AuroraGeodeRecompileTests` on iOS 26.5; the pinned digest and every
+   recompiled entry must hold. Until then no document states an iOS 26.5 result.
+2. R03-G23-04: check ag-081 … ag-100 first. They hold the widest crystals (ag-081, 088, 090, 091, 098, 099 have a side
+   of 8 or more), three sources and the most solver work (ag-091, 38,168).
+
+### Proof of the requirements
+
+`host-core-r3` (176 tests in 15 suites) runs every host test named here; other checks are named with the row.
+
+| Requirement | Proving test or check |
+|---|---|
+| FR-R03G2303-001 | `catalogHoldsOneHundredLevelsInOrder` |
+| FR-R03G2303-002 | `recompileMatchesTheResource`, `firstBandCompiledTwiceGivesEqualBytes`, `anotherSeedGivesAnotherLevel`; second whole compile after resource-write-r2 and resource-equal; no clock or system random source: read in the source |
+| FR-R03G2303-003 | `standardManifestEqualsTheSpec`, `levelsFitTheirBandShapes` |
+| FR-R03G2303-004 | `draftFollowsTheDrawOrder`, `aDraftWithoutASideIsRefusedAsShape`, `theFirstDraftOfBandFourWalksToItsStart`, `probe` |
+| FR-R03G2303-005 | `counterEqualsAPlainCount`, `counterEqualsTheSolver`, `counterRefusesThreeFreeSources`, `repairLocksTheRuledSource`, `repairStopsAtTheMost`, `fanEqualsTheReadout` |
+| FR-R03G2303-006 | `acceptanceChecksUniquenessMovesAndBudget`, `counterexample3a` … `3c`, `lowerBoundTakesTheBestRelabeling`, `everyWitnessVerifies`; reasons no test here reaches are covered by the shared `CurriculumAcceptanceTests`, except `walk`, which cannot fire |
+| FR-R03G2303-007 | `rangeIsProvenBySolverAndCertificate`, `plainOraclesAgree`, `counterEqualsTheSolver`; 110 of 110 in `resource-write` |
+| FR-R03G2303-008 | `keysAreDistinctAndGoalsAreCapped`, `keysAreEqualUnderEverySymmetryAndRelabeling`, `keysTellLevelsApart`, `imagesPreserveSolving`, `mirroredAndRelabeledCopiesAreRefused`, `aThirdLevelOfOneGoalIsRefused` |
+| FR-R03G2303-009 | `authoredLevelsOpenEachBand`, `ideasAreTaughtBeforeTheyAreUsed`, `ideasFollowTheirConditions`, `introductionsAreTheShapesNewIdeas`, `recipesGiveTheStatedLevels`, `badRecipesAreRefused` |
+| FR-R03G2303-010 | `unfillableBandNamesItsCounts`, `attemptsAndRejectionsEqualTheModel`, `bandReportsItsFiguresAndRefusals` |
+| FR-R03G2303-011 | `digestFollowsItsLineFormat`, `digestIsPinned`, `encodedEqualsTheResourceBytes`, `paletteAndVarietyEqualThePlanner`, `tamperedResourceIsRefusedAtItsStep`, `targetTextIsStrict`; `load-measure` |
+| FR-R03G2303-012 | `invalidManifestsNameTheirBadValue`, `valuesOutsideABoundAreRefused`, `valuesOnABoundAreAccepted`, `badRecipesAreRefused`; `api-baseline`; no VisualCore change after vc-unchanged |
+| SC-R03G2303-001 | `catalogHoldsOneHundredLevelsInOrder`, `everyWitnessVerifies` |
+| SC-R03G2303-002 | `rangeIsProvenBySolverAndCertificate`, `plainOraclesAgree`, `rangesCoverEveryLevelOnce` |
+| SC-R03G2303-003 | `keysAreDistinctAndGoalsAreCapped`, `mirroredAndRelabeledCopiesAreRefused` |
+| SC-R03G2303-004 | `digestIsPinned`, `catalogDigestIsPinnedToTheModel` (`pin-set`); second whole compile after resource-write-r2; iOS 27.2 after core-27; iOS 26.5 after X-R03-G23 |
+| SC-R03G2303-005 | `authoredLevelsOpenEachBand`, `ideasAreTaughtBeforeTheyAreUsed` |
+| SC-R03G2303-006 | `movesRiseWithinAndAcrossBands` |
+| SC-R03G2303-007 | `invalidManifestsNameTheirBadValue` (18), `badRecipesAreRefused` (2), `unfillableBandNamesItsCounts`, `counterexample3a` … `3c`, `tamperedResourceIsRefusedAtItsStep` (35), `counterEqualsTheSolver` |
+| SC-R03G2303-008 | `g2301-unchanged`, `g2302-unchanged`; no VisualCore change after vc-unchanged; CI group after ci-mirror-a |
+| SC-R03G2303-009 | `load-measure`: 0.335 s |
+| US1 1, 2 | `catalogHoldsOneHundredLevelsInOrder`; `movesRiseWithinAndAcrossBands` |
+| US2 1, 2 | `recompileMatchesTheResource`, `firstBandCompiledTwiceGivesEqualBytes`, whole after resource-equal; `digestIsPinned`, iOS 27.2 after core-27 |
+| US3 1, 2 | `rangeIsProvenBySolverAndCertificate`; `plainOraclesAgree` |
+| US4 1, 2 | `authoredLevelsOpenEachBand`; `ideasAreTaughtBeforeTheyAreUsed` |
+| US5 1, 2, 3 | `invalidManifestsNameTheirBadValue`, `theFirstBadValueIsNamed`; `unfillableBandNamesItsCounts`; `tamperedResourceIsRefusedAtItsStep` |
+
+| Edge case | Proving test |
+|---|---|
+| One source, many placements | `repairStopsAtTheMost`, `probe(range:)` in `probe-full` (900 of 1,000 `ambiguous`, asserted) |
+| Swapped twins | `committedFixturesFollowThePlacementRule` |
+| A walk that comes back | `counterexample3b` |
+| A walk that folds | `counterexample3a` |
+| A flagged level | `counterexample3c` |
+| Cuts that leave no side | `aDraftWithoutASideIsRefusedAsShape`, `carrierExistsExactlyWhenEverySideIsLeft` |
+| A third level with the same goal | `aThirdLevelOfOneGoalIsRefused`, `bandReportsItsFiguresAndRefusals`, `mirroredAndRelabeledCopiesAreRefused` |
+| The repair runs out | `repairLocksTheRuledSource` |

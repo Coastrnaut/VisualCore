@@ -7,7 +7,8 @@
 every unchanged check is `13335b7f8` (the record of R03-G23-02), after which `Packages/ExperiencesRound03/AuroraGeode`
 has no change. Swift figures were measured in a scratch copy made by `git archive` (debug build, host, serial;
 research D1 … D7); model figures come from the specify model, rerun for this plan with both digests reproduced
-(prediction `e26f3115…`, catalog `264830f1…`). No figure here is evidence of the installed code: none is installed.
+(prediction `e26f3115…`, catalog `264830f1…`). Figures of the prototype are no evidence of the installed code; those of
+the installed code (commit `7498771c0`) name their check and stand in research §Measurements at implement.
 
 ## Summary
 
@@ -22,7 +23,7 @@ Three game files, one generated resource and six test files join `AuroraGeodeCor
 A complete Swift prototype of the compile loop was built in the scratch copy: it produced all 100 levels with the
 model's catalog digest `264830f1b872cc5517af91d4949a0f53836613e8c54d1dcfca7a60e15aae0455` on its first run, in 36.0 s
 serial, and its counter equalled the solver on 110 of 110 solves. The method and every draw order are therefore
-settled; what remains is documentation, the decoder, tests and evidence.
+settled; the installed code reproduced the digest, the 110 solves and every count (`resource-write`).
 
 ## Technical Context
 
@@ -31,23 +32,24 @@ settled; what remains is documentation, the decoder, tests and evidence.
   and VisualCoreSimulation (curriculum helpers, `CanonicalJSON`, `PuzzleWalk`, `PuzzleReplay`, `SeededRandom`,
   `SeedDerivation`, `LevelVarietyPlanner`, `StoredJSONValue`). Both are already linked by `AuroraGeodeCore`
   (`Package.swift:136 … 139`). No new dependency.
-- **Storage**: one bundled JSON resource, schema 1, read only. 72,253 bytes in the analyze step's scratch compile
-  (Phase Garden's is 66,233).
+- **Storage**: one bundled JSON resource, schema 1, read only. 72,253 bytes (`resource-write`; Phase Garden's
+  is 66,233).
 - **Model comparisons are asserted**: `probe-full` its accepted counts, the recompile cases their solver runs, the
   curriculum suite attempts and rejection counts, the pin-set suite the digest (checklist F10).
 - **Testing**: Swift Testing on the host; one package run on iOS 27.2 through `<export>` (§Simulator route).
 - **Target platforms**: iOS 26+; the target is pure logic and also builds on the macOS host.
 - **Performance goals**: no wall-clock assertion. Host cases at most 10 s serial and 30 s under the parallel runner;
-  the app only loads the resource (`load()` at most 1.0 s in a debug build, read from `load-measure`, O6).
+  the app only loads the resource (`load()` at most 1.0 s in a debug build, O6; `load-measure` printed 0.335 s).
 - **Constraints**: deterministic; no clock, system random source or file input in the compiler; one writer per file;
   R03-G23-01/02 files unedited.
 - **Memory budget (arithmetic, not asserted)**: at most 81 · 8 = 648 candidates and 209,628 pairs per counter call
   (measured at most 192 candidates); certificate at most 65,536 entries (model 21,374); the solver's breadth-first
   states at most 18,940 per level (model); below 16 MB live in every case but `certify`, which keeps every state's move
   list (at most 26,812 states and 728,821 moves, ag-091): about 21 MB of payload, about 40 MB with array growth, so
-  below 200 MB with the four band-5 oracle cases in parallel.
+  below 200 MB with the five band-5 oracle cases in parallel.
 - **XcodeGen**: unchanged. No app target links `AuroraGeodeCore` before the experience gate.
-- **Scale**: 100 levels; three source files (about 1,300 lines with documentation), six test files (about 1,900).
+- **Scale**: 100 levels; three source files (1,892 lines with documentation: compiler 1,103, curriculum 683, authored
+  106), six test files (3,200: compiler 1,274, curriculum 1,205, oracle 274, probe 270, recompile 157, pin set 20).
 
 ## Constitution Check (2.21.0, `.specify/memory/constitution.md:1364`)
 
@@ -115,7 +117,7 @@ VisualCoreMath ◄── VisualCoreSimulation ◄── AuroraGeodeCore (+ Auror
 | 5 | Goal counts live in the band closure and are a `compileSlot` parameter | Goal strings inside the seen set | D5 |
 | 6 | Unique means f! solutions, all relabelings of the hidden placement | `isUnique` (count 1) | spec Q1 |
 | 7 | `certify` runs with uniqueness `.none` and asserts depth | `.goal`, which refuses 6 valid levels | D6 |
-| 8 | Recompile in 8 ranges, proofs in 8 ranges, both from measured seconds | One case per band | D7 |
+| 8 | Recompile in 8 ranges, proofs in 9 ranges (8 at plan), both from measured seconds | One case per band | D7 |
 | 9 | No VisualCore lift | Lifting compass ring, band reversal, fan masks (one caller) | spec Q4 |
 | 10 | iOS 27.2 only in this gate | iOS 26.5 here (moves to X-R03-G23) | A1 |
 
@@ -132,7 +134,7 @@ guard.
 Specification folder: `plan.md`, `research.md`, `data-model.md`, `quickstart.md`, `contracts/compiler.md`,
 `contracts/placement-counter.md`, `contracts/catalog-resource.md` (tasks.md comes from the tasks step).
 
-Files and owners (all proposed unless marked existing; one writer per file):
+Files and owners (all installed by `7498771c0`; "existing" marks files that were there before; one writer per file):
 
 | Owner | File | Content |
 |---|---|---|
@@ -155,8 +157,7 @@ and C write against the two Swift blocks of the contracts, never from A's files.
 nine files compile together.
 
 Declarations: `AuroraGeodeCore` has 140 public declarations at the base (`check_public_api.py`); the scratch contract
-and the analyze step's type-checked copy have 208, so +68. The number is read from the `documented-decls` record, not
-asserted beforehand.
+and the analyze step's type-checked copy have 208, so +68. The `documented-decls` record confirms 208, 0 undocumented.
 
 ## Order of work
 
@@ -179,53 +180,61 @@ asserted beforehand.
 13. **Documents, script tests alone, CI read.** Rows 29 … 34.
 14. **Converge** (the skill) until nothing is appended; reconcile; then row 35 (catalog) last; seal and record.
 
+**As executed (2026-12-26).** Steps 1 … 8 ran in order, with row 9 repeated as `proof-measure-r2` after one split. Rows
+18, 19, 21, 22 and 26 ran beside the first `proof-measure`, before the split and the pin; both of those edits touch test
+files only. The curriculum commit `7498771c0` was made before rows 23 and 24, and it was pushed with later commits of
+other gates before row 28 ran (tasks.md A35).
+
 ## Proof and recompile ranges (research D7)
 
-Seconds are serial, debug, from the scratch run; they are re-measured by rows 8 and 9 before the tables are fixed.
+Seconds are serial, debug: "Plan" from the scratch run, "Installed" from `recompile-measure` and `proof-measure-r2`.
 
 `RecompileRange` (band is 0-based; authored slots 0 and 1 are compiled by the case marked "authored"):
 
-| Case | Band | Slots | Seconds |
-|---|---|---|---|
-| 1 | 0 | authored, 2 … 19 | 0.4 |
-| 2 | 1 | authored, 2 … 19 | 0.8 |
-| 3 | 2 | authored, 2 … 19 | 3.3 |
-| 4 | 3 | authored, 2 … 19 | 5.4 |
-| 5 | 4 | authored, 2 … 6 | 6.6 |
-| 6 | 4 | 7 … 11 | 7.0 |
-| 7 | 4 | 12 … 16 | 7.4 |
-| 8 | 4 | 17 … 19 | 5.1 |
+| Case | Band | Slots | Plan | Installed |
+|---|---|---|---|---|
+| 1 | 0 | authored, 2 … 19 | 0.4 | 0.6 |
+| 2 | 1 | authored, 2 … 19 | 0.8 | 1.2 |
+| 3 | 2 | authored, 2 … 19 | 3.3 | 4.0 |
+| 4 | 3 | authored, 2 … 19 | 5.4 | 6.8 |
+| 5 | 4 | authored, 2 … 6 | 6.6 | 6.8 |
+| 6 | 4 | 7 … 11 | 7.0 | 7.4 |
+| 7 | 4 | 12 … 16 | 7.4 | 8.0 |
+| 8 | 4 | 17 … 19 | 5.1 | 5.3 |
 
 `ProofRange` (catalog order in the band, not slot; first figure `solve`, `verify` and `verifyCertificate`; second
-figure `certify`, plain breadth-first depth and plain count):
+figure `certify`, plain breadth-first depth and plain count); nine cases since the split of places 11 … 19:
 
-| Case | Band | Places | Proof | Oracle |
-|---|---|---|---|---|
-| 1 | 0 | 0 … 19 | 0.3 | 0.1 |
-| 2 | 1 | 0 … 19 | 0.6 | 0.1 |
-| 3 | 2 | 0 … 19 | 5.2 | 2.5 |
-| 4 | 3 | 0 … 19 | 7.2 | 4.5 |
-| 5 | 4 | 0 … 4 | 7.0 | 5.1 |
-| 6 | 4 | 5 … 9 | 6.7 | 3.2 |
-| 7 | 4 | 10 | 7.1 | 3.6 |
-| 8 | 4 | 11 … 19 | 7.0 | 8.6 |
+| Case | Band | Places | Proof, plan | Oracle, plan | Proof, installed | Oracle, installed |
+|---|---|---|---|---|---|---|
+| 1 | 0 | 0 … 19 | 0.3 | 0.1 | 0.8 | 0.02 |
+| 2 | 1 | 0 … 19 | 0.6 | 0.1 | 1.1 | 0.1 |
+| 3 | 2 | 0 … 19 | 5.2 | 2.5 | 8.7 | 3.3 |
+| 4 | 3 | 0 … 19 | 7.2 | 4.5 | 8.3 | 7.6 |
+| 5 | 4 | 0 … 4 | 7.0 | 5.1 | 8.1 | 6.3 |
+| 6 | 4 | 5 … 9 | 6.7 | 3.2 | 6.7 | 3.4 |
+| 7 | 4 | 10 | 7.1 | 3.6 | 7.4 | 3.6 |
+| 8 | 4 | 11 … 14 | 7.0 (11 … 19) | 8.6 (11 … 19) | 2.1 | 2.6 |
+| 9 | 4 | 15 … 19 | with case 8 | with case 8 | 4.9 | 5.6 |
 
-Proof and oracle are two parameterised tests over the same table, never one test doing both. At the measured parallel
-factor of about 3 (R03-G20-03) the longest case takes about 26 s, below 30 s. ag-091 alone (work 38,168) takes 7.1 s,
-so case 7 cannot be split further.
+Proof and oracle are two parameterised tests over the same table, never one test doing both. The plan expected
+about 26 s for the longest case under the parallel runner (factor 3, R03-G20-03). Measured on the installed code: at
+most 31.9 s in `host-core`, 30.4 s in `host-core-r2` and 29.6 s in `host-core-r3`. ag-091 alone (work 38,168) takes 7.1
+s, so case 7 cannot be split further.
 
 ## CI
 
 `AuroraGeode` runs in group a of `round03-host-tests` (`.github/workflows/ci.yml:296`). Local mirrors of group a:
 379.7 s (R03-G23-02), 344.1 s (R03-G24-02), 335.4 s (R03-G25-02). The new cases cost about 105 s serial (36 recompile,
-41 proof, 28 oracle) and run in parallel with other suites, so the mirror is estimated at 365 … 485 s; the move is a
-real possibility and is prepared:
+41 proof, 28 oracle; installed about 122: 41, 48 and 33) and run in parallel with other suites, so the mirror is
+estimated at 365 … 485 s; the move is a real possibility and is prepared:
 
 - up to 432 s: nothing changes; above 432 s and below 459 s: a sentence in the evidence note;
 - at 459 s or more, or stopped at 540 s: `AuroraGeode` leaves group a for a **new group alone at the next free
   letter** (amendment A3), with a dated comment naming the measurement, and `ci-mirror-<letter>` and `ci-mirror-a-r2`
-  run before the push. Group f holds Color Vaults since `ca378e829`, and Time-Lock Labyrinth's scene gate (R03-G20-04)
-  plans to use group e, so g is next at analyze; the next free letter is read when `ci.yml` is edited.
+  run before the push. Since the analyze step Time-Lock Labyrinth joined group e (`5063511ad`) and Phase
+  Garden and Moire Observatory took g (`1769e6c06`), so h is next at the reconcile; the letter is read when `ci.yml` is
+  edited.
 - Snowflake Foundry and Geode Locksmith also have curricula ahead in group a. Whichever gate measures 459 s first
   moves **its own** game; one writer of `ci.yml` at a time; the filter in row 28 is re-read from the file at run time.
 
@@ -272,7 +281,7 @@ from the repository root. Relative paths only. Runs above 540 s do not exist; sc
 | 6 | `resource-write` | `env VC_WRITE_CURRICULUM=1 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter AuroraGeodeProbeTests/writeCurriculum` | the resource and its digest |
 | 7 | `load-measure` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --no-parallel --filter AuroraGeodeCurriculumTests/loadTimeIsPrinted` | `load()` of 100 entries at most 1.0 s (host, debug, serial; read from `PROBE load`) |
 | 8 | `recompile-measure` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --no-parallel --filter AuroraGeodeRecompileTests` | byte equality; each case <= 10 s serial |
-| 9 | `proof-measure` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --no-parallel --filter AuroraGeodeOracleTests` | proofs; each case <= 10 s serial |
+| 9 | `proof-measure` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --no-parallel --filter AuroraGeodeOracleTests` | proofs; each case <= 10 s serial; run again as `proof-measure-r2` after the split |
 | 10 | `probe` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter AuroraGeodeProbeTests` | 100 attempts per band with asserted counts; both tool tests inert |
 | 11 | `host-core` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter AuroraGeodeCoreTests --skip AuroraGeodeCurriculumPinSetTests` | first digest under RECORD |
 | 12 | `host-core-r2` | as `host-core` | second, equal digest |
@@ -284,7 +293,7 @@ from the repository root. Relative paths only. Runs above 540 s do not exist; sc
 | 18 | `g2301-unchanged` | see block G1 | R03-G23-01 files untouched |
 | 19 | `g2302-unchanged` | see block G2 | R03-G23-02 files untouched |
 | 20 | `vc-unchanged` | `git diff --exit-code --stat <curriculum commit>^ <curriculum commit> -- Packages/VisualCore/Sources Packages/VisualCore/Tests Packages/VisualCore/Package.swift Packages/VisualCoreRendering docs/api` | no shared change by this gate (see note) |
-| 21 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/AuroraGeode --baseline .build/r03g2303-ag-api.txt --update` | about 208, undocumented 0 |
+| 21 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/AuroraGeode --baseline .build/r03g2303-ag-api.txt --update` | 208, undocumented 0 |
 | 22 | `documented-api` | `python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/AuroraGeode` | used shared API documented |
 | 23 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no slow expression in the new files |
 | 24 | `compile-time` | `env VC_PROBE_FULL=1 timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --filter AuroraGeodeProbeTests/compileTimeOfTheCatalog` | release seconds per band, printed |
@@ -304,9 +313,9 @@ from the repository root. Relative paths only. Runs above 540 s do not exist; sc
 | F3 | `reference-1` | `python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean` (only if VisualCore changes) | reference chunk 1 |
 | F4 | `reference-2` | `python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26` (only if VisualCore changes) | reference chunk 2 |
 
-Thirty-nine rows: 35 planned and 4 conditional (F1 … F4). `load-measure` exits 0 whenever the resource loads, so its
-tick quotes the printed seconds against 1.0 s; above it the fallback of O6 runs and the row is repeated as
-`load-measure-r2`. In argvs the `\|` of the table is a plain `|`.
+Thirty-nine rows: 35 planned and 4 conditional (F1 … F4); one rerun so far, `proof-measure-r2`. `load-measure` exits 0
+whenever the resource loads, so its tick quotes the printed seconds against 1.0 s; above it the fallback of O6 runs and
+the row is repeated as `load-measure-r2`. In argvs the `\|` of the table is a plain `|`.
 
 ```text
 G1  git diff --exit-code --stat 13335b7f8 --
@@ -329,9 +338,10 @@ G2  git diff --exit-code --stat 13335b7f8 --
       Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeReplayTests.swift
 ```
 
-**Note on row 20.** It compares this gate's curriculum commit with its parent. A comparison of the base with the working
-tree fails since R03-G16-06, R03-G21-04 and R04-F04 changed `VisualCoreScenes`, its tests and `docs/api`, and a later
-base would prove nothing. A later commit of this gate under `Packages/` repeats the row as `vc-unchanged-r2`.
+**Note on row 20.** It compares this gate's curriculum commit (`7498771c0`) with its parent (`df6f1a0c1`). A comparison
+of the base with the working tree fails since R03-G16-06, R03-G21-04 and R04-F04 changed `VisualCoreScenes`, its tests
+and `docs/api`, and a later base would prove nothing. A later commit of this gate under `Packages/` repeats the row as
+`vc-unchanged-r2`.
 
 **Note on row 1 and unstaged work.** Row 1 compares commits, so it also passes while drafts are in the tree.
 
@@ -410,10 +420,10 @@ line in the R03-G23-04 hand-over: check ag-081 … ag-100 first.
   plan is ready; each re-reads `ci.yml` and measures its own mirror.
 - **O4** The authored notes. Recommend the spec's ten sentences (each at most 80 characters; the checklist step
   reworded ag-041, ag-061 and ag-081, which were not exact for their levels).
-- **O5** Compile seconds in release are unknown (not measured); row 24 prints them. Nothing depends on them.
+- **O5** Compile seconds in release: after compile-time (row 24 prints them). Nothing depends on them.
 - **O6** Load budget. The sibling plans (R03-G24-03, R03-G25-03) measure `load()` in a host debug build against 1.0 s.
   Recommend the same here: read from the printed `PROBE load`, not asserted on CI. If it is above 1.0 s, S16's
-  geometry keys move to a host test (amendment A5 of tasks.md).
+  geometry keys move to a host test (amendment A5 of tasks.md). Settled: 0.335 s, no fallback.
 
 **Ruled by the lead (2026-12-26):** A1 … A8 and O1 … O5 accepted as recommended; the checklist step writes A1 … A8
 into the spec. The decoder's load time is measured at implement (`load()` over all 100 entries, host debug build)

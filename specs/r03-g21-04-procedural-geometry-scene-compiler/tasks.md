@@ -648,13 +648,13 @@ record equals the rules.
   says that the read is deferred by the owner ruling of 2026-12-26 and gives the run id and the state seen. A real
   failure is fixed; a runner-capacity cancel is rerun with `gh run rerun --failed`.
   - Check: `ci-read` (row 35): `gh run list --workflow ci.yml --branch main --limit 3`.
-- [ ] T-R03G2104-046 (lead) Reconcile the documents with the code:
+- [X] T-R03G2104-046 (lead) Reconcile the documents with the code:
   - spec, plan, research, data model, contracts and quickstart name what was built; quickstart §Measured values is
     filled from the records; deviations are dated amendments below; "proposed" is dropped where a thing exists;
   - the carry-forward to X-R03-G21 is written down: scene digests and stills on iOS 26.5, `stills/ios26`, the
     comparison within 2/255;
   - R03-G20-04 is told the lift and forwarding commits (lift branch), R03-G19-05 the forwarding commit (A2).
-  - Expected: `docs-r2` (the argv of row 31) exits 0 when a document changed.
+  - Expected: `docs-r2` (the argv of row 31) exits 0 when a document changed. — Verified 2026-12-26: nine documents reconciled (A27 … A43) in 98a634fef; the debug-only pins and two wrong comments found there follow in the next commit.
 - [ ] T-R03G2104-047 (lead) Run `/speckit-converge`, then `/speckit-implement` for what it appended, each through its
   skill, until converge appends nothing. A task that changes `PG/Scene` or `PG/SceneTests` repeats `host-scene-rN` and
   `pin-set-rN`; one that changes a file of row 23 repeats the export run (`sim-27-x-rN`); one that changes VisualCore

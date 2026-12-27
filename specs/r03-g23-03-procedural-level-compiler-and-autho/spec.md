@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-26
 
-**Status**: Draft
+**Status**: Implemented; close pending (reconciled 2026-12-26 with the installed code, tasks.md §Reconcile amendments)
 
 **Ledger gate**: R03-G23-03 (migration ledger, game feature of experience R03-G23; depends on R03-G23-01 and
 R03-G23-02) · FR-R03G2303-###, SC-R03G2303-###, T-R03G2303-###
@@ -19,10 +19,10 @@ Canonical overrides:
 
 - **Packaging (ADR-0009).** Aurora Geode is experience R03-G23 (`r03-g23.aurora-geode`, premium) inside the single
   VisualCore app. This feature extends `AuroraGeodeCore` in `Packages/ExperiencesRound03` (target
-  `Packages/ExperiencesRound03/Package.swift:136 … 139`, path `AuroraGeode/Core`, no resources today) and adds no app
-  target, bundle identifier, XcodeGen scheme or store listing. Entitlement is the shared premium purchase through the
-  shared purchase controller; nothing in this feature unlocks or gates a level. No advertising, tracking or accounts
-  of any kind.
+  `Packages/ExperiencesRound03/Package.swift:142 … 146`, path `AuroraGeode/Core`, with this feature's one resource) and
+  adds no app target, bundle identifier, XcodeGen scheme or store listing. Entitlement is the shared premium purchase
+  through the shared purchase controller; nothing in this feature unlocks or gates a level. No advertising, tracking or
+  accounts of any kind.
 - **Superseded parts of the source prompt.** The source's price, "no IAP", per-round device campaign and prior-round
   device prerequisites are superseded. **Device-only items:** none (pure logic and one data resource). **Owner-only
   items:** none. No install, launch or test on a physical device before ImplementationLock-100. The simulator run
@@ -31,9 +31,10 @@ Canonical overrides:
   its dated comment `:292 … 294`). The latest local group-a mirror took 335.42 s (`R03-G25-02.ci-mirror-a`,
   2026-12-26; R03-G23-02's own `ci-mirror-a` 379.67 s). The new tests join that filter. If the group-a mirror passes
   432 s (warning) the evidence note records it; at 459 s or more `AuroraGeode` moves alone to a new group at the next
-  free letter, recorded with the measurement (checklist A3; group e, `.github/workflows/ci.yml:332 … 333`, is planned
-  for Time-Lock Labyrinth and group f holds Color Vaults since `ca378e829`, so g is the next free letter at analyze;
-  it is read from `ci.yml` at the edit). Snowflake Foundry and Geode Locksmith (group a too) have their -03 gates
+  free letter, recorded with the measurement (checklist A3; group e holds Pendulum
+  Timeglass and Time-Lock Labyrinth since `5063511ad`, group f Color Vaults since `ca378e829` and group g Phase Garden
+  and Moire Observatory since `1769e6c06`, so h is the next free letter at the reconcile; it is read from `ci.yml` at
+  the edit). Snowflake Foundry and Geode Locksmith (group a too) have their -03 gates
   ahead: whichever gate edits `ci.yml` second re-reads the committed filters (one writer of `ci.yml` at a time).
 - **Reference regression.** No VisualCore change is proposed (§Reuse, clarify Q4), so rule 13 asks no reference
   regression, and `vc-unchanged` shows that the gate's curriculum commit changes no VisualCore file. Only if a
@@ -339,9 +340,9 @@ A bad manifest, a bad authored level, an unfillable band or a tampered resource 
   moves) answering `valid` with shortest = moves and 1 solved state, or 2 on exactly the six levels whose swapped
   setting is within the move count (ag-074, ag-076, ag-091, ag-096, ag-097, ag-100); `certify` proves the depth, the
   certificate and the plain count prove f!. The compiler's counter MUST agree with the solver's count on every solve
-  the compile makes (model and Swift prototype: 110 of 110; by band 25, 21, 24, 20, 20). Those drafts have passed the
-  repair, so their count is always 1; counts of 0 and above 1 MUST be compared with the solver on the 24 small levels
-  of the R03-G23-02 tests and with a plain count on 30 raw drafts.
+  the compile makes (model, Swift prototype and installed compiler: 110 of 110; by band 25, 21, 24, 20, 20). Those
+  drafts have passed the repair, so their count is always 1; counts of 0 and above 1 MUST be compared with the solver on
+  the 24 small levels of the R03-G23-02 tests and with a plain count on 30 raw drafts.
 - **FR-R03G2303-008**: No two catalog levels MAY share a geometry key (the least fingerprint, through
   `CanonicalJSON.leastFingerprint`, over the eight lattice symmetries and every source relabeling of the level rebuilt
   with id "ag-key" and budget 40) or the fingerprint of that rebuilt level; and no band MAY hold more than 2 levels
@@ -357,18 +358,19 @@ A bad manifest, a bad authored level, an unfillable band or a tampered resource 
   with its index and rejection counts by reason, and no partial catalog is returned.
 - **FR-R03G2303-011**: The catalog MUST have a digest over "aurora-geode" and one line per level (fingerprint, move
   count, target `line`) through `CurriculumText.catalogDigest`, pinned by the RECORD rule, and MUST be stored as a
-  JSON resource (proposal: `AuroraGeodeCurriculum.json`, schema 1) through `CurriculumDocument`, which host tests
+  JSON resource (`AuroraGeodeCurriculum.json`, schema 1) through `CurriculumDocument`, which host tests
   recompile byte for byte; the app loads only a resource whose schema, entries and digest check. Because `load()` runs
   while a player waits, `load()` over all 100 entries MUST take at most 1.0 s on the host in a debug build, measured
   serially by the `load-measure` run-check from its printed line and never asserted by a test or on CI. The decoder
   makes no solve; its largest cost is the recomputation of the keys (about 2,720 images). Above 1.0 s only the
   geometry-key test (S16) runs as a named host test over the stored entries instead; `decode` then still refuses two
-  entries whose levels are equal once rebuilt with id "ag-key" and budget 40, and the measurement is repeated. Each
-  entry MUST carry a variety record from `LevelVarietyPlanner.planCurriculum` and its archived world and tier: world =
-  index / 10 + 1 and tier = world (0-based index; the archived rows carry tiers 1 … 10, ten each). The variety names
-  are proposals fixed when the resource is written (clarify Q5); the variety is outside the digest.
-- **FR-R03G2303-012**: Invalid manifests and authored recipes MUST be refused with a typed error (proposal:
-  `AuroraGeodeCurriculumError`, reason code `r3-g23.curriculum`) naming the first bad value. Band assembly MUST use
+  entries whose levels are equal once rebuilt with id "ag-key" and budget 40, and the measurement is repeated. (Measured
+  0.335 s, `load-measure`: the fallback was not taken.) Each entry MUST carry a variety record from
+  `LevelVarietyPlanner.planCurriculum` and its archived world and tier: world = index / 10 + 1 and tier = world (0-based
+  index; the archived rows carry tiers 1 … 10, ten each). The variety names are fixed, since the resource is written
+  (clarify Q5); the variety is outside the digest.
+- **FR-R03G2303-012**: Invalid manifests and authored recipes MUST be refused with a typed error
+  (`AuroraGeodeCurriculumError`, reason code `r3-g23.curriculum`) naming the first bad value. Band assembly MUST use
   `CurriculumBandAssembly` and `CurriculumBandFiller`; the manifest check `CurriculumManifestCheck`; the start
   `PuzzleWalk.walk`; the key `CanonicalJSON.leastFingerprint` with `CellGrid` images and `IndexPermutations`.
   R03-G23-01/02 code keeps its behaviour and every pin; new game code goes into new files of `AuroraGeodeCore`, and
@@ -405,7 +407,7 @@ work, 175,255 of 259,125). The walk ranges reach past the move ranges because a 
 | anchor | 2 | the level has a locked source |
 | bevel | 3 | some corner is cut |
 | prism | 3 | all four corners are cut (eight facets) |
-| trio | 4 | the level has 3 sources |
+| trio | 4 | the level has 3 sources (the code asks for 3 or more; the standard shapes draw at most 3) |
 | overlap | 4 | in the target setting two sources light the same band of the same facet |
 | wide | 5 | width or height is at least 8 |
 | trek | 5 | the witness steps one source at least 4 times |
@@ -445,7 +447,7 @@ s0 step 7, s0 step 7; ag-041 s1 turn 2, s1 step 7, s1 step 7; ag-042 s1 turn 1, 
 4, s1 turn 3, s1 step 1, s1 step 3; ag-062 s1 turn 0, s1 step 3, s1 step 4, s1 step 5; ag-081 s0 turn 5, s0 step 4,
 s2 turn 7, s2 step 5, s2 step 6; ag-082 s1 turn 2, s1 step 5, s1 step 5, s1 step 6, s1 step 7.
 
-### Input schema (proposal)
+### Input schema
 
 Manifest: `id` (slug, "aurora-geode"), `seed` (UInt64), `bands` (5), each with the fields of §Band shapes; a band
 whose sources minus pre-locks exceed 2, whose ranges leave R03-G23-01's bounds, or whose most locks reach its sources
@@ -487,18 +489,21 @@ the decoder or the level loader, or caught by a test.
 - Every host test case MUST finish within 30 s under the parallel runner; cases are sized to at most 10 s serial and
   split by level ranges. Measured in the plan's Swift prototype (debug, serial; research D7): re-checking all 100
   stored levels (257,172 work: bands 2,566; 5,597; 30,098; 43,656; 175,255) takes 41.0 s, band 5 alone 27.8 s in four
-  ranges, the largest single level (ag-091, 38,168 work) 7.1 s. The ranges are measured again on the installed code.
+  ranges, the largest single level (ag-091, 38,168 work) 7.1 s. On the installed code no serial case took more than
+  8.7 s after one split (`proof-measure-r2`). In the whole-target runs this rule was missed three times, by at most
+  1.9 s: twice in `host-core`, once in `host-core-r2`, not in `host-core-r3` (research §Measurements at implement).
 - The compile (110 solver runs, 259,125 work, band 5 175,255; 7,624 counter calls with 1,504,096 calls of `exits`;
-  36.0 s serial in the prototype) is recompiled byte for byte in `RecompileRange`
+  36.0 s serial in the prototype, 37.7 s in `resource-write`) is recompiled byte for byte in `RecompileRange`
   cases by band and slot range through `compileSlot` (`CurriculumBandFiller.fillOne` with the band's stored authored
   entries and stored generated entries of lower slot as the seen set and goal counts), each measured serially before
-  the table is fixed and split again above 10 s.
+  the table was fixed (the longest 8.0 s, `recompile-measure`; no split).
 - Two tool tests are exempt from the 30 s rule, because each compiles the whole catalog: the write path
   `writeCurriculum`, only under `VC_WRITE_CURRICULUM=1` and run alone in the foreground bounded by `timeout 540`, and
   `compileTimeOfTheCatalog`, only under `VC_PROBE_FULL=1`. Each returns at once without its variable, so both are
   inert in every host, simulator and CI pass.
 - The band probe runs 100 attempts per band in every pass and 1,000 under `VC_PROBE_FULL=1`, there in ten cases of at
-  most 8.0 s serial (contracts/compiler.md §Fixtures): whole bands 3, 4 and 5 took 19.3, 10.6 and 11.5 s.
+  most 8.0 s serial (contracts/compiler.md §Fixtures): whole bands 3, 4 and 5 took 19.3, 10.6 and 11.5 s. These are
+  the analyze step's scratch figures; the installed probe prints no seconds per case.
 - Memory, by arithmetic: at most 8 · 81 = 648 candidates and 648 · 647 / 2 = 209,628 candidate pairs per counter
   call (model: at most 192 candidates); a certificate at most the solver's cap of 65,536 entries (model at most
   21,374); breadth-first states at most 18,940 per level in the solver (it stops at the target); the plain count's
@@ -539,21 +544,22 @@ the decoder or the level loader, or caught by a test.
 - **SC-R03G2303-006**: Generated moves never decrease within a band, and band medians over all 20 levels rise
   strictly (model: 1, 2, 3, 4, 5).
 - **SC-R03G2303-007**: 18 invalid manifests (one per check), 2 authored recipes whose level is refused, 1 unfillable
-  band, the 3 counterexamples and 35 of 35 tampered resources are each refused as stated (34 by `decode` and the
-  mirrored copy by its host test, if the load fallback applies); the counter equals the solver's count on every
+  band, the 3 counterexamples and 35 of 35 tampered resources are each refused as stated (all 35 by `decode`, since
+  the load fallback was not needed); the counter equals the solver's count on every
   compile solve (110). Tests assert the model's probe counts, attempts, rejection counts and solver runs.
 - **SC-R03G2303-008**: R03-G23-01/02 pins and files stay unchanged, this gate changes no VisualCore file, and the new
   tests run on every change within the CI group's time budget.
 - **SC-R03G2303-009**: `load()` over all 100 entries takes at most 1.0 s on the host in a debug build
   (`load-measure`), or the geometry-key test runs as a host test (FR-R03G2303-011) and the repeated measurement is at
-  most 1.0 s.
+  most 1.0 s. Measured: 0.335 s, so the first half holds.
 
 ## Model predictions (for the tests; the Swift values are the evidence)
 
 Prediction digest `e26f3115799714682ebbeca51e489804cc0eecea4871f1de4edee6ffe0476d22`; catalog digest
 `264830f1b872cc5517af91d4949a0f53836613e8c54d1dcfca7a60e15aae0455` (the line format of FR-R03G2303-011; pinned
 by the RECORD rule from two host runs, and the pin-set suite fails unless the pin equals this value). A Swift value that
-differs is traced slot by slot; the model is never fitted to the Swift code. The model runs in about 7 s for the catalog
+differs is traced slot by slot; the model is never fitted to the Swift code. The installed code gave this digest in
+`resource-write`, `host-core` and `host-core-r2`; no value differed. The model runs in about 7 s for the catalog
 and about 15 s in all in Python.
 
 | Band | Attempts (worst slot) | Rejections | Generated moves | Median | Most search work | Most states | Most certificate |
@@ -624,15 +630,15 @@ on, the pinned digest) and simulator xcresult (iOS 27.2; iOS 26.5 at X-R03-G23).
 applicable (this feature draws nothing; they belong to the scene features of R03-G23); signed device samples come only
 after ImplementationLock-100. A ticked box is never evidence by itself.
 
-## Proposed files (not yet built)
+## Files
 
 - `Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodeCurriculum.swift` (manifest, bands, ideas, entries,
   catalog decode, error).
 - `Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodeCurriculum+Authored.swift` (ten recipes).
 - `Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodeCompiler.swift` (draft, counter, repair, walk, pre-check,
   finish, key, goal).
-- `Packages/ExperiencesRound03/AuroraGeode/Core/Resources/AuroraGeodeCurriculum.json` and the resources line for
-  `AuroraGeodeCore` in `Packages/ExperiencesRound03/Package.swift` (the target has none today, :136 … 139).
+- `Packages/ExperiencesRound03/AuroraGeode/Core/Resources/AuroraGeodeCurriculum.json` (72,253 bytes) and the resources
+  line of `AuroraGeodeCore` in `Packages/ExperiencesRound03/Package.swift:146`.
 - Tests in `Packages/ExperiencesRound03/AuroraGeode/CoreTests/`: `AuroraGeodeCompilerTests.swift`,
   `AuroraGeodeCurriculumTests.swift`, `AuroraGeodeCurriculumPinSetTests.swift`, `AuroraGeodeOracleTests.swift`,
   `AuroraGeodeProbeTests.swift`, `AuroraGeodeRecompileTests.swift`.
@@ -641,8 +647,9 @@ after ImplementationLock-100. A ticked box is never evidence by itself.
 
 ## Assumptions
 
-The R03-G23-01/02 rules and solver are final. The Swift compiler mirrors the model's draw order exactly. Times are
-from the plan's Swift prototype and must be measured again on the installed code. The archived "cap solver depth at 14 …
+The R03-G23-01/02 rules and solver are final. The Swift compiler mirrors the model's draw order exactly. Times
+named as the prototype's are the plan's; those of the installed code are in research §Measurements at implement. The
+archived "cap solver depth at 14 …
 50 moves" per world is an upper bound the catalog stays far below (moves ≤ 6, budget ≤ 8).
 
 ## Dependencies

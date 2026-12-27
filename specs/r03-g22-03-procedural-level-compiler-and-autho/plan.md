@@ -5,8 +5,9 @@
 
 **Input**: the feature specification (specify 63219a9c0, clarify 1cfaec58c) and the committed sources at HEAD
 d8b1fd3c4 (2026-12-26). Every model figure comes from the lead's independent Python model (prediction digest
-`4953f192…`, catalog digest `ab7c5836…`; research D0 … D13); every Swift figure is an estimate until the named
-run-check measures it. The two plan-time Swift timings are stand-alone `swiftc -Onone` copies in a scratch directory
+`4953f192…`, catalog digest `ab7c5836…`; research D0 … D13); the measured Swift figures are in §Measured against
+predicted, each with its run-check. Reconciled with the installed code on 2026-12-26 (tasks.md §Reconcile amendments).
+The two plan-time Swift timings are stand-alone `swiftc -Onone` copies in a scratch directory
 (research D6).
 
 ## Summary
@@ -55,8 +56,8 @@ O2, accepted).
   (`LevelVariety.swift:215`), `PuzzleValidator.certify` (:26). VisualCoreMath: `RingTurns.wrapped` (:53),
   `GridSymmetry` (:15), `CellGrid.symmetries` (:39), `CellGrid.image(of:under:)` (`GridSymmetry.swift:49`),
   `CellGrid.transposedImage(of:under:)` (`CellGrid+Transpose.swift:30`).
-- **Storage:** one bundled JSON resource; estimate 60 … 80 KB (level JSON 242 bytes on average in the model; Phase
-  Garden's resource 662 bytes per entry).
+- **Storage:** one bundled JSON resource of 78,929 bytes (`resource-write`), 789 bytes per entry (level JSON 242 bytes
+  on average in the model; Phase Garden's resource 662 bytes per entry).
 - **Testing:** Swift Testing in `MoireObservatoryCoreTests` (host, `sim-27.2`; `sim-26.5` at X-R03-G22). Every case at
   most 10 s serial by measurement or arithmetic, so under 30 s under the parallel runner; never a wall-clock assert.
 - **Target platform:** iOS 26.5+ through the one app; no app, UI, scene or GLSL code in this gate.
@@ -68,8 +69,8 @@ O2, accepted).
   `PlainBits` per level: 76,800 `Int` distances (600 KB) and three words per dial (≤ 48 dials per layer); key images 8
   per level; every such case below 16 MB. The exception is `certify`: `PuzzleValidator`'s search keeps every discovered
   state with its move list (`PuzzleValidator.swift:77`, `:96`), up to 76,800 states × 34 moves × 24 bytes, about 63 MB
-  of payload and about 130 MB with array growth, for one band-5 level at a time (the nine cases of bands 4 and 5 in
-  parallel stay near 1.2 GB on the host).
+  of payload and about 130 MB with array growth, for one band-5 level at a time (the 19 installed cases of bands 4 and
+  5 would stay below 2.5 GB on the host even if all ran at once; by arithmetic, not measured).
 
 ## Constitution Check (2.21.0, `.specify/memory/constitution.md:1364`)
 
@@ -123,8 +124,8 @@ VisualCoreMath ◄── VisualCoreSimulation ◄── MoireObservatoryCore ◄
                                               (resource: MoireObservatoryCurriculum.json)
 ```
 
-`MoireObservatoryCore` already depends on VisualCoreMath and VisualCoreSimulation (`Package.swift:146-149`); the only
-manifest change is its `resources:` line. No XcodeGen change: no app target links `MoireObservatoryCore` yet; the
+`MoireObservatoryCore` already depends on VisualCoreMath and VisualCoreSimulation (`Package.swift:153-157`); the only
+manifest change is its `resources:` line (:157). No XcodeGen change: no app target links `MoireObservatoryCore` yet; the
 experience gate links it later.
 
 **Context lifecycle and CPU/renderer isolation.** No GL context, view, timer or thread is created; the compiler is
@@ -148,7 +149,7 @@ pure CPU code in a library target without UIKit. The Swift/GLSL boundary of the 
 | A8 | Plain oracles: `PlainBits` on all 100, `IndependentSky` as its reference where affordable (O2) | accepted (O2) |
 | A9 | `certify` on all 100 in ranges sized by `oracle-measure` (O3) | accepted (O3) |
 | A10 | RECORD pins and a pin-set suite (after `pin`) that also compares the pin with the model's digest | accepted |
-| A11 | Group c unless its mirror reaches 459 s; then `MoireObservatory` moves to group e (a new group if e ≥ 459 s) | accepted |
+| A11 | Group c unless its mirror reaches 459 s; then `MoireObservatory` moves to group e (a new group if e ≥ 459 s) | superseded: moved to the new group g with Phase Garden at 454.5 s (`1769e6c06`; tasks.md A38) |
 | A12 | Public curriculum types carry the `MoireObservatory` prefix (R03-G21-03 A8) | accepted |
 | A13 | Simulator runs from a `git archive` export outside ~/Documents (2026-12-26) | accepted (O6) |
 
@@ -162,21 +163,23 @@ same manifest gives the same bytes on every platform.
 
 ## Project Structure
 
+Line counts are the installed ones; the new files came with the curriculum commit `d8ea3ce4c`.
+
 | File | State | Owner |
 |---|---|---|
-| `Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatoryCurriculum.swift` | new | agent A |
-| `Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatoryCurriculum+Authored.swift` | new | agent B |
-| `Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatoryCompiler.swift` | new | agent C |
-| `Packages/ExperiencesRound03/MoireObservatory/Core/Resources/MoireObservatoryCurriculum.json` | generated | lead |
-| `Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatoryCompilerTests.swift` | new | agent D |
-| `Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatoryCurriculumTests.swift` | new | agent E |
-| `Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatoryCurriculumPinSetTests.swift` | new | agent E |
-| `Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatoryOracleTests.swift` | new | agent F |
-| `Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatoryProbeTests.swift` | new | agent G, lead from T-R03G2203-033 |
-| `Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatoryRecompileTests.swift` | new | agent H (table: lead) |
+| `Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatoryCurriculum.swift` | new, 690 lines | agent A |
+| `Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatoryCurriculum+Authored.swift` | new, 92 lines | agent B |
+| `Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatoryCompiler.swift` | new, 1,166 lines | agent C |
+| `Packages/ExperiencesRound03/MoireObservatory/Core/Resources/MoireObservatoryCurriculum.json` | generated, 78,929 bytes | lead |
+| `Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatoryCompilerTests.swift` | new, 1,287 lines | agent D |
+| `Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatoryCurriculumTests.swift` | new, 524 lines | agent E |
+| `Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatoryCurriculumPinSetTests.swift` | new, 19 lines | agent E |
+| `Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatoryOracleTests.swift` | new, 1,020 lines | agent F |
+| `Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatoryProbeTests.swift` | new, 235 lines | agent G, lead from T-R03G2203-033 |
+| `Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatoryRecompileTests.swift` | new, 130 lines | agent H (table: lead) |
 | `Packages/ExperiencesRound03/Package.swift` (resources line of `MoireObservatoryCore`) | edit | lead |
 | `README.md`, `docs/automatedtesting.md` | edit | lead |
-| `.github/workflows/ci.yml` (only if the move rule fires) | edit | lead |
+| `.github/workflows/ci.yml` (group g, `1769e6c06`) | edited | lead |
 | `specs/r03-g22-03-procedural-level-compiler-and-autho/*` (plan, tasks, evidence notes) | edit | lead |
 | `.autonomy/private/lead-scripts/g2203/` (the model; never committed) | new | lead |
 
@@ -212,6 +215,10 @@ carrier helpers live in the new test files (D's carrier, F's `PlainBits`).
    commit**); `docs`, `autocreator`; `ci-read` (may be deferred by the owner ruling of 2026-12-26, stated honestly in
    the record); converge (skill) until nothing is appended; `catalog` last; seal and record.
 
+**As executed (2026-12-26).** Baselines `ce7cfc356`; curriculum commit `d8ea3ce4c` (made before `type-check-scan` and
+`round03-curricula` had run); README row and testing entry `aaf1f2d97` (before the evidence commit); CI move
+`1769e6c06`. Still to run: see tasks.md A35.
+
 One writer per file. Agents never commit, push, run a run-check, or build the repository; they work in their own
 scratch copy and hand over files; the lead retests every file before a tick. No agent runs `swift test` while the
 lead runs a host check.
@@ -222,16 +229,16 @@ lead runs a host check.
   enumeration's count against the solver's count. One case per band (≤ 281 nodes per level).
 - `MoireObservatoryOracleTests.plainOraclesAndCertifyAgree(range:)` over `OracleRange`: `PlainBits` count 1 with the
   stored target, `PlainBits` breadth-first depth = moves, `IndependentSky.judgement` equal to `PlainBits` on the
-  target-anchored settings, the start and the target, `IndependentSky.allSettings` count and `IndependentSky.reachable`
-  depth on levels with at most 1,024 settings, and `certify` with depth = moves giving one solved state and shortest =
-  moves. Planned ranges, 12 cases of band-order positions: bands 1 … 3 whole; band 4 in 0…4, 5…9, 10…14, 15…19; band 5
-  in 0…4, 5…7, 8…9, 10…14, 15…19; each split further if `oracle-measure` shows a case above 10 s serial (model explored
-  sums: 565,922 and 751,616). An analyze-time scratch run (debug, load average about 20, `nice`) took 6.7 … 11.3 s of
-  CPU for the nine cases of bands 4 and 5 without `PlainBits`, so a split of band 5's
-  0…4, 5…7 or 10…14 is possible.
+  target-anchored settings, the start and the target, `IndependentSky.allSettings` count and
+  `IndependentSky.reachable` depth on levels with at most 1,024 settings, and `certify` with depth = moves giving one
+  solved state and shortest = moves. Installed ranges, 22 cases of band-order positions: bands 1 … 3 whole; band 4 in
+  0…2, 3…4, 5…7, 8…9, 10…12, 13…14, 15…17, 18…19; band 5 in 0…2, 3…4, 5, 6, 7…8, 9, 10…11, 12, 13…14, 15…17, 18…19.
+  Agent F split the planned 12 before installation (a scratch case took 13.2 s); `oracle-measure` printed at most
+  7.634 s, so no further split (model explored sums: 565,922 and 751,616). An analyze-time scratch run (debug, load
+  average about 20, `nice`) took 6.7 … 11.3 s of CPU for the nine planned cases of bands 4 and 5 without `PlainBits`.
 - `MoireObservatoryRecompileTests.rangeRecompilesByteForByte(range:)`: one `RecompileRange` per band, each comparing
   the recompiled entries' canonical bytes with the stored ones and printing `PROBE recompile band <b> slots <x>…<y>
-  authored <i,…|-> attempts <a> seconds <t>`; split by slots when `recompile-measure` shows a case over 10 s serial.
+  authored <i,…|-> attempts <a> seconds <t>`. `recompile-measure` printed at most 1.867 s, so the five cases stand.
 
 ## Simulator matrix
 
@@ -268,6 +275,13 @@ phone as destination, recorded as a later gate's check; nothing in this gate cal
 
 ## CI (research D10)
 
+**Outcome (2026-12-26).** `5063511ad` moved Time-Lock Labyrinth to group e (290.6 s, `R03-G20-04.ci-mirror-e`). Group
+c, then with Phase Garden's scene suites and this gate's 175 tests, took 454.5 s (`R03-G20-04.ci-mirror-c-r2`): noted
+above 432 s, 4.5 s below the move line. `1769e6c06` moved Phase Garden and Moire Observatory together into the new
+group g (ci.yml:343-344, `PhaseGarden|MoireObservatory`) before either gains more suites. Group g's seconds: after
+ci-mirror-g. Group c's new filter (ci.yml:316) has no mirror. The rule below is the plan as it stood; tasks.md A38 and
+A39 supersede it.
+
 Group c filter `ci.yml:316` already names `MoireObservatory`; no edit expected unless the rule fires. Latest mirror
 397.6 s (`R03-G21-03.ci-mirror-c`); added serial CPU about 60 … 175 s (estimate); expected mirror 455 … 570 s, so a move
 is likely. `ci-mirror-c` copies the filter verbatim at run time; above 432 s it is noted; at 459 s or more (or stopped
@@ -285,8 +299,8 @@ path from the repository.
 
 | # | Name | Argv | Proves |
 |---|---|---|---|
-| 1 | `baseline` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryCoreTests` | R03-G22-01/02 tests before (117 in 8 suites) |
-| 2 | `documented-decls-before` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/MoireObservatory --baseline .build/r03g2203-mo-api.txt --update` | declaration count before (146 expected) |
+| 1 | `baseline` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryCoreTests` | R03-G22-01/02 tests before (measured: 117 in 8 suites) |
+| 2 | `documented-decls-before` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/MoireObservatory --baseline .build/r03g2203-mo-api.txt --update` | declaration count before (measured: 146) |
 | 3 | `build` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` | the contract compiles |
 | 4 | `probe-full` | `env VC_PROBE_FULL=1 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryProbeTests` | grounding counts asserted equal to research D8 |
 | 5 | `resource-write` | `env VC_WRITE_CURRICULUM=1 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryProbeTests/writeCurriculum` | the resource, digest vs `ab7c5836…`, per-band seconds |
@@ -299,16 +313,16 @@ path from the repository.
 | 12 | `pin` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryCurriculumTests` | the pinned digest equal |
 | 13 | `pin-set` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryCurriculumPinSetTests` | no "RECORD" left; the pin equals the model's digest |
 | 14 | `host-core-r3` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryCoreTests` | the whole target after the pin |
-| 15 | `documented-decls` | as `documented-decls-before`, after the Core files | +N declarations, 0 undocumented |
+| 15 | `documented-decls` | as `documented-decls-before`, after the Core files | 221 declarations (+75), 0 undocumented |
 | 16 | `documented-api` | `python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/MoireObservatory` | every public declaration documented |
 | 17 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no slow-to-type-check expression (CI rule) |
 | 18 | `round03-curricula` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter CurriculumTests` | every round-three curriculum unchanged |
 | 19 | `api-baseline` | `python3 scripts/check_public_api.py` | VisualCore count unchanged (no lift) |
 | 20 | `core-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatoryCoreTests --result-name r03g2203-core-27-x` | iOS 27.2: all pass, digest equal (iOS 26.5 at X-R03-G22) |
-| 21 | `ci-mirror-c` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter '<group c filter of ci.yml:316, verbatim>'` | group c time (rule §CI) |
-| 22 | `ci-mirror-e` | (fallback) as `ci-mirror-c` with group e's filter as committed then plus `\|MoireObservatory` (today `'PendulumTimeglass\|MoireObservatory'`) | group e after a move |
-| 23 | `ci-mirror-c-r2` | (fallback) as `ci-mirror-c` with group c's new filter | group c after a move |
-| 24 | `ci-mirror-new` | (fallback of the fallback) as `ci-mirror-c` with `'MoireObservatory'` | the new group (next free letter) |
+| 21 | `ci-mirror-c` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter '<group c filter of ci.yml:316, verbatim>'` | group c time (rule §CI); not run under this gate, `R03-G20-04.ci-mirror-c-r2` stands for it (A38) |
+| 22 | `ci-mirror-e` | (fallback) as `ci-mirror-c` with group e's filter as committed then plus `\|MoireObservatory` (today `'PendulumTimeglass\|MoireObservatory'`) | group e after a move; not needed (A39) |
+| 23 | `ci-mirror-c-r2` | (fallback) as `ci-mirror-c` with group c's new filter | group c after a move; not run (A39) |
+| 24 | `ci-mirror-new` | (fallback of the fallback) as `ci-mirror-c` with `'MoireObservatory'` | the new group (next free letter); replaced by row 32 (A39) |
 | 25 | `ci-read` | `gh run view <run id> --json conclusion,headSha,status,workflowName` | the pushed run (may be deferred) |
 | 26 | `script-tests-a` | `python3 scripts/test_scripts.py -k '__main__.[A-L]*'` (`--timeout 900`, alone) | script tests, part a |
 | 27 | `script-tests-b` | `python3 scripts/test_scripts.py -k '__main__.[M-Z]*'` (`--timeout 900`, alone) | script tests, part b |
@@ -316,6 +330,7 @@ path from the repository.
 | 29 | `docs` | `python3 scripts/validate_docs.py` | documents valid |
 | 30 | `autocreator` | `python3 scripts/validate_autocreator.py` | steering documents agree |
 | 31 | `catalog` | `python3 scripts/build_catalog.py --check` (last) | catalog hash current |
+| 32 | `ci-mirror-g` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhaseGarden\|MoireObservatory'` | group g time, added by A39 (after ci-mirror-g) |
 
 Notes. Reruns at implement take their own names with the same argv (`build-r2`, `recompile-measure-r2`,
 `oracle-measure-r2`, `load-measure-r2`, `host-core-a2`, …). The two RECORD runs skip the pin-set suite, which fails by
@@ -324,22 +339,24 @@ both exit 0. The probe filter names the suite, so `probe` also runs `writeCurric
 `VC_WRITE_CURRICULUM=1`. `recompile-measure` and `oracle-measure` run with `--no-parallel`: their seconds are serial,
 the figure the 10 s rule bounds; the parallel figures are read in `host-core` against 30 s. `ci-read` finds the run
 with `gh run list`; `gh run watch` only on a run already `in_progress`. No `reference-1`/`reference-2` (no VisualCore
-change). 31 rows; 28 planned to run and 3 conditional (`ci-mirror-e`, `ci-mirror-c-r2`, `ci-mirror-new`, only when the
-move rule fires). `load-measure` runs alone; its exit code proves only that the resource loads, so its tick quotes the
-printed seconds against 1.0 s.
+change). 31 planned rows, 28 to run and 3 conditional (`ci-mirror-e`, `ci-mirror-c-r2`, `ci-mirror-new`, only when the
+move rule fires); row 32 was added at reconcile and takes the place of rows 21 … 24. `load-measure` runs alone; its
+exit code proves only that the resource loads, so its tick quotes the printed seconds against 1.0 s.
 
 ## Probe lines (research D8)
 
 - `PROBE band <b> mode ci|full part <x>…<y> attempts <a> accepted <n> rejections <reason>=<count>… moves
   <m>=<count>… rounds <r>=<count>… locks <l>=<count>… seconds <t>` and `PROBE band <b> model …` (full mode).
 - `PROBE recompile band <b> slots <x>…<y> authored <i,…|-> attempts <a> seconds <t>`.
-- `PROBE oracle-seconds band <b> slots <x>…<y> proof <t>|- oracle <t>|-`; `PROBE oracle-explored-max <n> model <m>`.
-- `PROBE compile band <b> seconds <t> attempts <a> rejections <reason>=<count>…` (write path).
+- `PROBE oracle-seconds band <b> slots <x>…<y> proof <t>|- oracle <t>|-`; `PROBE oracle-explored-max <n> model <m>
+  (band maximum) band <b> slots <x>…<y>`.
+- `PROBE compile band <b> seconds <t> attempts <a> rejections <reason>=<count>… model attempts …` (write path).
+- `PROBE tamper <check> checks <failing checks>: <name>`, 29 lines (the file cut in half prints none).
 - `PROBE load seconds <t> entries <n>` (`load-measure`; judged by the lead against 1.0 s, never asserted).
 - `PROBE curriculum-digest <hex>`; `PROBE curriculum-model-digest equal|differ`; `PROBE curriculum-line <index>
   <line>` (write path); `PROBE resource-bytes <n>`; `PROBE curriculum-band-medians …`.
 
-Seconds are printed, never asserted.
+Bands are printed 0-based. Seconds are printed, never asserted.
 
 ## Pre-mortem (the visual complexity of wave mathematics)
 
@@ -397,21 +414,30 @@ rulings into the spec on 2026-12-26.
 sentence above on the load budget: above 1.0 s only the geometry key moves into a host test; the contrast costs one
 judgement a level and `verify` one replay, so both stay in the decoder. A scratch decoder took about 0.11 s of CPU.
 
-## Measured against predicted (filled at implement)
+## Measured against predicted (filled at reconcile, 2026-12-26)
+
+Every named check has exit code 0. "after <check>" marks a value whose check has no record yet.
 
 | Quantity | Predicted (model or estimate) | Measured (run-check) |
 |---|---|---|
-| Catalog digest | `ab7c5836…` (model) | — |
-| Attempts per band | 65, 117, 131, 138, 585 (model) | — |
-| Grounding (1,000 attempts) | accepted 275, 164, 146, 75, 38 (model) | — |
-| Band medians (all 20) | 2, 3, 4, 5, 6 (model) | — |
-| Most settings / explored | 76,800 / 76,800 (model) | — |
-| Whole compile, Swift serial | 2 … 10 s (estimate, research D7) | — |
-| Oracle bands 4 + 5, serial | 40 … 130 s, mostly `certify` (estimate, research D6) | — |
-| Resource bytes | 60 … 80 KB (estimate) | — |
-| `load()`, 100 entries, serial debug | budget 1.0 s; about 0.11 s of CPU in a scratch decoder (analyze) | — |
-| Moire declarations | 146 before (model count) | — |
-| Group c mirror | 455 … 570 s (estimate) | — |
+| Catalog digest | `ab7c5836…` (model) | `ab7c5836…`, model comparison "equal" (`resource-write`, `host-core`, `host-core-r2`, `pin`, `host-core-r3`) |
+| Attempts per band | 65, 117, 131, 138, 585 (model) | 65, 117, 131, 138, 585; every rejection count equal (`resource-write`) |
+| Grounding (1,000 attempts) | accepted 275, 164, 146, 75, 38 (model) | 275, 164, 146, 75, 38; rejections, moves, rounds and locks equal (`probe-full`) |
+| Band medians (all 20) | 2, 3, 4, 5, 6 (model) | 2, 3, 4, 5, 6 (`pin`, `host-core-r3`) |
+| Most settings / explored | 76,800 / 76,800 (model) | explored 76,800 (`oracle-measure`); no log prints the most settings |
+| Whole compile, Swift serial | 2 … 10 s (estimate, research D7) | 2.6 s: bands 0.06, 0.30, 0.11, 0.39, 1.70 s (`resource-write`) |
+| Oracle bands 4 + 5, serial | 40 … 130 s, mostly `certify` (estimate, research D6) | 84.3 s: band 4 28.8 s in 8 cases, band 5 55.5 s in 11; longest case 7.634 s (`oracle-measure`) |
+| Resource bytes | 60 … 80 KB (estimate) | 78,929 bytes (`resource-write`) |
+| `load()`, 100 entries, serial debug | budget 1.0 s; about 0.11 s of CPU in a scratch decoder (analyze) | 0.102 s (`load-measure`) |
+| Moire declarations | 146 before (model count) | 146 before (`documented-decls-before`), 221 after, 0 undocumented (`documented-decls`) |
+| Group c mirror | 455 … 570 s (estimate) | 454.5 s, without Time-Lock Labyrinth and with Phase Garden's scene suites (`R03-G20-04.ci-mirror-c-r2`) |
+| Group g mirror | no prediction | after ci-mirror-g |
+| Longest recompile case, serial | at most 10 s (limit) | 1.867 s, band 5 (`recompile-measure`) |
+| Whole target, parallel | cases under 30 s (limit) | 175 tests in 14 suites in 27.3 s (`host-core-r3`); longest printed oracle case 21.8 s (`host-core-r2`) |
+| VisualCore declarations | unchanged by this gate | 6,571, equal to the committed baseline (`api-baseline`) |
+| Slow expressions | none | after type-check-scan |
+| Round-three curricula | all pass | after round03-curricula |
+| iOS 27.2 | 175 tests, digest equal | after core-27-x |
 
 ## Complexity Tracking
 

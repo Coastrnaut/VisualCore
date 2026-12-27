@@ -1,4 +1,4 @@
-# Contract: the stored catalog (proposed)
+# Contract: the stored catalog (installed 2026-12-26, commit `7498771c0`)
 
 `AuroraGeode/Core/Resources/AuroraGeodeCurriculum.json`, copied by the target's `resources:` line, read with
 `CurriculumText.resourceData(bundle: .module, name: "AuroraGeodeCurriculum")`.
@@ -24,8 +24,8 @@ No certificate is stored.
 
 ## Public surface (`AuroraGeodeCurriculum.swift`; `standard` in `AuroraGeodeCurriculum+Authored.swift`)
 
-With the seven functions and two constants of compiler.md this adds 68 public declarations, 140 → 208 (counted at
-analyze on a type-checked copy).
+With the seven functions and two constants of compiler.md this adds 68 public declarations, 140 → 208
+(`documented-decls`).
 
 ```swift
 public enum AuroraGeodeIdea: String, Sendable, Codable, CaseIterable {
@@ -119,6 +119,12 @@ extension AuroraGeodeCurriculum {
 }
 ```
 
+The installed file has further internal members: on the manifest `standardID`, `standardSeed`, `standardShapes`,
+`standardAuthored`, `maxNameLength`, `maxFreeSources` and the bounds `sideBounds`, `sourceBounds`, `editBounds`,
+`slackBounds`, `attemptBounds`, `searchBounds`; on the catalog `entryCount`, `digestLine(_:)`, `band(of:)`,
+`world(of:)`, `setting(line:)` (the strict target parser) and `StoredContrast`. `witness(_:)` puts the entry's whole
+work into `searchWork`, with `states` 0 and no certificate, because an entry stores only the sum.
+
 `checked` is `CurriculumDocument<StoredEntry>.decodeCatalog(as: Refusal.self, …)`. `decode` calls it and throws the
 refusal's `error`; `refusal(of:)` calls it and returns the refusal's `name`. So there is one order of checks, and the
 steps that the shared document code decides (S0, S1, S17) are named by `Refusal`'s own conformance.
@@ -126,10 +132,10 @@ steps that the shared document code decides (S0, S1, S17) are named by `Refusal`
 ## Digest
 
 `CurriculumText.catalogDigest(id: "aurora-geode", lines:)`, one line per entry in order:
-`<level.fingerprint> <moveCount> <target.line>`, with the stored level (id `ag-NNN`, budget moves + slack). Model value,
-printed beside the actual one; the pin comes from two host runs and `AuroraGeodeCurriculumPinSetTests` asserts that it
-equals:
-`264830f1b872cc5517af91d4949a0f53836613e8c54d1dcfca7a60e15aae0455`. The first and last lines, from the scratch run:
+`<level.fingerprint> <moveCount> <target.line>`, with the stored level (id `ag-NNN`, budget moves + slack). The pin
+comes from `host-core` and `host-core-r2`; `AuroraGeodeCurriculumPinSetTests` asserts that it equals the model's value:
+`264830f1b872cc5517af91d4949a0f53836613e8c54d1dcfca7a60e15aae0455`. The first and last lines
+(`digestFollowsItsLineFormat`):
 
 ```text
 a4f88f089cb47c76e312770bc17270de1441bd417526a7b39a0b3e3619752dd1 2 1.2/4
@@ -152,7 +158,7 @@ builds, then compares digests. The first failure is thrown; no partial value.
 | S6 | `AuroraGeodeLevel.decode` refuses the level's canonical bytes | `resource` |
 | S7 | `certifiedImpossible` | `resource` |
 | S8 | more than 2 free sources | `resource` |
-| S9 | target line that does not parse, is not `isBoard`, or whose `physicalJudge` is not `solved` | `resource` |
+| S9 | target line that does not parse, is not `isBoard`, or is not solved (`isSolved`, which asks `physicalJudge`) | `resource` |
 | S10 | witness edits that do not replay to the target | `resource` |
 | S11 | `moveCount` other than the number of edits | `resource` |
 | S12 | level budget below the moves | `resource` |
@@ -162,9 +168,10 @@ builds, then compares digests. The first failure is thrown; no partial value.
 | S16 | a geometry key shared by two entries | `resource` |
 | S17 | digest mismatch | `digest` |
 
-S6 … S15 run entry by entry; S16 after all entries. An unknown edit kind is refused by S0's decoding. Equal "ag-key"
-fingerprints imply equal keys (the identity image is among the images), so S16 compares keys only. S10 replays with
-`PuzzleReplay.replayed` over `AuroraGeodePuzzle`, which carries no budget, so a budget below the moves reaches S12.
+S2 … S5 run first, S4 and S5 each over all entries; then S6 … S15 entry by entry; S16 after all entries. An unknown edit
+kind is refused by S0's decoding. Equal "ag-key" fingerprints imply equal keys (the identity image is among the images),
+so S16 compares keys only. S10 replays with `PuzzleReplay.replayed` over `AuroraGeodePuzzle`, which carries no budget,
+so a budget below the moves reaches S12.
 
 Target text is parsed strictly: the parsed setting's `line` must equal the stored text.
 
@@ -174,34 +181,36 @@ tier, variety, attempt, repairs, work, solution count, rejections. Tests prove t
 Load cost: no solve; S16 builds 48 images for each of the 40 three-source levels, 16 for the 40 two-source and 8 for
 the 20 one-source levels, 2,720 level encodings. Budget: `load()` over all 100 entries at most 1.0 s on the host in a
 debug build, measured by `load-measure` (`AuroraGeodeCurriculumTests/loadTimeIsPrinted`, `PROBE load`) and never
-asserted. A decoder written for the analyze step took 0.34 s in a debug build on a loaded machine, 0.30 s of it in S16,
-so the fallback is not expected.
+asserted. Measured: 0.335 s (`load-measure`). A decoder written for the analyze step took 0.34 s, 0.30 s of it in S16.
 
-**Fallback above 1.0 s.** Only S16's geometry keys move to a host test. `decode` then refuses two entries whose levels
-are equal once rebuilt with id "ag-key" and budget 40 (`hasDistinctLevels(_:)`, 0.004 s in the same run), which still
-refuses 34 of the 35 tampers; the mirrored ag-063 is refused by the host test `mirroredCopyFailsTheKeyTest` over the
-stored entries through `hasDistinctKeys(_:)`. S1 … S15 and S17 stay: the contrast costs almost nothing, because it is
-the first legal edit on all 100 levels.
+**Fallback above 1.0 s: not taken** (0.335 s), so `hasDistinctLevels(_:)` and `mirroredCopyFailsTheKeyTest` do not exist
+and `decode` refuses all 35 tampers. The plan for that case was: only S16's geometry keys move to a host test. `decode`
+then refuses two entries whose levels are equal once rebuilt with id "ag-key" and budget 40 (`hasDistinctLevels(_:)`,
+0.004 s in the same run), which still refuses 34 of the 35 tampers; the mirrored ag-063 is refused by the host test
+`mirroredCopyFailsTheKeyTest` over the stored entries through `hasDistinctKeys(_:)`. S1 … S15 and S17 stay: the contrast
+costs almost nothing, because it is the first legal edit on all 100 levels.
 
 ## Writing
 
 `AuroraGeodeProbeTests/writeCurriculum` returns at once unless `VC_WRITE_CURRICULUM=1`. It compiles the whole catalog
-(about 36 s in debug), writes the file beside the source found from `#filePath`, and prints the digest, whether the
-model's is equal, the byte count and per-band figures. It and `compileTimeOfTheCatalog` (a whole compile under
-`VC_PROBE_FULL=1`, seconds printed) are tool tests, exempt from the 30 s rule and inert in every host, simulator and
-CI pass; the write path is run alone under `timeout 540`. The file is never edited by hand. Before the first write it
-holds `{}` and one LF, which `load()` refuses with `resource`.
+(37.7 s in debug, `resource-write`), writes the file beside the source found from `#filePath`, and prints the digest,
+whether the model's is equal, the byte count and per-band figures. It and `compileTimeOfTheCatalog` (a whole compile
+under `VC_PROBE_FULL=1`, seconds printed) are tool tests, exempt from the 30 s rule and inert in every host, simulator
+and CI pass; the write path is run alone under `timeout 540`. The file is never edited by hand. Before the first write
+it holds `{}` and one LF, which `load()` refuses with `resource`.
 
 ## Tests (`AuroraGeodeCurriculumTests`)
 
 - Catalog facts: 100 entries, 20 per band, ids in order; moves never decrease among generated levels; medians 1, 2,
   3, 4, 5; free sources 1 on 72 and 2 on 28; world and tier; no idea early; authored ideas, "lacks" rule and
-  notes; goals at most 2 per band; keys distinct.
+  notes. Goals at most 2 per band and distinct keys are in `AuroraGeodeOracleTests/keysAreDistinctAndGoalsAreCapped`.
 - Model literals asserted: attempts per band 236, 309, 197, 872, 2,482 (from the generated entries' `attempt` + 1) and
   the stored rejection sums `ambiguous` 2,918, `duplicate` 1, `invalidLevel` 15, `outOfBand` 951, `repeatGoal` 5,
   `shape` 112, `untaught` 4 (4,006 = 4,096 attempts − 90 accepted).
 - `loadTimeIsPrinted`: `load()` once, `PROBE load`, no time asserted.
 - `encoded()` of the loaded catalog equals the resource bytes.
+- `targetTextIsStrict`: six target texts that are not canonical are refused at S9, beside the 35 tampers;
+  `untouchedTreeDecodes` and `tampersCoverEveryStep` check the tamper table itself.
 - Invalid manifests: one case for each of the 18 checks, each valid but for one value: the manifest's id and its
   numbers of shapes and recipes (a bad id, four shapes, nine recipes), the 11 shape fields and the 4 recipe fields of
   data-model.md (three free sources, `mostLocked` = sources, a note of 81 characters and a recipe out of order among
@@ -232,6 +241,6 @@ holds `{}` and one LF, which `load()` refuses with `resource`.
 
 Every tamper that still holds entries, but for the two of S17, carries a digest recomputed from its own content (the
 fingerprint is the hash of the level's canonical bytes, so a level that no longer decodes has one too); only the named
-step can refuse it. All 35 were refused at their named step by the analyze step's decoder. A tamper that would trip an
+step can refuse it. All 35 are refused at their named step (`host-core-r3`). A tamper that would trip an
 earlier step is built so that all earlier steps pass; the test asserts the error case, and for `resource` also the
 step, through an internal `refusal(of:)` that returns the step's name.

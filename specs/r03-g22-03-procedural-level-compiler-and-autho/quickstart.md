@@ -59,12 +59,32 @@ A stall ("timed out while preparing to run tests"): `sample` the simulator's xct
 ## 5. CI mirror and close
 
 ```bash
-# the group c filter of ci.yml:316 (round03-host-tests), copied verbatim at run time
-F='PhasePrism|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|WavefrontWeaver|'
-F="${F}TimeLockLabyrinth|PhaseGarden|MoireObservatory"
-timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter "$F"
+# ci-mirror-g: the group g filter of ci.yml:344 (round03-host-tests), copied verbatim at run time
+timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhaseGarden|MoireObservatory'
 ```
 
-At 459 s or more: move `MoireObservatory` to group e, or to the next free letter (plan §CI). Then the script tests
+Group c with both games took 454.5 s (`R03-G20-04.ci-mirror-c-r2`), so they moved to group g in `1769e6c06` (plan §CI).
+A mirror above 432 s is noted, one of 459 s or more calls for another move. Then the script tests
 (three parts, alone), `python3 scripts/validate_docs.py`, `python3 scripts/validate_autocreator.py`, the CI read (may be
 deferred by the owner ruling of 2026-12-26) and last `python3 scripts/build_catalog.py --check`.
+
+## Measured values
+
+`elapsed_seconds` of the records of 2026-12-26, all exit 0; "after <check>" has no record yet.
+
+| Check | Measured |
+|---|---|
+| `build` | 13.3 s |
+| `probe-full` / `probe` | 23.4 s / 18.2 s; 3 tests each, counts equal to the model |
+| `resource-write` | 16.0 s; 1 test, 78,929 bytes, model digest equal |
+| `load-measure` | 12.1 s; `PROBE load seconds 0.102 entries 100` |
+| `recompile-measure` | 16.2 s; 2 tests, longest case 1.867 s |
+| `oracle-measure` | 118.8 s; 7 tests, longest range case 7.634 s |
+| `host-core` / `host-core-r2` | 40.7 s / 45.6 s; 174 tests in 13 suites |
+| `pin` / `pin-set` | 17.3 s, 17 tests / 12.7 s, 1 test |
+| `host-core-r3` | 40.8 s; 175 tests in 14 suites |
+| `documented-decls` / `documented-api` | 221 declarations, 0 undocumented / 53 of 53 used names documented |
+| `api-baseline` | "public declarations: 6571; undocumented: 0" |
+| `type-check-scan`, `round03-curricula` | after each check |
+| `core-27-x`, `ci-mirror-g` | after each check |
+| `script-tests-a`, `-b`, `-c`, `docs`, `autocreator`, `ci-read`, `catalog` | after each check |

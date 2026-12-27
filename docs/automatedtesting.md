@@ -14,8 +14,8 @@ R03-G19-04 scenes, `Mesh.sectorRing`, `MeshOutline.hueGlyph`, `LatticeLayout` an
 touch input, R03-G20-04's and R03-G21-04's scenes with `Mesh.beads`, R03-G22-03's and
 R03-G23-03's curricula; R03-G16-05's
 GLSL look and `LitShading.lamp`; Polar Waveglass and Color Vaults in CI group d, Photon Orchard, Aurora Geode, Snowflake
-Foundry and Geode Locksmith in group a, Pendulum Timeglass in a new group e; group c at 398 s, group e at 143 s, group a
-at 335 s).
+Foundry and Geode Locksmith in group a, Pendulum Timeglass and Time-Lock Labyrinth in group e; on 2026-12-26 group a took 353 s, d 329 s,
+e 290 s and f 94 s; group c reached 455 s, so Phase Garden and Moire Observatory moved to a new group g).
 games with unchanged pins, reason-coded catalog errors, witness-built save states; R03-G05-06: shared carry flow, selection highlight, input ranges and input host adopted by
 four games with unchanged probes, a test entry with touch keys, a fixture of named parts; R03-G05-05: lit-game lifts with byte-equal probes, sheen at the edges; shared radial gradient and flash counter, disc codes in uv.x, hue by chroma angle, a
 probe of the class constants first; R03-G05-04: five shared scene helpers proven byte-identical by four pinned scene digests, a
@@ -1338,7 +1338,7 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   - Path as at R03-G22-03, with two more steps: `counter-solver` first proves the counter against the solver, and
     `proof-measure` times proofs and oracles with `--no-parallel`.
   - `proof-measure` printed 12.9 s for one oracle case of nine levels. The case was split by places (`proof-measure-r2`,
-    longest 8.1 s). The suite asserts its own number of cases, so a split changes that number too.
+    longest 8.69 s). The suite asserts its own number of cases, so a split changes that number too.
   - 100 levels load in 0.335 s; 110 solver runs agree with the counter; 176 tests in 15 suites take 52 s in parallel.
 - **A stored curriculum whose oracles are split to stay under ten seconds** (R03-G22-03, 2026-12-26).
   - Path: `build` with a `{}` resource, `probe-full` (`VC_PROBE_FULL=1`, 1,000 attempts per band equal to the model),

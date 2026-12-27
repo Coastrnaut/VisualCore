@@ -554,13 +554,13 @@ and the fingerprint.
     and `lit-stills-unchanged` exit 0. All nine pictures were looked at: the selected gate ring or chamber floor is
     clearly brighter than its surroundings on cv-001, cv-041 and cv-081, and each preview shows gate 1 turned without a
     highlight.
-- [ ] T-R03G1606-038 (lead) The CI group mirrors (the `ci.yml` edit was committed at T-012).
+- [X] T-R03G1606-038 (lead) The CI group mirrors (the `ci.yml` edit was committed at T-012).
   - Both mirrors, each alone. Expected: each exit 0 in ≤ 459 s; no game is lost from the union of the groups.
     Above 459 s for group d, the `ci-time-<game>` checks of the plan follow. Tests are never shortened to fit.
   - Check: `ci-mirror-d` (row 36): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     'SpectrumGarden|SurfaceSonata|InterferenceOrchard|PolarWaveglass'`.
   - Check: `ci-mirror-f` (row 37): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
-    ColorVaults`.
+    ColorVaults`. — Verified 2026-12-26: `ci-mirror-d` exit 0 in 329 s and `ci-mirror-f` exit 0 in 94 s, each alone, on the committed groups; both are below the 432 s warning line and no game is lost from the union.
 - [X] T-R03G1606-039 (lead) Documented declarations and the contract's names: every public declaration of the new
   files is in contracts/interaction.md and data-model.md under its implemented name.
   - Expected: the count equals `documented-decls-before` plus the contract's new declarations; 0 undocumented four
@@ -597,14 +597,14 @@ and the fingerprint.
   says that the read is deferred by the owner ruling of 2026-12-26 and gives the run id and the state seen. A real
   failure is fixed; a runner-capacity cancel is rerun with `gh run rerun --failed`.
   - Check: `ci-read` (row 43): `gh run list --workflow ci.yml --branch main --limit 3`.
-- [ ] T-R03G1606-043 (lead) Reconcile the documents with the code:
+- [X] T-R03G1606-043 (lead) Reconcile the documents with the code:
   - spec, plan, research, data model, contract and quickstart name what was built; deviations are dated amendments
     below; "proposal" is dropped where a thing exists;
   - the carry-forward to X-R03-G16 is written down: iOS 26.5 transcripts, parity, input stills and the ≤ 2/255
     comparison of SC-008;
   - `git show --stat` of the gate's commits names no `project.yml`, `Catalog/registrations.json`, scheme, entitlement,
     `Vendor/angle` or `External/projectm-ios` path, and no Polar Waveglass file but the interaction and the manifest.
-  - Expected: `docs-r2` (the argv of row 38) exits 0 when a document changed.
+  - Expected: `docs-r2` (the argv of row 38) exits 0 when a document changed. — Verified 2026-12-26: seven documents reconciled (I19 … I30) in 98a634fef; the three gaps found there (still digests, README paragraph, stale comment) are closed by the follow-up commit.
 - [ ] T-R03G1606-044 (lead) Run `/speckit-converge`, then `/speckit-implement` for what it appended, each through its
   skill, until converge appends nothing. A task that changes `CV/Scene` or `CV/SceneTests` repeats the pin run
   (`interaction-host-4` …); one that changes a file of row 27 repeats the export run (`sim-27-x-rN`).

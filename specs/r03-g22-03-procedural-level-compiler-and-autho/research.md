@@ -3,12 +3,12 @@
 Plan-time research (2026-12-26). Every model figure comes from the lead's independent Python model
 (`.autonomy/private/lead-scripts/g2203`, drafted in the plan scratch and copied there by the lead; `VC_REPO=<checkout>
 python3 -I -B run_all.py`, output to a scratch file, about 13 s; prediction digest `4953f192…`, catalog digest
-`ab7c5836…`; full values in the model's `out.txt`). The model is the R03-G22-01/02 rules and solver models (`rules.py`,
-`search.py`, `solver.py`, `levels.py`, `pins.py`, `replay.py`, copied unchanged from `lead-scripts/g2202`) and
-R03-G21-03's `rng.py` (`lead-scripts/g2103`), plus `compiler.py`, `catalog.py`, `oracle.py` and `cx.py` written for this
-feature. It never imports repository code. Every Swift figure is an estimate until a run-check measures it; the only
-Swift measurements at plan are two stand-alone `swiftc -Onone` timings in a scratch directory (D6), not repository
-builds.
+`ab7c5836…`; full values in the model's `out.txt`). The model is the R03-G22-01/02 rules and solver models
+(`rules.py`, `search.py`, `solver.py`, `levels.py`, `pins.py`, `replay.py`, copied unchanged from
+`lead-scripts/g2202`) and R03-G21-03's `rng.py` (`lead-scripts/g2103`), plus `compiler.py`, `catalog.py`, `oracle.py`
+and `cx.py` written for this feature. It never imports repository code. Swift figures in D0 … D13 are the plan's
+estimates; the measured ones are in §Measurements at implement. The only Swift measurements at plan are two
+stand-alone `swiftc -Onone` timings in a scratch directory (D6), not repository builds.
 
 ## D0 — Self-checks of the model
 
@@ -153,7 +153,8 @@ equals `PlainBits` (O2, accepted; written into the spec's FR-006 and SC-002 at c
 … 0.1 ms per explored state, so bands 4 and 5 cost about 40 … 130 s CPU in total and are split into ranges of at most 10
 s serial measured by `oracle-measure` (O3, accepted). The anchored settings add 33,280 `IndependentSky` judgements over
 the catalog (512 a level with three free layers, 64 with two), about 17 s at 0.5 ms and about 11 s of CPU in an
-analyze-time scratch run; the table starts with 12 cases.
+analyze-time scratch run; the table was planned with 12 cases and is installed with 22 (longest 7.634 s serial,
+`oracle-measure`).
 
 Proof per level (solve, `verifyCertificate` to 1, `verify`): at most 281 nodes, about 10 … 40 ms debug; all 100 in
 one case per band.
@@ -166,7 +167,8 @@ recorded index). Per attempt: about 20 draws, at most a few enumerations of ≤ 
 all, one solve of ≤ 281 nodes, one replay and one key (8 images, a locked layer's image dial by lit-set comparison
 over at most 48 dials). Estimate: whole compile 2 … 10 s debug serial (band 5 most). The recompile suite therefore
 starts with **one `RecompileRange` per band** (5 cases) and is split only when `recompile-measure` (serial) shows a
-case above 10 s. `writeCurriculum` stays the only whole-catalog write path (`VC_WRITE_CURRICULUM=1`, `timeout 540`).
+case above 10 s (measured: 0.180, 0.428, 0.283, 0.493 and 1.867 s, so no split). `writeCurriculum` stays the only
+whole-catalog write path (`VC_WRITE_CURRICULUM=1`, `timeout 540`).
 
 ## D8 — The probe (`MoireObservatoryProbeTests`)
 
@@ -188,7 +190,8 @@ As R03-G21-03 D9: `pinnedDigest` starts "RECORD"; `MoireObservatoryCurriculumTes
 through a non-failing helper and compares with the model's `ab7c5836…`; the lead writes the value after two agreeing
 exit-0 host runs (`host-core`, `host-core-r2`); `MoireObservatoryCurriculumPinSetTests` fails while any pin reads
 "RECORD" or differs from the model's digest, and runs after `pin` and again inside `host-core-r3` and `core-27-x`. No
-"RECORD" remains in a pinned value at close.
+"RECORD" remains in a pinned value at close. Done: `host-core` and `host-core-r2` printed `ab7c5836…`; `pin`, `pin-set`
+and `host-core-r3` pass with it.
 
 ## D10 — CI (`.github/workflows/ci.yml`)
 
@@ -202,6 +205,12 @@ it is noted; at 459 s or more (or stopped at 540 s) `MoireObservatory` moves to 
 comment, then `ci-mirror-e` (expected 143 + Moire's whole suite) and `ci-mirror-c-r2`; should `ci-mirror-e` reach 459 s,
 a new group with `MoireObservatory` alone under the next free letter (`ci-mirror-new`; f holds Color Vaults since
 ca378e829, R03-G20-04 plans to join group e, so ci.yml is read at that time).
+
+State at reconcile (2026-12-26): `5063511ad` moved Time-Lock Labyrinth to group e (290.6 s, `R03-G20-04.ci-mirror-e`).
+Group c then took 454.5 s with this gate's suites (`R03-G20-04.ci-mirror-c-r2`; Moire Observatory's test run took 21.1 s
+of it, 175 tests in 14 suites). `1769e6c06` moved Phase Garden and Moire Observatory to the new group g. Its seconds:
+after ci-mirror-g. Group c without the two games is not measured. Each of the package's 57 test targets matches exactly
+one group filter (read from ci.yml and Package.swift).
 
 ## D11 — Ideas, authored recipes, variety
 
@@ -253,5 +262,29 @@ At plan the contract was drafted from the R03-G21-03 installed shapes and the co
 line read on 2026-12-26). At analyze the corrected signatures were type-checked outside the repository against the
 committed sources, with calls of every shared `Curriculum*` helper; the form before the fix failed (the error type
 lacked `CurriculumManifestFailure`). A scratch decoder in the order S1 … S13 refused 30 of 30 tampers of the model's
-catalog with the stated error, and 29 with the geometry key moved out. The first `build` at implement is the compile
-check in the repository.
+catalog with the stated error, and 29 with the geometry key moved out. The compile check in the repository is `build`
+(exit 0, 13.3 s).
+
+## Measurements at implement (2026-12-26)
+
+From the run-check records and logs; seconds are the test run's own, "whole" is `elapsed_seconds`. All exit 0.
+
+| Check | Measured |
+|---|---|
+| `baseline` | 117 tests in 8 suites; whole 20.9 s |
+| `probe-full` | 3 tests, 3.386 s; accepted 275, 164, 146, 75, 38; all five rows equal to the model |
+| `resource-write` | 1 test, 2.649 s; attempts 65, 117, 131, 138, 585; 78,929 bytes; digest equal |
+| `load-measure` | 0.102 s for 100 entries |
+| `recompile-measure` | 0.180, 0.428, 0.283, 0.493, 1.867 s; attempts 67, 119, 133, 140, 587 (two recipes included) |
+| `oracle-measure` | 7 tests, 106.865 s; 22 range cases 89.629 s, 30 tampers 14.709 s |
+| Oracle seconds per band | 0.680, 2.479, 2.165, 28.802, 55.500 s |
+| Explored maxima | 145, 2,344, 1,024, 49,360, 76,800, equal to the model |
+| `probe` | 3 tests, 0.576 s; accepted 27, 14, 12, 9, 3 |
+| `host-core`, `host-core-r2` | 174 tests in 13 suites, 27.673 s and 31.654 s; equal digests |
+| `pin`, `pin-set` | 17 tests, 0.350 s; 1 test |
+| `host-core-r3` | 175 tests in 14 suites, 27.300 s |
+| `type-check-scan`, `round03-curricula`, `core-27-x`, `ci-mirror-g` | after each check |
+
+Under the parallel runner `load()` printed 0.161 … 0.653 s, the oracle cases at most 21.827 s and band 5's recompile at
+most 8.483 s (`host-core-r2`, the slowest run). A parameterised test's line counts from its first case, so
+`plainOraclesAndCertifyAgree` reports 31.653 s there although no printed case passes 21.827 s.

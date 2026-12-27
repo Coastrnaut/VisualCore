@@ -596,14 +596,14 @@ record equals the rules.
   says that the read is deferred by the owner ruling of 2026-12-26 and gives the run id and the state seen. A real
   failure is fixed; a runner-capacity cancel is rerun with `gh run rerun --failed`.
   - Check: `ci-read` (row 40): `gh run list --workflow ci.yml --branch main --limit 3`.
-- [ ] T-R03G2004-044 (lead) Reconcile the documents with the code:
+- [X] T-R03G2004-044 (lead) Reconcile the documents with the code:
   - spec, plan, research, data model, contracts and quickstart name what was built; the measured values of research
     §Measurements are filled from the records; deviations are dated amendments below; "proposed" is dropped where a
     thing exists;
   - the carry-forward to X-R03-G20 is written down: scene digests and stills on iOS 26.5, `stills/ios26`, the
     comparison within 2/255;
   - the look items for R03-G20-05 stay named (plan §Pre-mortem: far-tick translucency, interpolation, door pulse).
-  - Expected: `docs-r2` (the argv of row 36) exits 0 when a document changed.
+  - Expected: `docs-r2` (the argv of row 36) exits 0 when a document changed. — Verified 2026-12-26: eight documents reconciled (A30 … A47) in bb6374af0; the cx-hold scene and the debug-only pins found there follow in the next commit.
 - [ ] T-R03G2004-045 (lead) Run `/speckit-converge`, then `/speckit-implement` for what it appended, each through its
   skill, until converge appends nothing. A task that changes `TL/Scene` or `TL/SceneTests` repeats `host-scene-rN` and
   `pin-set-rN`; one that changes a file compiled by row 22 repeats the export run (`sim-27-rN`), and the stills if the

@@ -1,7 +1,8 @@
 # Research: R03-G23-03 — Aurora Geode curriculum
 
 Measured 2026-12-26 on the lead's Mac (18 cores), debug build, `--no-parallel`, in a scratch copy of `Packages` made by
-`git archive HEAD` with a prototype of the compiler. The prototype is not installed. The model is the specify model,
+`git archive HEAD` with a prototype of the compiler. D0 … D10 are that prototype's figures unless a check is named; the
+installed code's are in §Measurements at implement. The model is the specify model,
 rerun; `direct.py` beside it is this plan's only extension and is outside the prediction digest.
 
 ## D0. The model reproduces, and Swift equals it
@@ -14,7 +15,8 @@ rerun; `direct.py` beside it is this plan's only extension and is outside the pr
   band (236, 309, 197, 872, 2,482), rejection counts, slots and attempt indices; 100 distinct keys.
 
 A Python model and a Swift program written from it agree on every level, so the draw order in
-contracts/compiler.md is complete. This is a prediction for the installed code, not evidence of it.
+contracts/compiler.md is complete. The installed code reproduced the digest, the attempts, the rejections and every slot
+index (`resource-write`).
 
 ## D1. Cost of the compile
 
@@ -104,13 +106,16 @@ Proofs of the stored levels (`solve`, `verify`, `verifyCertificate`) take 0.25, 
 | 4 | 2.79 | 0.39 | 1.28 |
 | 5 | 13.58 | 2.17 | 4.71 |
 
-**Decision**: the two tables in plan.md §Proof and recompile ranges. No serial case is above 8.6 s.
+**Decision**: the two tables in plan.md §Proof and recompile ranges. No serial case is above 8.6 s here. On the
+installed code the oracle case of places 11 … 19 took 12.9 s, so `ProofRange` has nine cases (§Measurements at
+implement).
 
 ## D8. Declarations and type checking
 
 The scratch contract (bodies of the decoder and entry builders stubbed) adds 68 public declarations, 140 → 208. A build
 with `-warn-long-expression-type-checking=100` named no expression in the new files; the only warning was the existing
-`Matrix.swift:125` of VisualCoreMath (491 ms).
+`Matrix.swift:125` of VisualCoreMath (491 ms). Installed: 208 declarations (`documented-decls`); the scan: after
+type-check-scan.
 
 ## D9. RECORD rule
 
@@ -122,8 +127,8 @@ the pin reads "RECORD" or differs from the model's digest, and is skipped in the
 ## D10. Analyze step: a complete scratch implementation (2026-12-26)
 
 The two Swift blocks of the contracts were compiled in an export of `2f7b9db3f` with full bodies: compiler, manifest
-checks, notes, encoder, decoder and variety. Debug build, serial, machine load 13 … 28. Nothing of it is installed, and
-its results are predictions for the installed code.
+checks, notes, encoder, decoder and variety. Debug build, serial, machine load 13 … 28. Its results
+were predictions; the installed files are the agents', retested by the lead.
 
 - The whole compile gave the model's digest `264830f1…`, attempts 236, 309, 197, 872, 2,482, solves 25, 21, 24, 20,
   20, work 259,125, 1,504,096 `exits` calls, the rejection sums of the spec and 110 agreements, in 43.9 s.
@@ -142,9 +147,67 @@ its results are predictions for the installed code.
 - Counterexamples 2a, 2b, 3a and 3b, the five first drafts with their draws, the ag-062 copies, the unfillable band,
   both refused recipes and the seed + 1 case gave the values of contracts/compiler.md §Fixtures.
 
-## Not verified before implement
+## Measurements at implement
 
-- Release-build seconds; the parallel factor for these suites (3 is taken from R03-G20-03).
-- The group-a mirror with the new tests (estimate only).
-- The iOS 27.2 run of this target through `<export>` (proven there for Color Vaults' suites, not for this one).
-- The proofs and oracles on the installed code (measured for D6 and D7 on the prototype only).
+From the run-check records of 2026-12-26 (host, debug builds; "elapsed" is `elapsed_seconds`, with the build). The full
+list is quickstart §Measured values. The committed sources are those of `7498771c0`.
+
+**Whole compile (`resource-write`)**: digest `264830f1b872cc5517af91d4949a0f53836613e8c54d1dcfca7a60e15aae0455`, equal
+to the model's, 72,253 bytes.
+
+| Band | Attempts | `exits` calls | Solves (all agree) | Solver work | Seconds | Prototype (D1) |
+|---|---|---|---|---|---|---|
+| 1 | 236 | 37,144 | 25 | 3,149 | 0.47 | 0.37 |
+| 2 | 309 | 77,584 | 21 | 5,776 | 0.99 | 0.79 |
+| 3 | 197 | 72,200 | 24 | 31,289 | 3.79 | 3.34 |
+| 4 | 872 | 182,688 | 20 | 43,656 | 5.88 | 5.42 |
+| 5 | 2,482 | 1,134,480 | 20 | 175,255 | 26.57 | 26.05 |
+| All | 4,096 | 1,504,096 | 110 | 259,125 | 37.70 | 35.97 |
+
+Every count equals D1. `probe-full` compiled the catalog beside the ten probe cases and gave the same counts; its
+seconds (2.55, 5.78, 20.14, 19.96, 57.13) are those of a parallel run. The number of counter calls and the largest
+candidate count are not printed by any check: not measured on the installed code.
+
+**Load (`load-measure`)**: 0.335 s for 100 entries, serial, against the budget of 1.0 s; the fallback was not taken.
+Inside parallel runs the same line read 1.196 s (`host-core`), 1.207 s (`host-core-r2`), 0.416 s (`host-core-r3`) and
+0.495 s (`pin`). Those are not the budget's figure, which is defined for a serial run.
+
+**Recompile cases (`recompile-measure`)**: 0.64, 1.20, 4.00, 6.80, 6.83, 7.42, 8.03 and 5.33 s; no split.
+
+**Proof and oracle cases, serial seconds:**
+
+| Band index, places | Proof, first run | Proof, `-r2` | Oracle, first run | Oracle, `-r2` |
+|---|---|---|---|---|
+| 0, 0 … 19 | 0.56 | 0.84 | 0.03 | 0.02 |
+| 1, 0 … 19 | 0.59 | 1.13 | 0.12 | 0.12 |
+| 2, 0 … 19 | 5.18 | 8.69 | 2.54 | 3.27 |
+| 3, 0 … 19 | 6.48 | 8.28 | 4.15 | 7.55 |
+| 4, 0 … 4 | 6.99 | 8.12 | 5.01 | 6.31 |
+| 4, 5 … 9 | 6.56 | 6.71 | 3.07 | 3.40 |
+| 4, 10 | 7.18 | 7.37 | 3.61 | 3.65 |
+| 4, 11 … 19 | 6.96 | — | 12.95 | — |
+| 4, 11 … 14 | — | 2.07 | — | 2.56 |
+| 4, 15 … 19 | — | 4.87 | — | 5.62 |
+
+The first run is `proof-measure`, `-r2` is `proof-measure-r2`. The longest case after the split is the proof of band
+index 2 with 8.69 s. The two halves of the split oracle case together took 8.18 s, near D7's 8.6 s, while the unsplit
+case had taken 12.95 s; and the unchanged case "2, 0 … 19" went from 5.18 to 8.69 s. So single serial figures vary by
+more than half between runs on this machine. The split stays: it leaves room below 10 s.
+
+**Parallel runner.** In the three whole-target runs three printed cases passed 30 s: recompile slots 12 … 16 (31.87 s)
+and 7 … 11 (30.02 s) of band index 4 in `host-core`, and the proof of band index 4, places 0 … 4 (30.40 s) in
+`host-core-r2`. In `host-core-r3` the longest was 29.55 s. The factor against the serial figures is about 4 for these
+cases, not the 3 taken from R03-G20-03. Nothing is asserted on time.
+
+**Counts.** 66 new tests in 6 suites (compiler 31, curriculum 23, probe 5, oracle 4, recompile 2, pin set 1) beside the
+110 old ones in 9: 176 in 15 (`host-core-r3`). `round03-curricula`: 23 suites, 560 tests, 365.8 s elapsed. Declarations
+208, 0 undocumented (`documented-decls`); shared baseline 6,571 (`api-baseline`).
+
+**Still open**
+
+- Long type checks: after type-check-scan. Release seconds: after compile-time.
+- A second whole compile: after resource-write-r2, after resource-equal. No shared change: after vc-unchanged.
+- The iOS 27.2 run through `<export>`: after core-27; iOS 26.5: after X-R03-G23.
+- The group-a mirror with the new tests: after ci-mirror-a.
+- Script tests, CI read, catalog: after script-tests, after ci-read, after catalog.
+- Serial seconds of the ten full-probe cases on the installed code: not measured (the probe prints none).

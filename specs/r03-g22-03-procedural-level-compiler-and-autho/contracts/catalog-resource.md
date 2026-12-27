@@ -2,7 +2,8 @@
 
 Path: `Packages/ExperiencesRound03/MoireObservatory/Core/Resources/MoireObservatoryCurriculum.json`, copied into
 `MoireObservatoryCore`'s bundle (`resources: [.copy(...)]`). Written only by `MoireObservatoryProbeTests/
-writeCurriculum` under `VC_WRITE_CURRICULUM=1` (`resource-write`); never edited by hand. Size estimate 60 … 80 KB.
+writeCurriculum` under `VC_WRITE_CURRICULUM=1` (`resource-write`); never edited by hand. Size 78,929 bytes
+(`resource-write`).
 
 ## Form
 
@@ -20,10 +21,11 @@ No certificate and no geometry key are stored (the decoder recomputes the keys, 
 
 ## Digest
 
-`CurriculumText.catalogDigest(id: "moire-observatory", lines:)` over one line per entry in index order:
-"<fingerprint of the stored level> <moveCount> <target line>". Model value
+`CurriculumText.catalogDigest(id: "moire-observatory", lines:)` over one line per entry in index order: "<fingerprint
+of the stored level> <moveCount> <target line>". Model value
 `ab7c58365f08c5a5e7cf9b1b94ab810ec2af23122f0ef899641db2e73a6fd26b`; pinned by the RECORD rule from two agreeing host
-runs (research D9). The variety is outside the digest; the byte-for-byte recompile covers it.
+runs (`host-core`, `host-core-r2`; research D9). The variety is outside the digest; the byte-for-byte recompile covers
+it.
 
 ## Loading
 

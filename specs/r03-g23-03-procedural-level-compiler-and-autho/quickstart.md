@@ -1,7 +1,7 @@
 # Quickstart: R03-G23-03
 
 All commands from the repository root; relative paths; one test run at a time in the foreground, each under 540 s. The
-run-check wrapper and all argvs are in plan.md §Run-checks. Measured values are filled in at implement.
+run-check wrapper and all argvs are in plan.md §Run-checks. Measured values: the table at the end.
 
 ## 1. Before starting
 
@@ -9,13 +9,14 @@ run-check wrapper and all argvs are in plan.md §Run-checks. Measured values are
 git status --short --branch && git log --oneline -3
 python3 scripts/migration_ledger.py next
 pgrep -fl xcodebuild; pgrep -fl "swift-build|swift-test"
-git diff --stat 13335b7f8 HEAD -- Packages/ExperiencesRound03/AuroraGeode        # expected: empty
+git diff --stat 13335b7f8 HEAD -- Packages/ExperiencesRound03/AuroraGeode        # empty before 7498771c0
 ```
 
 ## 2. Bootstrap the resource (lead)
 
-Create `Packages/ExperiencesRound03/AuroraGeode/Core/Resources/AuroraGeodeCurriculum.json` holding `{}` and one LF, and
-add to the `AuroraGeodeCore` target in `Packages/ExperiencesRound03/Package.swift`:
+Done by `7498771c0`; kept for a rebuild from nothing. Create
+`Packages/ExperiencesRound03/AuroraGeode/Core/Resources/AuroraGeodeCurriculum.json` holding `{}` and one LF, and add to
+the `AuroraGeodeCore` target in `Packages/ExperiencesRound03/Package.swift`:
 
 ```swift
                 path: "AuroraGeode/Core",
@@ -37,10 +38,10 @@ timeout 540 swift test --package-path Packages/ExperiencesRound03 --no-parallel 
 timeout 540 swift test --package-path Packages/ExperiencesRound03 --no-parallel --filter AuroraGeodeOracleTests
 ```
 
-Expected: accepted 92, 57, 99, 38, 14 over the ten probe cases; attempts 236, 309, 197, 872, 2,482;
-`curriculum-model-digest equal`; compile about 36 … 44 s; `PROBE load` about 0.3 s; every recompile and proof case at
-most 10 s. If the digest differs, compare the printed `slot` lines with research D7 and find the first slot that
-differs; do not record a pin (`pin-set` would fail).
+Expected (and measured): accepted 92, 57, 99, 38, 14 over the ten probe cases; attempts 236, 309, 197, 872, 2,482;
+`curriculum-model-digest equal`; compile 37.7 s; `PROBE load` 0.335 s; every recompile and proof case at most 10 s (the
+longest 8.7 s, after the split of places 11 … 19). If the digest differs, compare the printed `slot` lines with research
+D7 and find the first slot that differs; do not record a pin (`pin-set` would fail).
 
 ## 4. Record and pin
 
@@ -68,8 +69,8 @@ python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRou
 ## 6. CI mirror
 
 Copy the group a filter from `.github/workflows/ci.yml` into the command of row 28. Below 459 s: continue. At 459 s or
-more: move `AuroraGeode` to a new group at the next free letter (plan.md §CI), run both mirrors, commit `ci.yml`
-before pushing.
+more: move `AuroraGeode` to a new group at the next free letter (h at the reconcile; plan.md §CI), run both mirrors,
+commit `ci.yml` before pushing.
 
 ## 7. Close
 
@@ -92,3 +93,39 @@ python3 scripts/prepush_scan.py
 | Counter differs from solver | corner ties: `exits` may return two facets |
 | Probe counts differ but the catalog is equal | the probe band is 0-based |
 | `load()` throws `resource` after the write | the build copied the old file; build again |
+
+## Measured values (filled at implement)
+
+From the run-check records (2026-12-26; `elapsed_seconds` with the build, each exit 0; counts as logged). "after
+<check>" marks a figure whose check has no record yet.
+
+| Check | Measured |
+|---|---|
+| `baseline-head` | no file listed |
+| `documented-decls-before` / `documented-decls` | 140 / 208 declarations, 0 undocumented |
+| `documented-api` | 56 shared names used, 56 documented |
+| `build` | 5.4 s (warm) |
+| `counter-solver` | 15.7 s; 1 test with 6 cases, 3.6 s |
+| `probe-full` | 124.4 s; 5 tests in 1 suite, 108.4 s; accepted 92, 57, 99, 38, 14 of 1,000 |
+| `resource-write` | 94.4 s; 1 test, 38.0 s; compile 37.7 s; 72,253 bytes; model digest equal; 110 of 110 solves agree |
+| `load-measure` | 12.6 s; `PROBE load seconds=0.335 entries=100` |
+| `recompile-measure` | 51.3 s; 2 tests, 40.6 s; 8 cases, the longest 8.0 s |
+| `proof-measure` | 83.9 s; 4 tests, 72.6 s; the oracle case of places 11 … 19 took 12.9 s, so it was split |
+| `proof-measure-r2` | 97.3 s; 4 tests, 81.3 s; 9 + 9 cases, the longest proof 8.7 s, the longest oracle 7.6 s |
+| `probe` | 18.6 s; 5 tests in 1 suite, 3.4 s; accepted 12, 12, 12, 6, 1 of 100 |
+| `host-core` / `host-core-r2` | 58.4 s / 59.5 s; 175 tests in 14 suites; digest `264830f1…` in both |
+| `pin` / `pin-set` | 16.2 s, 23 tests in 1 suite / 11.2 s, 1 test in 1 suite |
+| `host-core-r3` | 62.8 s; 176 tests in 15 suites |
+| `g2301-unchanged` / `g2302-unchanged` | no file listed |
+| `round03-curricula` | 365.8 s; 23 curriculum suites, 560 tests |
+| `api-baseline` | "public declarations: 6571; undocumented: 0" |
+| `type-check-scan` | after type-check-scan |
+| `compile-time` (release) | after compile-time |
+| `resource-write-r2` / `resource-equal` | after resource-write-r2 / after resource-equal |
+| `vc-unchanged` | after vc-unchanged |
+| `core-27` | after core-27 |
+| `ci-mirror-a` | after ci-mirror-a |
+| `script-tests-a` / `-b` / `-c` | after script-tests |
+| `ci-read` | after ci-read |
+| `catalog` | after catalog |
+| Digest on iOS 26.5 | after X-R03-G23 |

@@ -1,11 +1,12 @@
 # Contract: Moire Observatory compiler and curriculum (R03-G22-03)
 
-Proposed public surface of the three new `MoireObservatoryCore` files. Names follow Phase Garden's installed curriculum
-(R03-G21-03 `contracts/curriculum.md`, 70 public declarations) with the `MoireObservatory` prefix (plan A12). Every
-public declaration carries `///` with range, cost and determinism. The first `build` is the compile check in the
-repository. Committed declarations cited here were read on 2026-12-26 (plan §Technical Context). At analyze every
-signature below was type-checked outside the repository against the committed `VisualCoreMath`, `VisualCoreSimulation`
-and `MoireObservatoryCore` sources (Swift 6 mode, no error).
+Installed public surface (`d8ea3ce4c`, reconciled 2026-12-26) of the three `MoireObservatoryCore` files. Names follow
+Phase Garden's installed curriculum (R03-G21-03 `contracts/curriculum.md`, 70 public declarations) with the
+`MoireObservatory` prefix (plan A12). Every public declaration carries `///` with range, cost and determinism. The
+gate adds 75 public declarations (146 before, 221 after, 0 undocumented: `documented-decls`); `build` is the compile
+check in the repository. Committed declarations cited here were read on 2026-12-26 (plan §Technical Context). At
+analyze every signature below was type-checked outside the repository against the committed `VisualCoreMath`,
+`VisualCoreSimulation` and `MoireObservatoryCore` sources (Swift 6 mode, no error).
 
 ## `MoireObservatoryCurriculum.swift` (agent A)
 
@@ -128,19 +129,27 @@ extension MoireObservatoryCurriculum {
     /// `changedEntries` the number of dials in which target and start differ. Phase Garden passes the move count here;
     /// that form would accept a padded witness.
     static func witness(_ entry: MoireObservatoryCurriculumEntry) -> MoireWitness
-    struct StoredContrast: Codable   // move: MoireDialEdit, reason: String (`MoireJudgement.canonicalText`)
-    struct StoredEntry: Codable      // the keys of catalog-resource.md; idea: String?, level: StoredJSONValue
+    // move: MoireDialEdit, reason: String (`MoireJudgement.canonicalText`)
+    struct StoredContrast: Codable, Sendable, Equatable
+    struct StoredEntry: Codable, Sendable   // the keys of catalog-resource.md; idea: String?, level: StoredJSONValue
 }
 ```
 
 `CurriculumManifestCheck.validate` passes a recipe without its index, so the manifest's initializer counts the calls
 (Phase Garden's form). `StoredEntry.idea` is text, so an unknown tag is refused after S11, in the order of the spec.
 
+Further internal members as installed: on the manifest `maxNameLength`, `maxFreeLayers`, `sideBounds`, `periodBounds`,
+`slackBounds`, `maxAttempts` and, in `+Authored.swift`, `standardID`, `standardSeed`, `standardShapes` and
+`standardAuthored`; on the curriculum `idPrefix`, `world(of:)` and `checkPlaces(_:)` (S3 … S5); on `StoredEntry`
+`init(_:)`, `levelID` and `entry()` (S6 to the authored tag). The stored contrast is checked against
+`MoireObservatorySolver.contrast(_:target:)`, the first breaking edit; it runs no search.
+
 ## `MoireObservatoryCurriculum+Authored.swift` (agent B)
 
 `MoireObservatoryCurriculumManifest.standard`: id "moire-observatory", seed 0x0000_2882_fa55_8351, the five shapes of
 data-model.md §Band shapes and the ten recipes of data-model.md §Authored (search 20, 19, 0, 6, 4, 7, 263, 0, 6, 7).
-Building it uses `try!` only behind a test that the manifest checks pass (as Phase Garden's `standard`).
+`standard` is built once in a `do`/`catch` whose failure is a `preconditionFailure`, behind a test that the manifest
+checks pass; no `try!` is used.
 
 ## `MoireObservatoryCompiler.swift` (agent C)
 
@@ -222,6 +231,13 @@ extension MoireObservatoryCompiler {
 }
 ```
 
+Further internal members as installed: the sky mask `MoireSkyMask` (three `UInt64` words), the idea thresholds
+`trioLayers`, `wideSide`, `finePeriod`, `quartetLayers` and `clusterTargets`, `authoredSeedBase` (1,000),
+`drawn(_:from:random:)`, `combinations(of:choosing:)`, `lightingOffset(rotation:period:point:)`,
+`isAliased(_:_:period:)`, `changedDials(_:_:)`, `reject(_:)`, `images(_:of:under:)`, `swapsSides(_:)`,
+`keyLevel(_:start:)`, `entry(band:index:accepted:recipe:varieties:)`, `varieties(_:)`, `varietySpec` and helpers of
+`Draft`. `checkAuthored` is `@discardableResult`.
+
 - **Start.** No level can hold the hidden setting as its start (`startSolved`), so `started` has no level to judge. The
   `solves` closure of `CurriculumDraw.start` asks whether the drawn vector is one of `revealing(draft)`, which equals
   `physicalJudge` on every setting (research D2). No level with id "mo-probe" exists in shipped code; the tests build
@@ -243,20 +259,20 @@ The `accept` form is Phase Garden's (`PhaseGardenCompiler.swift:692`), with Moir
 
 ## Package (lead)
 
-`Packages/ExperiencesRound03/Package.swift`, target `MoireObservatoryCore` (lines 146 … 149): add
-`resources: [.copy("Resources/MoireObservatoryCurriculum.json")]` (the form of Phase Garden's
-line 160). No new dependency, product or target.
+`Packages/ExperiencesRound03/Package.swift`, target `MoireObservatoryCore` (now lines 153 … 157): line 157 holds
+`resources: [.copy("Resources/MoireObservatoryCurriculum.json")]` (the form of Phase Garden's line 168). No new
+dependency, product or target.
 
 ## Tests (agents D … H)
 
-| File | Suites and cases (sketch) |
+| File | Suites and cases (installed) |
 |---|---|
 | `MoireObservatoryCompilerTests.swift` | the values of §Fixtures; alias pools; draft order on a fixed seed; veils dark; `revealing` = solver certificate on the carrier (first 50 attempts per band); repair tie order; start via `CurriculumDraw.start`; key invariance under the 8 symmetries and a layer relabeling, on mo-061 and on mo-081 (12 × 10, one lock); mo-061 copies (mirrorColumns, transpose) through `finish` with band 4's shape: band index 3 `duplicate`, band index 2 `untaught` (with band 3's shape `outOfBand`); cx1 (`ambiguous`), cx2, cx3 (`unverified`); manifest and recipe refusals |
 | `MoireObservatoryCurriculumTests.swift` | stored = `load()`; `loadTimeIsPrinted` (`PROBE load seconds`, not asserted); `rangeIsUniqueAndProven(range:)` per band; medians 2 … 6; moves non-decreasing; ideas taught; authored tags and notes; world, tier; RECORD digest pin; owns `ProofRange` (5 cases), `modelDigest` and `pinnedDigest` |
 | `MoireObservatoryCurriculumPinSetTests.swift` | no pin reads "RECORD"; the digest pin equals `MoireObservatoryCurriculumTests.modelDigest` (`ab7c5836…`), so `pin-set` fails on a differing catalog |
-| `MoireObservatoryOracleTests.swift` | `PlainBits` count 1 and depth = moves on all 100; `IndependentSky` equal to `PlainBits` (anchored settings, start, target); full `IndependentSky` on levels ≤ 1,024 settings; `certify` by `OracleRange` (owned here, 12 cases of band-order positions); the 30 tampers, one parameterised case each |
+| `MoireObservatoryOracleTests.swift` | `PlainBits` count 1 and depth = moves on all 100; `IndependentSky` equal to `PlainBits` (anchored settings, start, target); full `IndependentSky` on levels ≤ 1,024 settings; `certify` by `OracleRange` (owned here, 22 cases of band-order positions); the 30 tampers, one parameterised case each, whose first failing check is shown by a second walk of the order (`CheckOrder`) |
 | `MoireObservatoryProbeTests.swift` | CI mode (100 per band) and full mode (1,000; `VC_PROBE_FULL=1`); `writeCurriculum` (`VC_WRITE_CURRICULUM=1`) |
-| `MoireObservatoryRecompileTests.swift` | `rangeRecompilesByteForByte(range:)`, one `RecompileRange` per band (owned here, 5 cases of filler slots; split after `recompile-measure`) |
+| `MoireObservatoryRecompileTests.swift` | `rangeRecompilesByteForByte(range:)`, one `RecompileRange` per band (owned here, 5 cases of filler slots; no split needed) |
 
 **Anchored settings** (FR-R03G2203-006): of one level, every combination of the free layers' eight rotations, each with
 the one offset that lights the level's first target; locked layers as stored. That is 8^f settings for f free layers,

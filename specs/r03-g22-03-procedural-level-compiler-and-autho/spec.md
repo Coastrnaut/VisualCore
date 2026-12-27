@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-26
 
-**Status**: Draft
+**Status**: Implemented; close pending (reconciled 2026-12-26 with the installed code, tasks.md §Reconcile amendments)
 
 **Ledger gate**: R03-G22-03 (migration ledger, game feature of experience R03-G22; depends on R03-G22-01 and
 R03-G22-02) · FR-R03G2203-###, SC-R03G2203-###, T-R03G2203-###
@@ -32,7 +32,11 @@ Canonical overrides:
   `PendulumTimeglass`), recorded with the measurement as R03-G21-03 planned (its plan A7); should group e's mirror then
   reach 459 s, `MoireObservatory` moves to a new group of its own under the next free letter. Both filters are read from
   ci.yml at run time: R03-G20-04 plans to add Time-Lock Labyrinth to group e, R03-G21-04 may move Phase Garden, and
-  group f has held Color Vaults since 2026-12-26 (ci.yml:336-337).
+  group f has held Color Vaults since 2026-12-26.
+  **State at reconcile:** `5063511ad` moved Time-Lock Labyrinth to group e; group c, with Phase Garden's scene suites
+  and this gate's 175 tests, then took 454.5 s (`R03-G20-04.ci-mirror-c-r2`), above the warning line and below the move
+  line. The lead moved early: `1769e6c06` puts Phase Garden and Moire Observatory into a new group g (filter
+  `PhaseGarden|MoireObservatory`; tasks.md A38, A39). Group g's seconds: after ci-mirror-g.
 - **Reference regression** (the seven-step ProjectM regression in two chunks) runs only if VisualCore changes. This
   draft proposes no VisualCore change (clarify Q4); an accepted lift would bring the regression, `///` docs and API
   baseline lines with it.
@@ -422,7 +426,8 @@ longest has 63) and each is true of its level (sky, moves and points from the mo
 
 ### Input schema
 
-Manifest: `id` (slug, "moire-observatory"), `seed` (UInt64), `bands` (5), each with the fields of §Band shapes.
+Manifest: `id` (slug, "moire-observatory"), `seed` (UInt64), `shapes` (5), each with the fields of §Band shapes, and
+`authored` (10 recipes).
 Authored recipe: band, position (0 or 1; position 0 without the band's second idea), idea tag, note (≤ 80
 characters), and the attempt seed index k that finds it (search seeds derive(derive(seed, 1000 + i), k),
 i = 2 · band + position, as R03-G21-03). Stored entry: id, band, position (stored as `slot`: 0 or 1 for an authored
@@ -460,10 +465,11 @@ level, the decoder or the compiler, or caught by a test.
   arithmetic from a short Swift measurement and split by level ranges. A catalog level has at most 76,800 settings
   (model); `IndependentSky` costs about 0.5 ms per setting in a debug build (38 s of CPU for one level of 73,728
   settings, research D6), so it counts only levels of at most 1,024 settings and `PlainBits` (0.013 s for the same
-  level) counts all 100. The ranges of `certify` are fixed after `oracle-measure`.
+  level) counts all 100. Installed: 22 oracle cases, the longest 7.6 s serial (`oracle-measure`) and 21.8 s under the
+  parallel runner (`host-core-r2`).
 - The compile is recompiled byte for byte in host cases of at most 10 s serial each (whole bands or slot ranges
-  through `CurriculumBandFiller.fillOne`, as R03-G21-03's `RecompileRange` cases); each is measured serially before
-  the table is fixed.
+  through `CurriculumBandFiller.fillOne`, as R03-G21-03's `RecompileRange` cases). Installed: one case per band, the
+  longest 1.87 s serial (`recompile-measure`).
 - The one exemption from the 30 s rule is the write path (`writeCurriculum`): it compiles the whole catalog
   only under `VC_WRITE_CURRICULUM=1`, as a tool run alone in the foreground bounded by `timeout 540`, returns at once
   without the variable, and is never part of a host, simulator or CI pass.
@@ -507,9 +513,11 @@ level, the decoder or the compiler, or caught by a test.
   tampered resources are each refused as stated (if the fallback of FR-R03G2203-010 applies, 29 by the decoder and the
   mirrored copy by the named host test).
 - **SC-R03G2203-008**: R03-G22-01/02 pins and the shared VisualCore declarations stay unchanged, and the new tests run
-  on every change within the CI group's time budget (group c below 459 s, or the recorded move).
+  on every change within the CI group's time budget (group c below 459 s, or the recorded move; the move to group g is
+  recorded, its seconds: after ci-mirror-g).
 - **SC-R03G2203-009**: `load()` over all 100 entries takes at most 1.0 s on the host in a debug build (`load-measure`),
   or the geometry key is compared in the host tests as FR-R03G2203-010 says and the measurement is repeated below 1.0 s.
+  Measured: 0.102 s, so the fallback is not used.
 
 ## Model predictions (supplied at plan; the Swift values are the evidence)
 
@@ -526,7 +534,8 @@ of 100 levels. Catalog digest `ab7c5836…`, prediction digest `4953f192…`.
 | 5 | 585 | 113 | ambiguous 279, outOfBand 3, sparse 283, strays 2 | 6 | 76,800 | 76,800 |
 
 A solve visits at most 281 nodes. Attempts are those of the 18 generated levels; the ten recipes add one candidate
-each. A Swift value that differs is traced entry by entry; the model is never fitted to the Swift code.
+each. A Swift value that differs is traced entry by entry; the model is never fitted to the Swift code. The installed
+compiler reproduces the catalog digest, the attempts and every rejection count (`resource-write`).
 
 ## Replay, invalid actions, UI and limits
 
@@ -568,7 +577,8 @@ Host: every new test passes, the R03-G22-01/02 tests are unchanged and the measu
 (SC-R03G2203-009). Simulator: the catalog digest on iOS 27.2 (`core-27-x`); iOS 26.5 runs at X-R03-G22. CI:
 `ci-mirror-c` below 459 s (a value above 432 s noted in the evidence note), or, at 459 s or more or stopped at 540 s,
 the move to group e recorded with `ci-mirror-e` and the next `ci-mirror-c-rN` (and, should `ci-mirror-e` reach 459 s,
-a new group with `ci-mirror-new`); the pushed run read with `ci-read`, or its read deferred and stated in the record
+a new group with `ci-mirror-new`; done instead: the move to group g of tasks.md A38, checked by `ci-mirror-g`); the
+pushed run read with `ci-read`, or its read deferred and stated in the record
 (owner, 2026-12-26). No API baseline change and no reference regression (no lift, clarify Q4).
 
 Evidence types: exact command exit (a `migration_ledger.py run-check` record), independent replay proof (certificate
@@ -577,7 +587,7 @@ on, the pinned digest) and simulator xcresult (iOS 27.2; iOS 26.5 at X-R03-G22).
 applicable (this feature draws nothing; they belong to the scene features of R03-G22); signed device samples come only
 after ImplementationLock-100. A ticked box is never evidence by itself.
 
-## Proposed files (not yet built)
+## Files (installed; curriculum commit `d8ea3ce4c`)
 
 - `Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatoryCurriculum.swift` (manifest, bands, ideas,
   error).
@@ -585,19 +595,19 @@ after ImplementationLock-100. A ticked box is never evidence by itself.
 - `Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatoryCompiler.swift` (draft, counter, repair, start,
   finish, geometry key).
 - `Packages/ExperiencesRound03/MoireObservatory/Core/Resources/MoireObservatoryCurriculum.json` and the resources
-  line for `MoireObservatoryCore` in `Packages/ExperiencesRound03/Package.swift` (the target has none today,
-  Package.swift:146-149).
+  line for `MoireObservatoryCore` in `Packages/ExperiencesRound03/Package.swift` (now :153-157).
 - Tests in `Packages/ExperiencesRound03/MoireObservatory/CoreTests/`: `MoireObservatoryCompilerTests.swift`,
   `MoireObservatoryCurriculumTests.swift`, `MoireObservatoryOracleTests.swift`, `MoireObservatoryProbeTests.swift`,
   `MoireObservatoryRecompileTests.swift` and `MoireObservatoryCurriculumPinSetTests.swift` (the file set R03-G21-03
   ended with).
 - `README.md` and `docs/automatedtesting.md`: the new files and tests, updated with the gate record;
-  `.github/workflows/ci.yml` only for a group move.
+  `.github/workflows/ci.yml` for the group move (`1769e6c06`).
 
 ## Assumptions
 
 The R03-G22-01/02 rules and solver are final. The Swift compiler mirrors the model's draw order exactly. Every count
-above is the model's unless named a specify probe's; every time and count must be measured in Swift.
+above is the model's unless named a specify probe's or a run-check's; the measured Swift values are in plan §Measured
+against predicted.
 
 ## Dependencies
 
