@@ -797,9 +797,10 @@ list. No task box, Verified line or checklist marker is changed by this section.
 - **I29 (measured values).** quickstart §Measured values holds the times and values with their check names.
   `host-scene-all` took 297.9 s against an estimate of 90 … 220 s; `sim-build-27-x` took 154.3 s against 300 … 540 s.
   The CI group seconds stay "after ci-mirror". Changed: quickstart, plan §Run-checks and §CI groups d and f.
-- **I30 (lift documentation, open).** T-040 records that the L1 paragraph of `Packages/VisualCore/README.md` was
+- **I30 (lift documentation, settled).** T-040 records that the L1 paragraph of `Packages/VisualCore/README.md` was
   committed with the lift. That README does not name `ScenePickCache` or `wholeMeshes`, and `cd247bff2` does not touch
-  it. The paragraph is still to be written. No text changed.
+  it. Settled later that day:
+  the README's touch section now names both.
 
 ### Path check of the gate's commits
 
