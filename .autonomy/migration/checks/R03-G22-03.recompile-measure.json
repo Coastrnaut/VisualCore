@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--no-parallel",
+    "--filter",
+    "MoireObservatoryRecompileTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --no-parallel --filter MoireObservatoryRecompileTests",
+  "elapsed_seconds": 16.222,
+  "exit_code": 0,
+  "finished": "2026-12-27T00:34:19+00:00",
+  "gate": "R03-G22-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G22-03.recompile-measure.log",
+  "log_sha256": "2115de62a830bf6e02a75a95536e7785e2faa689985ae4836537eb10851e3af9",
+  "name": "recompile-measure",
+  "started": "2026-12-27T00:34:03+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/ExperiencesRound03/MoireObservatory"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/MoireObservatory",
+  "elapsed_seconds": 9.659,
+  "exit_code": 0,
+  "finished": "2026-12-27T00:40:00+00:00",
+  "gate": "R03-G22-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G22-03.documented-api.log",
+  "log_sha256": "aff41001e36df7234b4cfa9df8d8fbb9583c72bc90b4b4fc6ca2dd9f07df2314",
+  "name": "documented-api",
+  "started": "2026-12-27T00:39:51+00:00",
+  "timed_out": false
+}

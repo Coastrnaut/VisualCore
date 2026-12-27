@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "env",
+    "VC_PROBE_FULL=1",
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "MoireObservatoryProbeTests"
+  ],
+  "command": "env VC_PROBE_FULL=1 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryProbeTests",
+  "elapsed_seconds": 23.417,
+  "exit_code": 0,
+  "finished": "2026-12-27T00:33:34+00:00",
+  "gate": "R03-G22-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G22-03.probe-full.log",
+  "log_sha256": "6278b0450715d0cd15e9c99006cf54cd929d4adf7e20a536fa2a26c0721f3c78",
+  "name": "probe-full",
+  "started": "2026-12-27T00:33:11+00:00",
+  "timed_out": false
+}

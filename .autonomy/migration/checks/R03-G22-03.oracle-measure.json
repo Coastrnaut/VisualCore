@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--no-parallel",
+    "--filter",
+    "MoireObservatoryOracleTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --no-parallel --filter MoireObservatoryOracleTests",
+  "elapsed_seconds": 118.754,
+  "exit_code": 0,
+  "finished": "2026-12-27T00:36:18+00:00",
+  "gate": "R03-G22-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G22-03.oracle-measure.log",
+  "log_sha256": "23ce0466c4e3af58234b2927eef02097daadcf34037481d4e25b187c2ee0e9a5",
+  "name": "oracle-measure",
+  "started": "2026-12-27T00:34:19+00:00",
+  "timed_out": false
+}
