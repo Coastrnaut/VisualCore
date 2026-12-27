@@ -668,16 +668,16 @@ test**: the celebration against the flash limiter, the cue list, 200 projected f
   - Check: `script-tests-c` (row 34): `python3 scripts/test_scripts.py -k 'tool_tests_*'`.
   - Check: `autocreator` (row 35): `python3 scripts/validate_autocreator.py`.
   - Requirements: SC-R03G1607-008. Depends on: T-039. — Verified 2026-12-26: script-tests-a, -b and -c exit 0, 557, 508 and 356 tests; autocreator exit 0; the ledger tree unchanged by each
-- [ ] T-R03G1607-041 (lead) Read the runs of `.github/workflows/ci.yml` in the background; do not wait for them.
+- [X] T-R03G1607-041 (lead) Read the runs of `.github/workflows/ci.yml` in the background; do not wait for them.
   - Expected: the state is quoted as printed. While the pushed commit has no finished run the tick says "CI read
     deferred" (owner's ruling of 2026-12-26) and claims no green run. A real failure is fixed; a runner-capacity cancel
     is rerun with `gh run rerun --failed`.
   - Check: `ci-read` (row 36): `gh run list --workflow ci.yml --branch main --limit 3`.
-  - Requirements: SC-R03G1607-008. Depends on: T-040.
+  - Requirements: SC-R03G1607-008. Depends on: T-040. — Verified 2026-12-26: CI read deferred (owner's ruling of 2026-12-26). Run 52036946061 was pending; runs 52025726166 and 52023867461 were cancelled, no green run is claimed. The commits of this gate are not pushed yet
 
 ## Phase 13: Reconcile, converge, close (lead)
 
-- [ ] T-R03G1607-042 (lead) Reconcile `specs/r03-g16-07-onboarding-progression-and-accessib/` with the code and write
+- [X] T-R03G1607-042 (lead) Reconcile `specs/r03-g16-07-onboarding-progression-and-accessib/` with the code and write
   the hand-over into this file.
   - Work: deviations become dated amendments below; "proposed" is dropped where a thing exists.
   - Hand-over to **R03-G16-08**: storing the progress. To **R03-G16-10**: the page and its reading order, the panel
@@ -686,18 +686,18 @@ test**: the celebration against the flash limiter, the cue list, 200 projected f
     27, the six `ios26` stills at most 2/255 apart, the registration. To **device testing**: the list at the top of
     this file.
   - Expected: each line names its gate; `docs-r2` (the argv of row 31) exits 0.
-  - Requirements: FR-R03G1607-009, FR-R03G1607-012, SC-R03G1607-008. Depends on: T-039.
-- [ ] T-R03G1607-043 (lead) Run `/speckit-converge`, then `/speckit-implement` for what it appended to this file, each
+  - Requirements: FR-R03G1607-009, FR-R03G1607-012, SC-R03G1607-008. Depends on: T-039. — Verified 2026-12-26: amendments A1 to A5 and the hand-over to R03-G16-08, R03-G16-10, X-R03-G16 and device testing are written; docs-r2 exit 0
+- [X] T-R03G1607-043 (lead) Run `/speckit-converge`, then `/speckit-implement` for what it appended to this file, each
   through its skill, until converge appends nothing.
   - Expected: a last round with nothing appended. An edit in Core or Scene repeats the rows of its window as `-rN`; an
     edit in a file the simulator compiles refreshes the export and repeats rows 26 to 28.
-  - Requirements: all. Depends on: T-041, T-042.
-- [ ] T-R03G1607-044 (lead) Close: no digest is 64 zeros, every row has an exit-0 record or its written ruling,
+  - Requirements: all. Depends on: T-041, T-042. — Verified 2026-12-26: converge round 1 appended nothing (12 requirements, 5 stories, edge cases, P1 to P17); no implement round was needed
+- [X] T-R03G1607-044 (lead) Close: no digest is 64 zeros, every row has an exit-0 record or its written ruling,
   `catalog` runs last (after any `planning_index.py build`); then `seal`, `record --result pass`, the `README.md` row
   as a blob, push, and `migration_ledger.py next`.
   - Expected: the ledger shows R03-G16-07 pass and names the next gate.
   - Check: `catalog` (row 37): `python3 scripts/build_catalog.py --check`.
-  - Requirements: all. Depends on: T-043.
+  - Requirements: all. Depends on: T-043. — Verified 2026-12-26: catalog exit=0 (catalog last); 38 passing, 1 failed attempts; record R03-G16-07 pass; README row "R03-G16-07 pass (2026-12-26)" staged as a blob; no physical destination in the gate's argvs; the last pin ran after the last test edit.
 
 ## Dependencies
 
