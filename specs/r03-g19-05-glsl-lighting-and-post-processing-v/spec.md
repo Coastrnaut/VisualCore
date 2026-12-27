@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-26
 
-**Status**: Draft
+**Status**: Implemented; close pending (2026-12-27)
 
 **Ledger gate**: R03-G19-05 (migration ledger, game feature of experience R03-G19) · FR-R03G1905-###,
 SC-R03G1905-###, T-R03G1905-###
@@ -515,7 +515,7 @@ Amendments of the checklist step (2026-12-26, ruled by the lead at plan, written
 weight between ticks, A2 the pulse on the past side only, A3 iOS 26.5 at X-R03-G19 only, A4 the rod's width gain, A5 the
 film's thickness by height; the uniform counts follow the declared lists (plan O4).
 
-### Input schema (proposal)
+### Input schema
 
 `TimeglassLook` per tier: `tier` (0 … 3); the shared `LitLight`; `bedAlbedo`, `brassAlbedo`, `steelAlbedo` (0 … 1);
 `bedCore`, `brassCore`, `steelCore` (0 … 1, the constant lamp cores of M4); `bobTint` (0 … 1, glass share toward the
@@ -565,7 +565,7 @@ the present echo breathes by the rhythm alone, so its emission's trough is prese
 crest presentLevel · 1.2 · 1.05 = 0.7056; with the capped echo under it a present echo at rest lies in 0.5691 … 0.9556
 (the levels that fit 0.55 … 0.96 are 0.5349 … 0.5635, §Model predictions).
 
-**Classes (proposal).** With base = `LitShading.base`, spec = `LitShading.specular` as a grey, c_k the linear colour
+**Classes.** With base = `LitShading.base`, spec = `LitShading.specular` as a grey, c_k the linear colour
 of pendulum k, Y(c) its Rec. 709 luminance, lamp(c, a, k) = `LitShading.lamp`, cap(x, m) = `LitShading.capLuminance`,
 night = the palette backdrop's inner colour:
 
@@ -590,7 +590,7 @@ night = the palette backdrop's inner colour:
 every class is then `LitShading.fitted` and `LitShading.encode`. Glowing emission is normalised by the colour's
 luminance (the R03-G16-05 clarify Q7 precedent), so every palette colour blazes equally.
 
-**Canonical encoding (proposal).** Line "pt-look 1"; the constants line (`LookEncoding.constantsLine` of brass, steel,
+**Canonical encoding.** Line "pt-look 1"; the constants line (`LookEncoding.constantsLine` of brass, steel,
 frosted, sand, slate, red, lamp albedo, cap, bed cap, shadow cap, rim power, rim intensity, glow threshold, film edge
 power, pivot height, rod span, tick pitch, band origin); then per tier: tier, `LitLight.encodingFields`, bedAlbedo,
 brassAlbedo, steelAlbedo, bedCore, brassCore, steelCore, bobTint, sandTint, glassTint, echoShare, ghostLife, ghostCurve,

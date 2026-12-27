@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-26
 
-**Status**: Draft
+**Status**: Implemented; close pending (2026-12-27)
 
 **Ledger gate**: R03-G25-03 (migration ledger, game feature of experience R03-G25) · FR-R03G2503-###,
 SC-R03G2503-###, T-R03G2503-###
@@ -340,7 +340,7 @@ A bad manifest, a bad authored level, an unfillable band or a tampered resource 
   `CanonicalJSON.leastFingerprint`. R03-G25-01/02 code keeps its behaviour and every pin; new game code goes into new
   files of `GeodeLocksmithCore`.
 
-### Band shapes (proposal; the probe test may only narrow them)
+### Band shapes (the probe test may only narrow them)
 
 Moves are the witness's edit count; budget = moves + slack. "Crystals" are the drawn counts per ring index (inner
 first), "Offset" the hidden offset range, "Pre" the rings locked before the counter, "L" the most locks after the
@@ -399,7 +399,7 @@ checklist step. The notes and the variety names of clarify Q5 are final from tha
 | gl-081 | halfturn | hollow | 0 | 6 | 8 | cut+ shift+ g2+ g2+ g2+ g3+ | The middle ring must make a half turn: three steps either way. |
 | gl-082 | hollow | — | 20 | 6 | 8 | cut+ cut+ cut+ g3+ g3+ g3+ | No inner crystal is in the key: tilt the cut until none lies on its side. |
 
-### Input schema (proposal)
+### Input schema
 
 Manifest: `id` (slug, "geode-locksmith"), `seed` (UInt64), `shapes` (5 bands), each with the fields of §Band shapes,
 and `authored` (10 recipes).

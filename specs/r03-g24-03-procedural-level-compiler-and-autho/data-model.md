@@ -1,6 +1,6 @@
-# Data Model: R03-G24-03 — Snowflake Foundry curriculum (proposed at plan, 2026-12-26)
+# Data Model: R03-G24-03 — Snowflake Foundry curriculum (implemented 2026-12-26)
 
-Names are proposals frozen at tasks (T-002) and verified against the installed code at implement. Public types are in
+Names were frozen at tasks (T-002) and are those of the installed code. Public types are in
 `SnowflakeFoundryCore` (contract `compiler.md`); the lift is in VisualCoreMath (contract `hex-symmetry.md`); the
 stored form is in contract `catalog-resource.md`.
 

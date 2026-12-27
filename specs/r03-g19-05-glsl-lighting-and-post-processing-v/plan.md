@@ -3,8 +3,8 @@
 **Branch**: `main` | **Date**: 2026-12-26 | **Spec**: [spec.md](spec.md) | **Gate**: `R03-G19-05`
 
 **Input**: the feature specification (clarified 2026-12-26, amended at checklist and analyze), the independent model
-`g1905`, and the executed plan of R03-G16-05 as the pattern. Everything not cited with a file and line is **proposed**
-and not built.
+`g1905`, and the executed plan of R03-G16-05 as the pattern. The design was built on
+2026-12-26.
 
 ## Summary
 

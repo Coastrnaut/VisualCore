@@ -1,6 +1,6 @@
 # Data model: R03-G17-05 — Photon Orchard look
 
-All entities are proposals (contracts/look.md, contracts/level.md); counts come from the g1705 model (research).
+All entities are implemented (contracts/look.md, contracts/level.md); counts come from the g1705 model (research).
 
 | Entity | Fields | Rules |
 |---|---|---|

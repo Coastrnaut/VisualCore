@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "HEAD",
+    "--",
+    "Packages/ExperiencesRound03/GeodeLocksmith/Core/Resources/GeodeLocksmithCurriculum.json"
+  ],
+  "command": "git diff --exit-code --stat HEAD -- Packages/ExperiencesRound03/GeodeLocksmith/Core/Resources/GeodeLocksmithCurriculum.json",
+  "elapsed_seconds": 0.112,
+  "exit_code": 0,
+  "finished": "2026-12-27T05:50:33+00:00",
+  "gate": "R03-G25-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G25-03.resource-diff-r2.log",
+  "log_sha256": "a45e44d4245446df43324dfeab0b1225dcdb5f6770c028ba689172824509eba9",
+  "name": "resource-diff-r2",
+  "started": "2026-12-27T05:50:33+00:00",
+  "timed_out": false
+}

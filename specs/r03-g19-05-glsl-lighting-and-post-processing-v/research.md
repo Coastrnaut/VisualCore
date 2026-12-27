@@ -1,7 +1,7 @@
 # Research: R03-G19-05 — Pendulum Timeglass look
 
 Read from the source at `9b52a69e3` (2026-12-26); later commits up to `a93dc28fa` changed no file cited here except
-documents. "Proposed" marks what is not built.
+documents. "Proposed" marks what was not built on that day.
 
 ## §0 Audit of the shared and game pieces
 

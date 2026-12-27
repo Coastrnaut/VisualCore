@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-26
 
-**Status**: Draft
+**Status**: Implemented; close pending (2026-12-27)
 
 **Ledger gate**: R03-G24-03 (migration ledger, game feature of experience R03-G24; depends on R03-G24-01 and
 R03-G24-02) · FR-R03G2403-###, SC-R03G2403-###, T-R03G2403-###

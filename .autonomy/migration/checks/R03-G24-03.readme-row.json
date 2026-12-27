@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-c",
+    "-e",
+    "R03-G24-03",
+    "--",
+    "README.md"
+  ],
+  "command": "git grep --no-index -c -e R03-G24-03 -- README.md",
+  "elapsed_seconds": 0.018,
+  "exit_code": 0,
+  "finished": "2026-12-27T05:51:45+00:00",
+  "gate": "R03-G24-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G24-03.readme-row.log",
+  "log_sha256": "ca28a991798b7f46d18d6a1e391ca616f0d8a75787b66d7cbd40517d0c199598",
+  "name": "readme-row",
+  "started": "2026-12-27T05:51:45+00:00",
+  "timed_out": false
+}

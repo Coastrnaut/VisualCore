@@ -4,7 +4,8 @@
 
 **Created**: 2026-12-26
 
-**Status**: Draft; clarified and, at the checklist step of 2026-12-26, amended (A1 … A8, §Amendments); analyzed the same
+**Status**: Implemented, close pending (2026-12-27); clarified and, at the checklist step of 2026-12-26, amended (A1 …
+A8, §Amendments); analyzed the same
 day (corrections marked "analyze A<n>", listed at the end of [tasks.md](tasks.md))
 
 **Ledger gate**: R03-G18-05 (migration ledger, game feature of experience R03-G18) · FR-R03G1805-###,
@@ -501,7 +502,7 @@ per tier, not stored; the play fingerprint before and after drawing; five lit PN
   docs, tests, an API baseline update and the reference regression; none is lifted by this gate, whose one shared need,
   the translucent classes, is R03-G17-05's lift (A7).
 
-### Input schema (proposal)
+### Input schema
 
 `WeaveLook` per tier: `tier` (0 … 3); the shared `LitLight`; `shellAlpha` (0 … 0.6), `alphaFloor` (0 … 1),
 `shellHueShare` (0 … 1), `shellGlow` (0 … 1, the shell emission before its cap), `shellRim` (0 … 2, the rim intensity),
@@ -537,7 +538,7 @@ the glow intensity is not scaled (no variety names it), so it stays at most 1.0 
 Vaults recorded (R03-G16-05) with the film column replaced by the chase; the values are this game's and the digest
 its own.
 
-**Classes (proposal).** With base = `LitShading.base`, spec = `LitShading.specular` as a grey, h_k the source hue,
+**Classes.** With base = `LitShading.base`, spec = `LitShading.specular` as a grey, h_k the source hue,
 lamp(c, a, k) = `LitShading.lamp`, glass(t) = `GlassShading.colour`(tint t, albedo 0.30, rim 2.5 / shellRim, film
 strength 0, edge power 1), warn = `GlassShading.tint(white: steel, colour: red, share: warnTint)`, w = (v + 1) ÷ 2,
 ramp(v) the piecewise-linear mix trough → still → crest, g_chase and g_pulse(i) the shared gain at the positions of
@@ -558,7 +559,7 @@ FR-005 and FR-003 without rhythm, and g_rhythm the rhythm term alone:
 
 every class is then `LitShading.fitted` and `LitShading.encode` (shells before the premultiplication).
 
-**Canonical encoding (proposal).** Line "ww-look 1"; the constants line (`LookEncoding.constantsLine` of steel, frosted,
+**Canonical encoding.** Line "ww-look 1"; the constants line (`LookEncoding.constantsLine` of steel, frosted,
 red, pearl, seabed, stone, the three ramp stops, the four hue steps, albedo, lamp albedo, cap, metal cap, glass cap,
 blockTint, rim power, glow threshold; A2); then per tier: tier, `LitLight.encodingFields`, shellAlpha, alphaFloor,
 shellHueShare, shellGlow, shellRim, nodeCore, ringCore, ringDim, oscCore, handCore, bodyTint, warnTint, pulseLength,
@@ -667,7 +668,7 @@ counts that it can (53 starts without a node; ww-001's target nodes `2,0,0;1,1,0
 `bc5fd415…` and Color Vaults' pinned look digest `5c9ae0cc…0b30` (the shared lighting) before predicting, and prints a
 prediction digest. **Done 2026-12-26 at plan:** both digests are reproduced, the counts below are confirmed, the
 prediction digest is `c050673b…97ba5`, and research.md holds the figures with specular, the raster means and the glow
-gains. Values (proposal unless cited):
+gains. Values (chosen at specify unless cited):
 
 - States over the 200 scenes (start / target): targets lit 21 / 249, dark 228 / 0; forbidden cells 77 / 77, burning
   1 / 0 (ww-058 start only); nodes 129 / 316, of which off every mark 107 / 67; scenes without a node 53 / 0; woven 0

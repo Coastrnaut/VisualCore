@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-26
 
-**Status**: Draft
+**Status**: Implemented; close pending (2026-12-27)
 
 **Ledger gate**: R03-G17-05 (migration ledger, game feature of experience R03-G17) · FR-R03G1705-###,
 SC-R03G1705-###, T-R03G1705-###
@@ -445,7 +445,7 @@ and after drawing; five lit PNGs with their SHA-256.
   update and the reference regression (here: the levelled hue, clarify Q1, and on branch A the
   translucent classes with the far-to-near order, contracts/translucent.md).
 
-### Input schema (proposal)
+### Input schema
 
 `OrchardLook` per tier: `tier` (0 … 3); the shared `LitLight`; `lanternTint`, `prismTint` (0 … 1, glass share towards
 the hue or frosted white), `prismAlpha` (0.35 … 0.6, the opacity of prismLit and prismDark), `warnTint` (0 … 1),
@@ -480,7 +480,7 @@ With the variety applied: film share 0.425 … 0.575 at tier 0 (glassSheen, capp
 (no variety names it), so it stays at most 1.1 ≤ 1.5. The tier table has the shape Color Vaults recorded (R03-G16-05);
 the values are this game's and the digest its own.
 
-**Classes (proposal).** With base = `LitShading.base`, spec = `LitShading.specular` as a grey, h the hue colour,
+**Classes.** With base = `LitShading.base`, spec = `LitShading.specular` as a grey, h the hue colour,
 lev(h, L) = the levelled hue (clarify Q1: h ÷ Y(h) · L), lamp(c, a, k) = `LitShading.lamp` and warn =
 `GlassShading.tint(white: steel, colour: red, share: warnTint)`:
 
@@ -503,7 +503,7 @@ lev(h, L) = the levelled hue (clarify Q1: h ÷ Y(h) · L), lamp(c, a, k) = `LitS
 every class is then `LitShading.fitted` and `LitShading.encode`; the two prism classes are multiplied by their opacity
 after the encoding and written with it (premultiplied).
 
-**Canonical encoding (proposal).** Line "po-look 1"; the constants line (`LookEncoding.constantsLine` of steel,
+**Canonical encoding.** Line "po-look 1"; the constants line (`LookEncoding.constantsLine` of steel,
 frosted, red, soil, leaf, albedo, lamp albedo, cap, metal cap, glass cap, dark-glass cap, rim power, rim intensity,
 glow threshold, film edge power); then per tier: tier, `LitLight.encodingFields`, lanternTint, prismTint, prismAlpha,
 warnTint, fruitCore, crownCore, beamCore, pointerCore, badgeCore, tailLevel, filmMin, filmMax, filmIndex, filmShare,
@@ -544,7 +544,7 @@ verdant, prism, dusk, aurora, `PhotonOrchardCompiler.varietySpec` order), `GlowS
 - **OrchardShading (CPU twin)**: the colour of each class from the shared terms, and the backdrop colour.
 - **PhotonOrchardLitDrawing** (iOS): draws a snapshot lit, with codes, states, knots, beat and backdrop, through the
   glow, and falls back to `PhotonOrchardGeometryDrawing`.
-- **Lift (proposal)**: the levelled hue, `LitShading.levelled(_:luminance:)` with its GLSL twin (clarify Q1).
+- **Lift**: the levelled hue, `LitShading.levelled(_:luminance:)` with its GLSL twin (clarify Q1).
 - **Lift (plan O9)**: translucent classes of `LitPartDrawing` and the far-to-near order, shared with R03-G18-05;
   whichever gate implements first lifts them (contracts/translucent.md).
 
@@ -602,7 +602,7 @@ Drafting computations (2026-12-26, not kept): the committed R03-G17-04 model (`.
 the field, the drawn chain) and the committed R03-G16-05 model (`.autonomy/private/lead-scripts/g1605`: the wheel, the
 shared light, the lamp) were imported over the stored curriculum (file SHA-256 `219456cc…`). The plan writes this
 gate's own model (`g1705`), which must reproduce Color Vaults' pinned look digest `5c9ae0cc…0b30` and R03-G17-04's
-records digest `487de9e7…` before predicting, and prints a prediction digest. Values (proposal unless cited):
+records digest `487de9e7…` before predicting, and prints a prediction digest. Values (chosen at specify unless cited):
 
 - States over the 200 scenes (start / target): fruits ripe 7 / 163, bruised 4 / 0, dark 152 / 0; beams 163 / 163,
   ending at a fruit 11 / 163, out 109 / 0, at an emitter 28 / 0, at a leaf 6 / 0, in a loop 9 / 0; drawn chains

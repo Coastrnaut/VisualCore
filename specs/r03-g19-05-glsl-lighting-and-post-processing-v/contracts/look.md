@@ -1,6 +1,6 @@
 # Contract: R03-G19-05 — Pendulum Timeglass look (Swift declarations)
 
-Everything here is **proposed** (nothing is built in the repository). The four blocks were taken by script from files
+Implemented on 2026-12-26. The four blocks were taken by script from files
 that compiled at analyze (2026-12-26) in a scratch export, against the lifts `TickBlend` and `LitShading.levelled`: the
 scene target on the macOS host, the experience target for the arm64 iOS simulator. Doc comments belong to the contract.
 Only the bodies are left out.

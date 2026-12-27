@@ -1,7 +1,7 @@
-# Contract: R03-G17-05 — Photon Orchard look (proposed public declarations)
+# Contract: R03-G17-05 — Photon Orchard look (public declarations)
 
-Every declaration below is a proposal (no `Orchard…` type, `PhotonOrchardShaders` or `PhotonOrchardLitDrawing` exists
-at `55bc531ba`, research §0). Each carries `///` docs stating range, cost and determinism (checked by
+Every declaration below was proposed at `55bc531ba` (research §0) and implemented on 2026-12-26. Each carries `///` docs
+stating range, cost and determinism (checked by
 `check_public_api.py --packages Packages/ExperiencesRound03/PhotonOrchard`, 0 undocumented). Reason code of every
 refusal: `r3-g17.look`. The shape follows Color Vaults' installed look (`ColorVaultsLook.swift`, `VaultPartCodes.swift`,
 `VaultShading.swift`, `ColorVaultsShaders.swift`, `ColorVaultsLitDrawing.swift` at `55bc531ba`); Photon Orchard never

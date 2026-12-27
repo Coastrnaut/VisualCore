@@ -1,7 +1,7 @@
-# Contract: R03-G18-05 — Wavefront Weaver look (proposed public declarations)
+# Contract: R03-G18-05 — Wavefront Weaver look (public declarations)
 
-Every declaration below is a proposal: no `Weave…Look`, `WeaveShading`, `WeavePartCodes` or `WavefrontWeaverLitDrawing`
-exists at `1769e6c06`. Each carries `///` docs with range, cost and determinism
+Every declaration below was proposed at `1769e6c06` and implemented on 2026-12-26. Each carries `///` docs with range,
+cost and determinism
 (`check_public_api.py --packages Packages/ExperiencesRound03/WavefrontWeaver`, 0 undocumented). Reason code of every
 refusal: `r3-g18.look`. The shape follows Color Vaults' installed look and Photon Orchard's contract; neither game is
 imported. A public name that changes at implement is recorded in tasks.md and reconciled here.

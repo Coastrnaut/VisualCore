@@ -156,7 +156,8 @@ the expected side of the tests, not evidence.
   - Expected: row 1 prints nothing.
   - Check: `baseline` (row 1): `git diff --exit-code --stat 1769e6c06 -- Packages/ExperiencesRound03/WavefrontWeaver
     docs/apps/wavefront-weaver`.
-  - Requirements: FR-R03G1805-010, SC-R03G1805-008. Depends on: none. — Verified 2026-12-26: `baseline` exit 0, no difference to `1769e6c06`.
+  - Requirements: FR-R03G1805-010, SC-R03G1805-008. Depends on: none. — Verified 2026-12-26: `baseline` exit 0, no
+    difference to `1769e6c06`.
 - [X] T-R03G1805-002 (lead) Reproduce the model and store the game's documented declarations before any edit.
   - Expected: two "reproduced yes" lines, no "NO", `self-checks failed 0` and `prediction digest
     c050673b85915a053e010f1f05406dcf278ee3922335f1d7b30c444508397ba5`; any other digest stops the gate. Row 3 prints 292
@@ -165,7 +166,9 @@ the expected side of the tests, not evidence.
   - Note: the model exits 0 even with a failed self-check; the printed lines decide.
   - Check: `documented-decls-before` (row 3): `python3 scripts/check_public_api.py --packages
     Packages/ExperiencesRound03/WavefrontWeaver --baseline .build/r03g1805-ww-api-before.txt --update`.
-  - Requirements: SC-R03G1805-003, SC-R03G1805-004, SC-R03G1805-007. Depends on: T-001. — Verified 2026-12-26: `model` exit 0: two "reproduced yes" lines, self-checks failed 0, prediction digest c050673b…97ba5; `documented-decls-before` 292 declarations, 0 undocumented.
+  - Requirements: SC-R03G1805-003, SC-R03G1805-004, SC-R03G1805-007. Depends on: T-001. — Verified 2026-12-26: `model`
+    exit 0: two "reproduced yes" lines, self-checks failed 0, prediction digest c050673b…97ba5;
+    `documented-decls-before` 292 declarations, 0 undocumented.
 - [X] T-R03G1805-003 (lead) **The install gate:** prove that R03-G17-05's lift is committed. No file of this gate enters
   `Packages/` before this box is ticked; T-004 and every draft go ahead without it.
   - Work: read T-R03G1705-013's tick and its commit `023c1a8fc`; compare both signatures with `contracts/translucent.md`
@@ -177,13 +180,16 @@ the expected side of the tests, not evidence.
   - Check: `translucent-present` (row 4): `git grep -n -F -e "public var translucentClasses: Set<Int>" -e "public static
     func farToNear(" HEAD -- docs/api/visualcore-public-api.txt`.
   - Check: `api-before` (row 35): `python3 scripts/check_public_api.py`.
-  - Requirements: FR-R03G1805-002, SC-R03G1805-008. Depends on: T-001, T-R03G1705-013 (R03-G17-05). — Verified 2026-12-26: `translucent-present` exit 0 with two HEAD lines (translucentClasses, farToNear), both signatures as in the contract; `api-before` N = 6,591, 0 undocumented.
+  - Requirements: FR-R03G1805-002, SC-R03G1805-008. Depends on: T-001, T-R03G1705-013 (R03-G17-05). — Verified
+    2026-12-26: `translucent-present` exit 0 with two HEAD lines (translucentClasses, farToNear), both signatures as in
+    the contract; `api-before` N = 6,591, 0 undocumented.
 - [X] T-R03G1805-004 (lead) Write the four agent briefs: files, contracts, data-model rows, research sections, the
   fixtures table, §Rules for every file, the texts the grep checks read, the frozen list of names that cross agents
   (contracts/look.md with labels, optionality, isolation and `throws`), and the analyze amendments A1 … A36.
   - Expected: no file stands in two briefs; B's brief names no implementation file; D's names only the declarations of
     contracts/look.md, the shader file's setters and the three internal seams. No run-check.
-  - Requirements: all. Depends on: T-002. — Verified 2026-12-27: the four briefs were written and used; the drafts landed as 3b989cebc and 17f3b54c9, one writer per file.
+  - Requirements: all. Depends on: T-002. — Verified 2026-12-27: the four briefs were written and used; the drafts
+    landed as 3b989cebc and 17f3b54c9, one writer per file.
 
 ## Phase 2: Foundational (lead; blocks the installs, not the drafts)
 
@@ -193,7 +199,8 @@ the expected side of the tests, not evidence.
   - Expected: `git diff` shows these two targets only; `VisualCoreTestSupport` is in no library target; no new target,
     product or scheme.
   - Check: `host-build` (row 6), at T-006.
-  - Requirements: FR-R03G1805-009, FR-R03G1805-012. Depends on: T-003. — Verified 2026-12-26: commit 560bf9879; `host-build` exit 0; only the scene target and its tests differ in the manifest.
+  - Requirements: FR-R03G1805-009, FR-R03G1805-012. Depends on: T-003. — Verified 2026-12-26: commit 560bf9879;
+    `host-build` exit 0; only the scene target and its tests differ in the manifest.
 - [X] T-R03G1805-006 (lead) Write, install and run `WW/SceneTests/WavefrontWeaverLookProbeTests.swift`. It asserts
   nothing and calls only the scene API that exists (`crestShell` through `@testable`), so its run builder is independent
   of agent A's.
@@ -209,7 +216,8 @@ the expected side of the tests, not evidence.
   - Check: `host-build` (row 6): `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests`.
   - Check: `probe` (row 7): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     WavefrontWeaverLookProbeTests`.
-  - Requirements: FR-R03G1805-007, SC-R03G1805-003, SC-R03G1805-004. Depends on: T-005. — Verified 2026-12-26: commit 560bf9879; `probe` exit 0: codes 200 326144 0, lookup 24642 0, lit targets 21 at the starts and 249 at the answers.
+  - Requirements: FR-R03G1805-007, SC-R03G1805-003, SC-R03G1805-004. Depends on: T-005. — Verified 2026-12-26: commit
+    560bf9879; `probe` exit 0: codes 200 326144 0, lookup 24642 0, lit targets 21 at the starts and 249 at the answers.
 
 **Checkpoint:** the lift is proved present, the manifest builds, and the numbers the drafts rely on are measured.
 
@@ -234,7 +242,8 @@ mark or bead. **Independent test**: the classes keep caps and order in the twin;
     centre; an unknown palette name is shallows.
   - Check: `host-look` (row 8), at T-027.
   - Requirements: FR-R03G1805-001, FR-R03G1805-003 … FR-R03G1805-005, FR-R03G1805-007, SC-R03G1805-004. Depends on:
-    T-004. — Verified 2026-12-26: commit 3b989cebc; its tests passed in `host-look` (35 tests) and `host-look-all` (71 tests in 5 suites).
+    T-004. — Verified 2026-12-26: commit 3b989cebc; its tests passed in `host-look` (35 tests) and `host-look-all` (71
+    tests in 5 suites).
 - [X] T-R03G1805-008 [P] [US1] (agent D) `WW/ExperienceTests/WavefrontWeaverLookParityTests.swift` (`#if os(iOS)`, on
   `ParityRun`) and the order part of `WW/ExperienceTests/WavefrontWeaverLitStillTests.swift`:
   - `classGridsMatchTheTwin` (15 grids) and `backdropsMatchTheTwin` (5 grids), 64 × 64 cells each, over normals, views,
@@ -253,7 +262,9 @@ mark or bead. **Independent test**: the classes keep caps and order in the twin;
     of 0.695, so the test can fail.
   - Check: `sim-27-look-x` (row 18), at T-031; `stills-27-x` (row 20), at T-033.
   - Requirements: FR-R03G1805-002, FR-R03G1805-008, FR-R03G1805-012, SC-R03G1805-001, SC-R03G1805-002. Depends on:
-    T-004. — Verified 2026-12-26: `sim-27-look-x` and `stills-27-x` exit 0: grids at most 1/255, uniform vectors equal the model (8, 25, 12, 28, 26, 5), order holds in five scenes, 0 of 10,361 compared mark pixels veiled (5,091 behind shells).
+    T-004. — Verified 2026-12-26: `sim-27-look-x` and `stills-27-x` exit 0: grids at most 1/255, uniform vectors equal
+    the model (8, 25, 12, 28, 26, 5), order holds in five scenes, 0 of 10,361 compared mark pixels veiled (5,091 behind
+    shells).
 - [X] T-R03G1805-009 [P] [US1] (agent A) `WW/Scene/WeaveShading.swift` and the types of
   `WW/Scene/WavefrontWeaverLook.swift` (`WeaveLookError`, `WeavePalette`, `WeaveVariety`, `WeaveLook` with its stored
   values, `WeavePartClass`, `WeaveProgram`) per contracts/look.md.
@@ -263,7 +274,8 @@ mark or bead. **Independent test**: the classes keep caps and order in the twin;
   - Expected: no formula of a shared term is written again; each public field has its own `///` line.
   - Check: `host-look` (row 8), at T-027.
   - Requirements: FR-R03G1805-001, FR-R03G1805-003 … FR-R03G1805-005, FR-R03G1805-007, FR-R03G1805-008. Depends on:
-    T-004. — Verified 2026-12-26: commit 3b989cebc; the tests it names passed in `host-look` and `host-look-all`; digest c5a4dbef…74c4 equals the model.
+    T-004. — Verified 2026-12-26: commit 3b989cebc; the tests it names passed in `host-look` and `host-look-all`; digest
+    c5a4dbef…74c4 equals the model.
 - [X] T-R03G1805-010 [P] [US1] (agent C) `WW/Experience/WavefrontWeaverShaders.swift` and the skeleton of
   `WW/Experience/WavefrontWeaverLitDrawing.swift`.
   - Work: the six `WW_PROGRAM` bodies of contracts/shaders.md with the shared includes, constants interpolated from
@@ -274,7 +286,9 @@ mark or bead. **Independent test**: the classes keep caps and order in the twin;
     centre, its depth writes off in the uniforms closure.
   - Expected: no `vc_` definition; no blend, cull or sort of its own; every declared uniform is used.
   - Check: `ww-no-vc-copy`, `ww-no-own-pass` (rows 14, 15), at T-029; `sim-build-27-x` (row 17), at T-030.
-  - Requirements: FR-R03G1805-001, FR-R03G1805-002, FR-R03G1805-007, FR-R03G1805-010. Depends on: T-004. — Verified 2026-12-26: rows 14, 15 and 17 exit 0; the draw order and the six programs pass the parity suite. The export is the shared one of 17f3b54c9.
+  - Requirements: FR-R03G1805-001, FR-R03G1805-002, FR-R03G1805-007, FR-R03G1805-010. Depends on: T-004. — Verified
+    2026-12-26: rows 14, 15 and 17 exit 0; the draw order and the six programs pass the parity suite. The export is the
+    shared one of 17f3b54c9.
 
 **Checkpoint:** all classes are drafted with their twin; nothing is installed yet.
 
@@ -305,7 +319,8 @@ equal the records; the ramp and the opacity never fall with v.
     the least luminance and opacity of the scene's cells and no bead.
   - Check: `host-look` (row 8), at T-027.
   - Requirements: FR-R03G1805-002, FR-R03G1805-003, FR-R03G1805-007, SC-R03G1805-003, SC-R03G1805-007. Depends on:
-    T-007. — Verified 2026-12-26: commit 3b989cebc; its tests passed in `host-look` (35 tests) and `host-look-all` (71 tests in 5 suites).
+    T-007. — Verified 2026-12-26: commit 3b989cebc; its tests passed in `host-look` (35 tests) and `host-look-all` (71
+    tests in 5 suites).
 - [X] T-R03G1805-012 [P] [US2] (agent D) In `WavefrontWeaverLookParityTests.swift`, `everyCellIndexReadsItsValue`: a
   64-cell lattice whose `u_field` and `u_marks` hold 64 different values, looked up by the GLSL's `ww_cell` and compared
   with `WeaveShading.cell(at:size:)`, walls and boundaries included; the test writes the two raw arrays itself, because
@@ -314,7 +329,8 @@ equal the records; the ramp and the opacity never fall with v.
   nested-shells ww-084 <mean> <pixels>` for the look at T-034, no comparison.
   - Expected: 0 wrong indices; the shell grid of T-008 stays within 2/255.
   - Check: `sim-27-look-x` (row 18), at T-031; `stills-27-x` (row 20), at T-033.
-  - Requirements: FR-R03G1805-003, FR-R03G1805-008, SC-R03G1805-001. Depends on: T-008. — Verified 2026-12-26: `everyCellIndexReadsItsValue` passes; ww-084 is drawn once, mean 0.091481 over 21,065 pixels.
+  - Requirements: FR-R03G1805-003, FR-R03G1805-008, SC-R03G1805-001. Depends on: T-008. — Verified 2026-12-26:
+    `everyCellIndexReadsItsValue` passes; ww-084 is drawn once, mean 0.091481 over 21,065 pixels.
 - [X] T-R03G1805-013 [P] [US2] (agent A) `WW/Scene/WeavePartCodes.swift`: `WeavePartCodes` (runs by the merge order and
   the shared builders' vertex counts; radii from the internal `crestShell`, whose lattice size and wave number come from
   the `level` parameter, analyze A23) and `WeaveStateUniforms` (lattice, field, sources, centres, radii, palette,
@@ -322,7 +338,8 @@ equal the records; the ramp and the opacity never fall with v.
   with 0 radii left out, analyze A14); `WeaveShading.cell(at:size:)`.
   - Expected: no arrival or intensity is computed; no sort of its own; at most 64 values, 4 sources, 6 radii.
   - Check: `host-look` (row 8), at T-027; `ww-no-own-sort` (row 16), at T-028.
-  - Requirements: FR-R03G1805-002, FR-R03G1805-003, FR-R03G1805-007. Depends on: T-009. — Verified 2026-12-26: commit 3b989cebc; the tests it names passed in `host-look` and `host-look-all`; digest c5a4dbef…74c4 equals the model.
+  - Requirements: FR-R03G1805-002, FR-R03G1805-003, FR-R03G1805-007. Depends on: T-009. — Verified 2026-12-26: commit
+    3b989cebc; the tests it names passed in `host-look` and `host-look-all`; digest c5a4dbef…74c4 equals the model.
 - [X] T-R03G1805-014 [P] [US2] (agent C) The shells program and its uniforms in `WavefrontWeaverShaders.swift`
   (`ww_cell`, `u_field[i >> 2][i & 3]`, ramp, glass, opacity, output `vec4(encode(fit(colour)) * a, a)`), and in
   `WavefrontWeaverLitDrawing.swift` the shells order, derived again when the eye or the state changes, and
@@ -330,7 +347,8 @@ equal the records; the ramp and the opacity never fall with v.
   - Expected: products are formed in Double and rounded once; a re-sort rebuilds no part, and `LitPartDrawing.update` is
     called only when the order or a part changed (analyze A27).
   - Check: `sim-27-look-x` (row 18), at T-031.
-  - Requirements: FR-R03G1805-002, FR-R03G1805-003, FR-R03G1805-007. Depends on: T-010. — Verified 2026-12-26: `sim-27-look-x` exit 0: shell grid 1/255, composites 0 and 1/255.
+  - Requirements: FR-R03G1805-002, FR-R03G1805-003, FR-R03G1805-007. Depends on: T-010. — Verified 2026-12-26:
+    `sim-27-look-x` exit 0: shell grid 1/255, composites 0 and 1/255.
 
 **Checkpoint:** the field reads on the shells without any interface text.
 
@@ -358,7 +376,8 @@ of 200 scenes equal the records and the judgement; the starts of ww-058 and ww-0
     class and pulse gain 1, reach no glow, and leave every other part coded.
   - Check: `host-look` (row 8), at T-027.
   - Requirements: FR-R03G1805-004, FR-R03G1805-005, FR-R03G1805-007, FR-R03G1805-011, SC-R03G1805-004, SC-R03G1805-007.
-    Depends on: T-011. — Verified 2026-12-26: commit 3b989cebc; its tests passed in `host-look` (35 tests) and `host-look-all` (71 tests in 5 suites).
+    Depends on: T-011. — Verified 2026-12-26: commit 3b989cebc; its tests passed in `host-look` (35 tests) and
+    `host-look-all` (71 tests in 5 suites).
 - [X] T-R03G1805-016 [P] [US3] (agent D) `startChecksShowTheirClasses` in `WavefrontWeaverLitStillTests.swift`: the
   starts of ww-058 and ww-002 at 512 × 512, drawn, measured over visible masks and not stored;
   `lostVertexSetsTheCodeReason` in `WavefrontWeaverLitSafetyTests.swift`: a source part without its last vertex and the
@@ -368,21 +387,25 @@ of 200 scenes equal the records and the judgement; the starts of ww-058 and ww-0
     0.07, each within 2/255 of its class in the twin's range and none above its cap; `codeReason` set, `fallbackReason`
     nil, the part at most 0.20, every other part lit.
   - Check: `stills-27-x` (row 20), at T-033; `sim-27-safety-x` (row 19), at T-032.
-  - Requirements: FR-R03G1805-004, FR-R03G1805-011, SC-R03G1805-007, SC-R03G1805-008. Depends on: T-012. — Verified 2026-12-26: ww-058 and ww-002: burning frame 0.171693, fault bead 0.200802, lit rings 0.24988, dark rings 0.070190, quiet frame 0.039983, each within 2/255 of the twin; the damaged source stays at 0.070730 with its `codeReason`.
+  - Requirements: FR-R03G1805-004, FR-R03G1805-011, SC-R03G1805-007, SC-R03G1805-008. Depends on: T-012. — Verified
+    2026-12-26: ww-058 and ww-002: burning frame 0.171693, fault bead 0.200802, lit rings 0.24988, dark rings 0.070190,
+    quiet frame 0.039983, each within 2/255 of the twin; the damaged source stays at 0.070730 with its `codeReason`.
 - [X] T-R03G1805-017 [P] [US3] (agent A) In `WW/Scene/WeavePartCodes.swift` the marks and woven values of
   `WeaveStateUniforms` (the states from the records, their cells from the level in the same order, woven from the
   judgement text only) and `WeavePartCodes.coded(_:snapshot:level:)` with its reason; in `WW/Scene/WeaveShading.swift`
   the mark, bead, warn and uncoded branches of `partClass`.
   - Expected: no judgement is computed; the marks part's records text is not parsed.
   - Check: `host-look` (row 8), at T-027.
-  - Requirements: FR-R03G1805-004, FR-R03G1805-007, FR-R03G1805-011. Depends on: T-013. — Verified 2026-12-26: commit 3b989cebc; the tests it names passed in `host-look` and `host-look-all`; digest c5a4dbef…74c4 equals the model.
+  - Requirements: FR-R03G1805-004, FR-R03G1805-007, FR-R03G1805-011. Depends on: T-013. — Verified 2026-12-26: commit
+    3b989cebc; the tests it names passed in `host-look` and `host-look-all`; digest c5a4dbef…74c4 equals the model.
 - [X] T-R03G1805-018 [P] [US3] (agent C) In `WavefrontWeaverShaders.swift` `u_marks`, `u_markLook` and `u_nodeLook`; in
   `WavefrontWeaverLitDrawing.swift` the per-part count uniform (0 only in the refused part's own draw), `codeReason`
   (the shared cache's text over all refused parts, analyze A26), and the refusal of a snapshot whose fingerprint is not
   the level's, as `sceneReason`, in the one hand-over that `useSnapshotForTesting` also takes (analyze A18).
   - Expected: a mark code 0 takes ringDark, as in the twin; the woven flag has no uniform of its own.
   - Check: `sim-27-look-x` (row 18), at T-031; `sim-27-safety-x` (row 19), at T-032.
-  - Requirements: FR-R03G1805-004, FR-R03G1805-007, FR-R03G1805-011. Depends on: T-014. — Verified 2026-12-26: `testForeignSnapshotIsRefused` and `testLostVertexSetsTheCodeReason` pass.
+  - Requirements: FR-R03G1805-004, FR-R03G1805-007, FR-R03G1805-011. Depends on: T-014. — Verified 2026-12-26:
+    `testForeignSnapshotIsRefused` and `testLostVertexSetsTheCodeReason` pass.
 
 **Checkpoint:** every verdict is readable in one still, without hue.
 
@@ -405,7 +428,8 @@ the phase at beat 0; the 4-px band gains at least 0.02; one beat period has at m
     px within `EffectGraphValidator.defaultQuota`; a quota too small for the graph is refused.
   - Check: `host-look` (row 8), at T-027.
   - Requirements: FR-R03G1805-003, FR-R03G1805-005, FR-R03G1805-006, FR-R03G1805-009, SC-R03G1805-006. Depends on:
-    T-015. — Verified 2026-12-26: commit 3b989cebc; its tests passed in `host-look` (35 tests) and `host-look-all` (71 tests in 5 suites).
+    T-015. — Verified 2026-12-26: commit 3b989cebc; its tests passed in `host-look` (35 tests) and `host-look-all` (71
+    tests in 5 suites).
 - [X] T-R03G1805-020 [P] [US4] (agent D) `WW/ExperienceTests/WavefrontWeaverLitSafetyTests.swift` (motion part) and the
   band tests of `WavefrontWeaverLitStillTests.swift`:
   - `beatDoesNotFlash`: 240 frames of ww-001's target at 128 × 128, tier 0; at most 3 flashes per 8 × 8 region in any
@@ -421,21 +445,26 @@ the phase at beat 0; the 4-px band gains at least 0.02; one beat period has at m
   - Expected: a miss is explained first; no threshold is lowered.
   - Check: `sim-27-safety-x` (row 19), at T-032; `stills-27-x` (row 20), at T-033.
   - Requirements: FR-R03G1805-006, FR-R03G1805-009, FR-R03G1805-012, SC-R03G1805-005, SC-R03G1805-006. Depends on:
-    T-016. — Verified 2026-12-26: band gains 0.0511, 0.0426, 0.0290, 0.0385, 0.0355 (at most 0.0002 from the model), far backdrop at most 0.0147, tier 3 0.0; Reduce Flashing 0.4999; flashes 0 with a largest change of 0.0159, a run that can hardly fail (analyze A32).
+    T-016. — Verified 2026-12-26: band gains 0.0511, 0.0426, 0.0290, 0.0385, 0.0355 (at most 0.0002 from the model), far
+    backdrop at most 0.0147, tier 3 0.0; Reduce Flashing 0.4999; flashes 0 with a largest change of 0.0159, a run that
+    can hardly fail (analyze A32).
 - [X] T-R03G1805-021 [P] [US4] (agent A) `pulseGain`, `chaseGain` and `beadGain` in `WW/Scene/WeaveShading.swift`;
   `nodeLevel`, `crestOpacity`, `pulseLength(variety:)` and `glowGraph(reduceFlashing:)` in
   `WW/Scene/WavefrontWeaverLook.swift`.
   - Expected: the shared `TravellingWave.gain` and `GlowSetting.graph` are called; the chase adds 1/4, the pulse divides
     by 6; no clock.
   - Check: `host-look` (row 8), at T-027.
-  - Requirements: FR-R03G1805-003, FR-R03G1805-005, FR-R03G1805-006, FR-R03G1805-009. Depends on: T-017. — Verified 2026-12-26: commit 3b989cebc; the tests it names passed in `host-look` and `host-look-all`; digest c5a4dbef…74c4 equals the model.
+  - Requirements: FR-R03G1805-003, FR-R03G1805-005, FR-R03G1805-006, FR-R03G1805-009. Depends on: T-017. — Verified
+    2026-12-26: commit 3b989cebc; the tests it names passed in `host-look` and `host-look-all`; digest c5a4dbef…74c4
+    equals the model.
 - [X] T-R03G1805-022 [P] [US4] (agent C) The source program (`atan(d.x, -d.z)`, chase, body, hand), the pulse and the
   breathing in `WavefrontWeaverShaders.swift`; `setBeat`, `setReduceMotion`, `setReduceFlashing`, `effectScene(…)` and
   `static glow(of:)` in `WavefrontWeaverLitDrawing.swift`.
   - Expected: the beat is reduced on the CPU and written as 0 under Reduce Motion; the glow comes only from
     `EffectScene.glowWrapped`.
   - Check: `sim-27-look-x`, `sim-27-safety-x` (rows 18, 19), at T-031 and T-032.
-  - Requirements: FR-R03G1805-005, FR-R03G1805-006, FR-R03G1805-009. Depends on: T-018. — Verified 2026-12-26: `testReduceMotionHoldsTheBeat` and `testReduceFlashingHalvesTheBand` pass.
+  - Requirements: FR-R03G1805-005, FR-R03G1805-006, FR-R03G1805-009. Depends on: T-018. — Verified 2026-12-26:
+    `testReduceMotionHoldsTheBeat` and `testReduceFlashingHalvesTheBand` pass.
 
 **Checkpoint:** the four P1 stories are drafted.
 
@@ -464,7 +493,8 @@ on the host and iOS 27.2; tier 3 draws without glow; the play fingerprint is unc
   - `witnessesReachTheStoredStates`: the stored moves of the five still levels, played step by step, are accepted, reach
     the stored target and give equal state uniforms; a refused action changes no uniform.
   - Check: `host-look`, `host-look-pin` (rows 8, 10), at T-027 and T-028.
-  - Requirements: FR-R03G1805-009 … FR-R03G1805-011, SC-R03G1805-007. Depends on: T-019. — Verified 2026-12-27: the table and replay tests run in `host-look`, `host-look-a2` and `host-look-pin` (35 tests each, exit 0).
+  - Requirements: FR-R03G1805-009 … FR-R03G1805-011, SC-R03G1805-007. Depends on: T-019. — Verified 2026-12-27: the
+    table and replay tests run in `host-look`, `host-look-a2` and `host-look-pin` (35 tests each, exit 0).
 - [X] T-R03G1805-024 [P] [US5] (agent D) Complete the safety and still suites:
   - safety: `fallbackDrawsTheFlatScene` (a forced setup failure, a build failure after two parts and an unknown program
     class, each with `fallbackReason` and a non-empty flat frame); `foreignSnapshotIsRefused` (through
@@ -479,21 +509,24 @@ on the host and iOS 27.2; tier 3 draws without glow; the play fingerprint is unc
   - Expected: 0 GPU objects after release; 0 changes of the play fingerprint.
   - Check: `sim-27-safety-x` (row 19), at T-032; `stills-27-x` (row 20), at T-033.
   - Requirements: FR-R03G1805-009, FR-R03G1805-010, FR-R03G1805-012, SC-R03G1805-007, SC-R03G1805-008. Depends on:
-    T-020. — Verified 2026-12-26: all ten safety and ten still tests pass. The unknown program class is refused through the shared `LitDrawingLifecycle`, not in the lit drawing itself; the replayed targets give the same five digests.
+    T-020. — Verified 2026-12-26: all ten safety and ten still tests pass. The unknown program class is refused through
+    the shared `LitDrawingLifecycle`, not in the lit drawing itself; the replayed targets give the same five digests.
 - [X] T-R03G1805-025 [P] [US5] (agent A) `WeaveLook.init` with its refusals in research D14's order
   (`FieldRangeCheck.firstRefusal`), `encodingLine`, and `WeaveLookTable` with `standard`, `look(tier:)`, `encoding`,
   `digest` and `governor(level:budget:)` in `WW/Scene/WavefrontWeaverLook.swift`.
   - Expected: the predicted digest of §RECORD rule. One outer colour, radius and falloff of the backdrops is a property
     of the standard table, not a refusal.
   - Check: `host-look` (row 8), at T-027.
-  - Requirements: FR-R03G1805-009, FR-R03G1805-011. Depends on: T-021. — Verified 2026-12-26: commit 3b989cebc; the tests it names passed in `host-look` and `host-look-all`; digest c5a4dbef…74c4 equals the model.
+  - Requirements: FR-R03G1805-009, FR-R03G1805-011. Depends on: T-021. — Verified 2026-12-26: commit 3b989cebc; the
+    tests it names passed in `host-look` and `host-look-all`; digest c5a4dbef…74c4 equals the model.
 - [X] T-R03G1805-026 [P] [US5] (agent C) Complete `WW/Experience/WavefrontWeaverLitDrawing.swift`: `setLook`, `camera`,
   `releaseGPU`, `unlitDrawing()`, the `LitPartRenderScene` and `GlowLitScene` witnesses, and the seams
   `useSnapshotForTesting(_:)`, `drawOrderForTesting` and `renderer(_:_:)` under `#if DEBUG || VISUALCORE_AUTOMATION`.
   - Expected: a tier step takes the snapshot of the new row and recompiles no program; every GL failure ends in
     `WavefrontWeaverGeometryDrawing` with a reason; nothing writes to a play.
   - Check: `sim-27-safety-x` (row 19), at T-032.
-  - Requirements: FR-R03G1805-009, FR-R03G1805-010. Depends on: T-022. — Verified 2026-12-26: `sim-27-safety-x` exit 0: release, memory warning, new context and resize redraw the first frame; no leak.
+  - Requirements: FR-R03G1805-009, FR-R03G1805-010. Depends on: T-022. — Verified 2026-12-26: `sim-27-safety-x` exit 0:
+    release, memory warning, new context and resize redraw the first frame; no leak.
 - [X] T-R03G1805-027 [US5] (lead) Open the scene window: compare A's and B's cross references with the frozen list,
   install A's three files and B's test file, and run the look suite twice on one tree.
   - Expected: it builds; every test named in T-007, T-011, T-015, T-019 and T-023 passes twice; both runs print the same
@@ -504,7 +537,8 @@ on the host and iOS 27.2; tier 3 draws without glow; the play fingerprint is unc
   - Check: `host-look-a2` (row 9): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     WavefrontWeaverLookTests`.
   - Requirements: FR-R03G1805-001 … FR-R03G1805-009, FR-R03G1805-011, SC-R03G1805-003, SC-R03G1805-004. Depends on:
-    T-006, T-023, T-025. — Verified 2026-12-27: `host-look` and `host-look-a2` exit 0, 35 tests each, one digest c5a4dbef… in both.
+    T-006, T-023, T-025. — Verified 2026-12-27: `host-look` and `host-look-a2` exit 0, 35 tests each, one digest
+    c5a4dbef… in both.
 - [X] T-R03G1805-028 [US5] (lead) Write the pin into `WW/SceneTests/WavefrontWeaverLookTests.swift`, prove that the
   scene did not move, commit scene code and tests with the contract's implemented names, and push.
   - Expected: the pinned digest is asserted; look, probe and scene suites pass together; the five scene pins (lines 251
@@ -523,7 +557,9 @@ on the host and iOS 27.2; tier 3 draws without glow; the play fingerprint is unc
     docs/apps/wavefront-weaver/stills`.
   - Check: `ww-no-own-sort` (row 16): `git grep --no-index -L -E -e "\.sorted|\.sort\(" --
     Packages/ExperiencesRound03/WavefrontWeaver/Scene/WeavePartCodes.swift`.
-  - Requirements: FR-R03G1805-007, FR-R03G1805-009, FR-R03G1805-010, SC-R03G1805-007. Depends on: T-027. — Verified 2026-12-27: `host-look-pin` 35 tests, `host-look-all` 71 tests in 5 suites, `ww-scene-pins`, `scene-sources-unchanged` and `ww-no-own-sort` exit 0; committed as 3b989cebc, not yet pushed.
+  - Requirements: FR-R03G1805-007, FR-R03G1805-009, FR-R03G1805-010, SC-R03G1805-007. Depends on: T-027. — Verified
+    2026-12-27: `host-look-pin` 35 tests, `host-look-all` 71 tests in 5 suites, `ww-scene-pins`,
+    `scene-sources-unchanged` and `ww-no-own-sort` exit 0; committed as 3b989cebc, not yet pushed.
 - [X] T-R03G1805-029 [US5] (lead) `Packages/ExperiencesRound03/Package.swift`, step 2, and the install of C's two and
   D's three files; commit, not yet pushed.
   - Work: `WavefrontWeaverExperience` and `WavefrontWeaverExperienceTests` gain `VisualCoreShaderSource`,
@@ -539,7 +575,9 @@ on the host and iOS 27.2; tier 3 draws without glow; the play fingerprint is unc
     Packages/ExperiencesRound03/WavefrontWeaver/Experience/WavefrontWeaverLitDrawing.swift`.
   - Check: `documented-decls` (row 23): `python3 scripts/check_public_api.py --packages
     Packages/ExperiencesRound03/WavefrontWeaver --baseline .build/r03g1805-ww-api.txt --update`.
-  - Requirements: FR-R03G1805-001, FR-R03G1805-002, FR-R03G1805-010, FR-R03G1805-012. Depends on: T-024, T-026, T-028. — Verified 2026-12-27: `documented-decls` 406 declarations, 0 undocumented; `ww-no-vc-copy` and `ww-no-own-pass` exit 0; committed as 17f3b54c9.
+  - Requirements: FR-R03G1805-001, FR-R03G1805-002, FR-R03G1805-010, FR-R03G1805-012. Depends on: T-024, T-026, T-028. —
+    Verified 2026-12-27: `documented-decls` 406 declarations, 0 undocumented; `ww-no-vc-copy` and `ww-no-own-pass` exit
+    0; committed as 17f3b54c9.
 - [X] T-R03G1805-030 [US5] (lead) The one iOS 27.2 build: extract `git archive HEAD` into `<export>`, clone
   `External/projectm-ios/Build/ANGLEFrameworks` into the same place with `cp -c -R`, write the commit's hash into
   `<export>/.export-head`, and build for testing. Then push.
@@ -548,7 +586,8 @@ on the host and iOS 27.2; tier 3 draws without glow; the play fingerprint is unc
     only.
   - Check: `sim-build-27-x` (row 17): `python3 <export>/scripts/xcodebuild_package.py --package
     Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing`.
-  - Requirements: FR-R03G1805-008, FR-R03G1805-010. Depends on: T-029. — Verified 2026-12-27: `sim-build-27-x` exit 0; not yet pushed.
+  - Requirements: FR-R03G1805-008, FR-R03G1805-010. Depends on: T-029. — Verified 2026-12-27: `sim-build-27-x` exit 0;
+    not yet pushed.
 - [X] T-R03G1805-031 [US5] (lead) Run the look and parity suites on iOS 27.2 from `<export>`.
   - Expected: 20 grids, the zero-vector cells and both composites at most 2/255; the digest equals the host pin; at most
     32 vectors per program; more than 0 tests in both suites.
@@ -556,7 +595,9 @@ on the host and iOS 27.2; tier 3 draws without glow; the play fingerprint is unc
     Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing
     WavefrontWeaverSceneTests/WavefrontWeaverLookTests WavefrontWeaverExperienceTests/WavefrontWeaverLookParityTests
     --result-name r03g1805-look-27-x`.
-  - Requirements: FR-R03G1805-008, FR-R03G1805-009, SC-R03G1805-001, SC-R03G1805-007. Depends on: T-030. — Verified 2026-12-26: `sim-27-look-x` exit 0: 7 parity tests and the look suite; digest c5a4dbef…74c4 equals the host pin; at most 28 vectors.
+  - Requirements: FR-R03G1805-008, FR-R03G1805-009, SC-R03G1805-001, SC-R03G1805-007. Depends on: T-030. — Verified
+    2026-12-26: `sim-27-look-x` exit 0: 7 parity tests and the look suite; digest c5a4dbef…74c4 equals the host pin; at
+    most 28 vectors.
 - [X] T-R03G1805-032 [US5] (lead) Run the safety suite with the flat still suite, with no write switch set.
   - Expected: flashes, Reduce Motion, Reduce Flashing, fallbacks, lifecycle and fingerprint pass; 0 leaks; the five
     digests that the flat suite prints equal `docs/apps/wavefront-weaver/stills/ios27/SHA256SUMS`, read line by line
@@ -566,7 +607,8 @@ on the host and iOS 27.2; tier 3 draws without glow; the play fingerprint is unc
     WavefrontWeaverExperienceTests/WavefrontWeaverLitSafetyTests
     WavefrontWeaverExperienceTests/WavefrontWeaverStillTests --result-name r03g1805-safety-27-x`.
   - Requirements: FR-R03G1805-006, FR-R03G1805-009 … FR-R03G1805-011, SC-R03G1805-006, SC-R03G1805-007. Depends on:
-    T-031. — Verified 2026-12-26: `sim-27-safety-x` exit 0: 10 safety tests and the flat suite; its five digests equal the stored `SHA256SUMS`.
+    T-031. — Verified 2026-12-26: `sim-27-safety-x` exit 0: 10 safety tests and the flat suite; its five digests equal
+    the stored `SHA256SUMS`.
 - [X] T-R03G1805-033 [US5] (lead) Draw and store the five lit stills.
   - Work: create `<export>/docs/apps/wavefront-weaver/stills-lit/ios27` and export its absolute path as
     `TEST_RUNNER_VC_WRITE_STILLS` in this run's shell only. Copy ww-001, ww-021, ww-041, ww-061 and ww-081, never
@@ -581,14 +623,17 @@ on the host and iOS 27.2; tier 3 draws without glow; the play fingerprint is unc
     ww-021 ww-041 ww-061 ww-081 --limit 0`.
   - Check: `stills-sums-27` (row 22): `python3 scripts/compare_stills.py --a docs/apps/wavefront-weaver/stills-lit/ios27
     --b docs/apps/wavefront-weaver/stills-lit/ios27 --limit 0`.
-  - Requirements: FR-R03G1805-012, SC-R03G1805-002, SC-R03G1805-005, SC-R03G1805-008. Depends on: T-032. — Verified 2026-12-26: `stills-27-x`, `stills-copied-27` and `stills-sums-27-r2` exit 0, 5 stills. The first `stills-sums-27` counted 6, because ww-084 had been copied too; it was removed.
+  - Requirements: FR-R03G1805-012, SC-R03G1805-002, SC-R03G1805-005, SC-R03G1805-008. Depends on: T-032. — Verified
+    2026-12-26: `stills-27-x`, `stills-copied-27` and `stills-sums-27-r2` exit 0, 5 stills. The first `stills-sums-27`
+    counted 6, because ww-084 had been copied too; it was removed.
 - [X] T-R03G1805-034 [US5] (lead) Look at the five stills in `docs/apps/wavefront-weaver/stills-lit/ios27/` and at the
   unstored ww-084 draw, record one sentence for each in research.md, and commit the stills.
   - Work: name per picture the shells' ramp, the beads, the woven rings, the oscillator spot and, at ww-084, whether the
     bounded order error is visible. A changed look value goes through the model, §RECORD rule and T-R03G1805-030 …
     T-R03G1805-033 again.
   - Expected: anything unclear is recorded as such; no picture is called device evidence. No run-check.
-  - Requirements: FR-R03G1805-003 … FR-R03G1805-005, SC-R03G1805-008. Depends on: T-033. — Verified 2026-12-26: research D15 holds one sentence per picture; two readability points go to R03-G18-07.
+  - Requirements: FR-R03G1805-003 … FR-R03G1805-005, SC-R03G1805-008. Depends on: T-033. — Verified 2026-12-26: research
+    D15 holds one sentence per picture; two readability points go to R03-G18-07.
 
 **Checkpoint:** the look is drawn, measured and stored on iOS 27.2.
 
@@ -603,7 +648,8 @@ on the host and iOS 27.2; tier 3 draws without glow; the play fingerprint is unc
   - Check: `shared-untouched` (row 5): `git log --oneline --grep=R03-G18-05 -- Packages/VisualCore
     Packages/VisualCoreRendering docs/api`.
   - Check: `api` (row 24): `python3 scripts/check_public_api.py`.
-  - Requirements: FR-R03G1805-002, FR-R03G1805-012, SC-R03G1805-008. Depends on: T-034. — Verified 2026-12-27: `shared-untouched` prints no commit; `api` 6,591 declarations, 0 undocumented.
+  - Requirements: FR-R03G1805-002, FR-R03G1805-012, SC-R03G1805-008. Depends on: T-034. — Verified 2026-12-27:
+    `shared-untouched` prints no commit; `api` 6,591 declarations, 0 undocumented.
 - [X] T-R03G1805-036 (lead) The type-check scan and the Release build of the new files.
   - Expected: the scan's log names no expression over 100 ms in this gate's files (it exits 0 either way); the Release
     build of the scene target passes. No row compiles the iOS files in Release (analyze A17).
@@ -611,7 +657,8 @@ on the host and iOS 27.2; tier 3 draws without glow; the play fingerprint is unc
     --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`.
   - Check: `host-release-build` (row 26): `timeout 540 swift build -c release --package-path Packages/ExperiencesRound03
     --target WavefrontWeaverScene`.
-  - Requirements: SC-R03G1805-008. Depends on: T-029. — Verified 2026-12-27: `type-check-scan-r2` names no expression over 100 ms; `host-release-build` exit 0.
+  - Requirements: SC-R03G1805-008. Depends on: T-029. — Verified 2026-12-27: `type-check-scan-r2` names no expression
+    over 100 ms; `host-release-build` exit 0.
 - [X] T-R03G1805-037 (lead) Measure CI group c alone, with the filter that `.github/workflows/ci.yml` (:316 at
   `1769e6c06`) holds at that moment.
   - Expected: at most 432 s, else a warning in the tick; above 459 s one `ci-time-<game>` run per game, then the
@@ -620,14 +667,15 @@ on the host and iOS 27.2; tier 3 draws without glow; the play fingerprint is unc
     (`R03-G20-04.ci-mirror-c-r3`), so about 330 s are expected (analyze A34).
   - Check: `ci-mirror-c` (row 27): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     'PhasePrism|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|WavefrontWeaver'`.
-  - Requirements: SC-R03G1805-008. Depends on: T-029. — Verified 2026-12-27: `ci-mirror-c` exit 0 in 342.2 s on a loaded machine, below the 432 s warning.
-- [ ] T-R03G1805-038 (lead) Documents: `README.md` (the R03-G18 row and the date) and `docs/automatedtesting.md`
+  - Requirements: SC-R03G1805-008. Depends on: T-029. — Verified 2026-12-27: `ci-mirror-c` exit 0 in 342.2 s on a loaded
+    machine, below the 432 s warning.
+- [X] T-R03G1805-038 (lead) Documents: `README.md` (the R03-G18 row and the date) and `docs/automatedtesting.md`
   (suites, counts, times, lessons, "Last updated").
   - Work: `README.md` is staged as a blob built from HEAD's text plus this gate's hunk (`git show HEAD:README.md`, `git
     hash-object -w`, `git update-index --cacheinfo`); the same edit goes into the working tree.
   - Expected: only facts with a run-check; `git diff --cached` shows this gate's hunks only. Commit and push.
   - Check: `docs` (row 28): `python3 scripts/validate_docs.py`.
-  - Requirements: SC-R03G1805-008. Depends on: T-035, T-036, T-037.
+  - Requirements: SC-R03G1805-008. Depends on: T-035, T-036, T-037. — Verified 2026-12-27: README row and testing notes in e4aa8d5ee; `docs` exit 0; not yet pushed.
 - [ ] T-R03G1805-039 (lead) The script tests of `scripts/test_scripts.py`, alone and one after the other, with no build,
   tick or ledger write beside them, in this or another gate; then the steering check.
   - Expected: three exit-0 runs, each with `--timeout 900`; `autocreator` passes.
@@ -881,3 +929,13 @@ changed. A1 … A22 answer P1 … P22 as the table above states. New at the anal
   second's; the spec says so at its §Clarifications.
 - **A36**: of the shared types' values only a backdrop channel in 0.05 … 1, a wrong number of backdrops and a glow soft
   start at or below 0.25 can reach `WeaveLook.init`; the types refuse the rest. T-023 tests exactly these.
+
+## Hand-over (T-R03G1805-041, 2026-12-27)
+
+- **R03-G18-06**: at least 10 frames between two drawn state changes, also in replays and hints, with its test; the
+  inputs beat, Reduce Motion and Reduce Flashing.
+- **R03-G18-06 or R03-G18-07**, whichever brings the presenter: `qualityTiers` equals the four looks of the table, with
+  its test.
+- **R03-G18-07**: the two readability points found in the stills of this gate are judged with the clue marks.
+- **X-R03-G18**: iOS 26.5 runs of parity, composite, digest and safety, and the five `ios26` lit stills within 2/255 of
+  iOS 27.2 (`sim-26`, `stills-26`, `stills-compare`).
