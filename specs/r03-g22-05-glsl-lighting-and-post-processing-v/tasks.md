@@ -149,7 +149,7 @@ only the scene tests can see; parity cells are formulas of (x, y).
 
 ## Phase 1: Setup (lead)
 
-- [ ] T-R03G2205-001 (lead) Baselines, before any edit.
+- [X] T-R03G2205-001 (lead) Baselines, before any edit.
   - Files: none in the repository; `.build/r03g2205-mo-api-before.txt` (not committed).
   - Work: read `git log --format=%h -1 -- Packages/ExperiencesRound03/MoireObservatory docs/apps/moire-observatory` and
     fix `<base>`; read `git status` and the ledger state of R03-G17-05, R03-G19-05, R03-G20-05 and R03-G21-05.
@@ -160,8 +160,8 @@ only the scene tests can see; parity cells are formulas of (x, y).
   - Check: `baseline` (row 1), `model` (row 2), `documented-decls-before` (row 3), `adopted-present` (row 6),
     `line-rule-callers` (row 7).
   - Requirements: FR-R03G2205-011, FR-R03G2205-012; SC-R03G2205-008.
-  - Depends on: none.
-- [ ] T-R03G2205-002 (lead) Make the copy check and freeze every name that crosses two agents.
+  - Depends on: none. — Verified 2026-12-27: `<base>` is 76fd3f497; `baseline` prints nothing; `model` 60 of 60 checks and both digests as expected; `documented-decls-before` 289, 0 undocumented; `adopted-present` four lines; `line-rule-callers` the two expected files.
+- [X] T-R03G2205-002 (lead) Make the copy check and freeze every name that crosses two agents.
   - Files: `research.md`, `plan.md`, `contracts/look.md`, `contracts/shaders.md`, `quickstart.md`, `spec.md` of the spec
     directory.
   - Work: compare line rule, codes, fringe, twin and shader functions of the contracts with every committed look of
@@ -172,8 +172,8 @@ only the scene tests can see; parity cells are formulas of (x, y).
     declaration for every type, member and seam that a second agent uses. No look value changes.
   - Check: none of its own; `docs` (row 34) reads the documents at T-043.
   - Requirements: FR-R03G2205-008, FR-R03G2205-009, FR-R03G2205-012.
-  - Depends on: T-R03G2205-001.
-- [ ] T-R03G2205-003 (lead) Write the four agent briefs.
+  - Depends on: T-R03G2205-001. — Verified 2026-12-27: research.md D10: one lift, the window share; the line rule has one caller; `breath` noted as a lift candidate; blocks B1 … B8 are in the contracts.
+- [X] T-R03G2205-003 (lead) Write the four agent briefs.
   - Files: none in the repository (`<scratch>`).
   - Work: per agent its files, contracts, data-model rows, research sections, fixtures, §Rules for every file, the grep
     texts, the model's output and the hand-over folder.
@@ -181,7 +181,7 @@ only the scene tests can see; parity cells are formulas of (x, y).
     agent's file.
   - Check: none; the briefs are read against §Ownership.
   - Requirements: FR-R03G2205-001 … FR-R03G2205-012.
-  - Depends on: T-R03G2205-002.
+  - Depends on: T-R03G2205-002. — Verified 2026-12-27: one common brief and four assignments; no file stands in two of them.
 
 ## Phase 2: Foundational (drafts that every story uses)
 

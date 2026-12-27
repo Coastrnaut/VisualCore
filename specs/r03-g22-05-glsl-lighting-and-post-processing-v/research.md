@@ -171,3 +171,20 @@ model of the lit drawing's form (nil key for the backdrop, three reasons, a test
 Four gates ask for a part of a step's share in three wordings. One function serves all of them with equal bits:
 [contracts/window-share.md](contracts/window-share.md). **Installer** (R9, accepted): R03-G20-05, inside the window it
 opens for `GhostTrail`.
+
+## D10 — Copy check, read on 2026-12-27
+
+Read against HEAD (`785d558d0`) and the uncommitted drafts of R03-G20-05 and R03-G23-05.
+
+- **Line rule**: no look, committed or drafted, sizes a line in pixels (row `line-rule-callers`: two files, neither a
+  look; no draft names such a function). It has one caller and stays local.
+- **Window share**: four callers; R03-G20-05 installs `TickBlend.windowShare`, this gate only calls it.
+- **Codes**: `coded` and `runs` of every look map their own part kinds and call the shared `VertexCode.coded`; only the
+  mapping is local, as here.
+- **Breath**: Pendulum Timeglass and the Time-Lock draft each have a one-line `breath` that calls
+  `TravellingWave.gain` with wave 0; this look adds a third. The arithmetic is shared already. A named
+  `TravellingWave.breath(rhythm:beat:period:)` is a lift candidate for the next gate that changes VisualCore; it is not
+  lifted here, because this gate changes no shared file.
+- **Vertex rules, fringe, cap radius**: no sibling has the same rule.
+- Blocks B1 … B8 stand in the contracts and declare every type, member and seam that a second agent uses. No look value
+  changed.
