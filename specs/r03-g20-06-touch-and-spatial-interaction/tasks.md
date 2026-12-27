@@ -172,7 +172,7 @@ evidence. No test of this gate uses random numbers.
 
 ## Phase 1: Setup
 
-- [ ] T-R03G2006-001 (lead) Baselines, before any edit.
+- [X] T-R03G2006-001 (lead) Baselines, before any edit.
   - Files: none.
   - Work: write HEAD down as `<base>`; it must contain `7ba6db2d7`. Read `git log --oneline 022f47700..HEAD` over the
     paths of row `baseline` and over the manifest, and name what moved.
@@ -183,8 +183,8 @@ evidence. No test of this gate uses random numbers.
   - Check: `documented-decls-before`: `python3 scripts/check_public_api.py --packages
     Packages/ExperiencesRound03/TimeLockLabyrinth --baseline .build/r03g2006-tl-api-before.txt --update`.
   - Requirements: exit gates of spec.md.
-  - Depends on: nothing.
-- [ ] T-R03G2006-002 (lead) Freeze the names that cross two agents and write the briefs.
+  - Depends on: nothing. — Verified 2026-12-27: `<base>` fe52b9247. `baseline` empty: nothing of the game moved since 022f47700; `documented-decls-before` 516, 0 undocumented.
+- [X] T-R03G2006-002 (lead) Freeze the names that cross two agents and write the briefs.
   - Files: none.
   - Work: the frozen list is contracts/interaction.md with K1 … K10 and A1 … A17. Each brief names its files, its
     contract section, the research decisions, the fixtures table below and the tests of its tasks. A change goes into
@@ -192,7 +192,7 @@ evidence. No test of this gate uses random numbers.
   - Expected: all nine agents may draft at once. Their installs wait as §Windows says.
   - Check: none here.
   - Requirements: FR-001 … FR-012.
-  - Depends on: nothing.
+  - Depends on: nothing. — Verified 2026-12-27: one shared brief; four writers instead of nine letters (sources, tests, look, view), tests and sources by different agents; still one writer per file.
 - [ ] T-R03G2006-003 (lead) Repeat the planning models.
   - Files: none.
   - Work: one row after the other, alone on the machine. The frames and toggles of the `mixed-…` rows are made first
@@ -217,7 +217,7 @@ evidence. No test of this gate uses random numbers.
     .build/r03g2006-model/toggles 0 100 1 12`.
   - Requirements: FR-005 … FR-008; SC-006, SC-007 (model parts).
   - Depends on: nothing; an idle machine.
-- [ ] T-R03G2006-004 (lead) Package manifest and the starter fixture.
+- [X] T-R03G2006-004 (lead) Package manifest and the starter fixture.
   - Files: `Packages/ExperiencesRound03/Package.swift`;
     `Packages/ExperiencesRound03/TimeLockLabyrinth/SceneTests/Fixtures/interaction-transcripts.json` (new; agent E owns
     it afterwards).
@@ -232,7 +232,7 @@ evidence. No test of this gate uses random numbers.
     finished" -- Packages/VisualCore/Sources Packages/VisualCoreRendering/Sources`.
   - Check: `host-build`: `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests`.
   - Requirements: FR-012; plan §Technical Context.
-  - Depends on: T-001.
+  - Depends on: T-001. — Verified 2026-12-27: `awaited-pieces` seven lines; `host-build` exit 0; the manifest diff touches the three named targets only.
 
 ## Phase 2: Foundational (blocks every story)
 

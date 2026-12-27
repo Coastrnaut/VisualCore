@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "022f47700",
+    "--",
+    "Packages/ExperiencesRound03/TimeLockLabyrinth",
+    "docs/apps/time-lock-labyrinth"
+  ],
+  "command": "git diff --exit-code --stat 022f47700 -- Packages/ExperiencesRound03/TimeLockLabyrinth docs/apps/time-lock-labyrinth",
+  "elapsed_seconds": 0.023,
+  "exit_code": 0,
+  "finished": "2026-12-27T12:48:43+00:00",
+  "gate": "R03-G20-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G20-06.baseline.log",
+  "log_sha256": "1c38a0c4cc05e256afbfd172748cc46b451e53a9c82a658f87b45316adf1b49f",
+  "name": "baseline",
+  "started": "2026-12-27T12:48:43+00:00",
+  "timed_out": false
+}

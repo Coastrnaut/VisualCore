@@ -432,11 +432,15 @@ let package = Package(
                                    .product(name: "VisualCoreParameters", package: visualCore),
                                    .product(name: "VisualCoreDiagnostics", package: visualCore),
                                    .product(name: "VisualCoreTestSupport", package: visualCore)],
-                    path: "TimeLockLabyrinth/SceneTests"),
+                    path: "TimeLockLabyrinth/SceneTests",
+                    resources: [.copy("Fixtures")]),
         // R03-G20-04: draws a Time-Lock Labyrinth scene through the shared GL path (iOS only; empty on macOS).
         .target(name: "TimeLockLabyrinthExperience",
                 dependencies: ["TimeLockLabyrinthScene", "TimeLockLabyrinthCore",
                                .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS])),
+                               // R03-G20-06: the shared input view and slot strip (iOS only).
+                               .product(name: "VisualCoreUI", package: "VisualCoreRendering",
                                         condition: .when(platforms: [.iOS])),
                                .product(name: "VisualCoreScenes", package: visualCore),
                                .product(name: "VisualCoreMath", package: visualCore),
@@ -453,6 +457,9 @@ let package = Package(
         .testTarget(name: "TimeLockLabyrinthExperienceTests",
                     dependencies: ["TimeLockLabyrinthExperience", "TimeLockLabyrinthScene", "TimeLockLabyrinthCore",
                                    .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
+                                            condition: .when(platforms: [.iOS])),
+                                   // R03-G20-06: the shared input view and slot strip (iOS only).
+                                   .product(name: "VisualCoreUI", package: "VisualCoreRendering",
                                             condition: .when(platforms: [.iOS])),
                                    .product(name: "VisualCoreScenes", package: visualCore),
                                    .product(name: "VisualCoreMath", package: visualCore),
