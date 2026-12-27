@@ -165,4 +165,4 @@ An item that names a correction (F1 … F21) asks about the corrected text; the 
 | F19 | spec.md SC-001 (and SC-006) | no view size for 0.5 px; no scene for the beat period | 512 × 512 px, as in R03-G19-05; tl-015's target at rest on tick 2 |
 | F20 | spec.md class rules, order, key entities | metal(k) with an unused k; order without its measure; d(p) in two owners | metal; class means over masks; d(p) belongs to the twin |
 | F21 | spec.md assumptions; plan.md carry-forward | the 10-frame limit for Reduce Motion only (plan) or without pattern changes (spec) | for every cut, whatever its cause |
-| F22 | spec.md encoding (CHK012); contracts/ghost-trail.md proof 3 (CHK040) | the field order not located; a reverted GLSL half stays shared with one caller | the order stands in data-model.md; a GLSL half with one caller moves into the game until a second caller agrees |
+| F22 | spec.md encoding (CHK012); contracts/ghost-trail.md proof 3 (CHK040) | the field order not located; a reverted GLSL half stays shared with one caller | the order stands in data-model.md; the GLSL half stays shared with Phase Garden (R03-G21-05) as its second caller |

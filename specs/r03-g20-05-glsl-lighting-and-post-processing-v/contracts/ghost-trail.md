@@ -131,8 +131,8 @@ Proof, in this order:
    (the value the R03-G19-05 model predicts; the pin in the repository is authoritative) is unchanged.
 2. iOS 27.2: `PendulumTimeglassLookParityTests` passes, and `PendulumTimeglassLitStillTests` redraws the five stored
    stills into a scratch folder: `compare_stills.py --limit 0` prints maximum difference 0/255 for all five.
-3. If one pixel differs, the GLSL half (last two rows) is reverted by a new commit, the Swift half stays, the reason is
-   recorded, and the GLSL has one caller. It then leaves the shared library in the same window and stands in this
-   game's shader file until the difference is explained, because a lift needs two real callers (FR-R03G2005-012).
+3. If one pixel differs, the GLSL half (last two rows) is reverted by a new commit, the Swift half stays and the reason
+   is recorded. `vc/ghosttrail.glsl` stays shared: Phase Garden (R03-G21-05) is then its second caller, and a dated
+   amendment names it (tasks point P3, FR-R03G2005-012).
 
 The lift, the forwarding and the proof are one window: no other gate edits these files meanwhile.
