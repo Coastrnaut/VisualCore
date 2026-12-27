@@ -60,11 +60,11 @@ import VisualCoreSimulation
                                             "trivial", "unsolvable", "undecided", "uncertified", "targetFails",
                                             "overBudget", "noContrast", "unverified", "untaught", "duplicate"]
 
-    /// The CI ranges: 100 attempts per band.
+    /// The CI ranges: 100 attempts per band, band index 4 in two halves (the whole read 11.97 s alone on 2026-12-27).
     static let ciRanges: [ProbeRange] = [
         ProbeRange(band: 0, first: 0, last: 99, model: nil), ProbeRange(band: 1, first: 0, last: 99, model: nil),
         ProbeRange(band: 2, first: 0, last: 99, model: nil), ProbeRange(band: 3, first: 0, last: 99, model: nil),
-        ProbeRange(band: 4, first: 0, last: 99, model: nil),
+        ProbeRange(band: 4, first: 0, last: 49, model: nil), ProbeRange(band: 4, first: 50, last: 99, model: nil),
     ]
 
     /// The full ranges (MODEL: research D9's table; moves, locks and growths from the same model run).

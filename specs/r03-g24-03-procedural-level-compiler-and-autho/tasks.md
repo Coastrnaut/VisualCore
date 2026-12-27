@@ -874,8 +874,8 @@ Round 1 of 2026-12-27 (independent review at `98b24e3ee`): five findings, no wro
 - [X] T-R03G2403-071 Add a table test of the place refusals: bands −1 and 5, slots 1 and 20, `placed` at index 20 for a
   band-0 entry, `authoredEntry` −1 and 10, per T-R03G2403-025 (partial). — Verified 2026-12-27: `band-compile` exit 0;
   `placesOutsideTheCatalogAreRefused` passed.
-- [ ] T-R03G2403-072 Repeat the serial readings with the oracle suite in the filter and split a case that stays above
-  10 s, per T-R03G2403-051 (partial).
+- [X] T-R03G2403-072 Repeat the serial readings with the oracle suite in the filter and split a case that stays above
+  10 s, per T-R03G2403-051 (partial). — Verified 2026-12-27: `host-core-serial-r2` read 11.97 s (probe, band index 4) and 10.62 s (oracle, 15 … 19); both are split, and `host-core-serial-r3` reads at most 8.01 s for every case; `host-core-r4` exit 0, 182 tests in 14 suites.
 - [X] T-R03G2403-073 Correct the test counts, the refusal list and the "proposed" lines of contract, spec and
   quickstart,
   per T-R03G2403-067 (contradicts). — Verified 2026-12-27: counts, refusal list and state words corrected in contract,

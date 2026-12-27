@@ -978,6 +978,6 @@ Round 2 (2026-12-27, an independent reader): no gap in shipped code; two low gap
 - [X] T-R03G2104-051 (lead) Correct plan.md's sentence on row 21 and name both records of group g's time in an
   amendment;
   then record `docs-r3`, per T-R03G2104-049 (contradicts). — Verified 2026-12-27: plan.md and A44 corrected; `docs-r3` exit 0.
-- [ ] T-R03G2104-052 (lead) Repeat the scene suites on iOS 27.2 from the next export, because the shared capsule builder
+- [X] T-R03G2104-052 (lead) Repeat the scene suites on iOS 27.2 from the next export, because the shared capsule builder
   and a test file changed after `sim-27-x`, per SC-R03G2104-005 (partial).
-  - Check: `sim-27-x-r2` (argv of `sim-27-x` with the new export and result name).
+  - Check: `sim-27-x-r2` (argv of `sim-27-x` with the new export and result name). — Verified 2026-12-27: `sim-27-x-r2` exit 0 at commit cf1a840b9, 41 tests.

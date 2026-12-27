@@ -526,7 +526,8 @@ on the host and iOS 27.2; tier 3 draws without glow; the play fingerprint is unc
     `WavefrontWeaverGeometryDrawing` with a reason; nothing writes to a play.
   - Check: `sim-27-safety-x` (row 19), at T-032.
   - Requirements: FR-R03G1805-009, FR-R03G1805-010. Depends on: T-022. — Verified 2026-12-26: `sim-27-safety-x` exit 0:
-    release, memory warning, new context and resize redraw the first frame; no leak.
+    release, memory warning, new context and resize redraw the first frame; no leak. Tier steps
+    and opposite cameras were first tested on 2026-12-27 (T-045, `sim-27-safety-x-r2`).
 - [X] T-R03G1805-027 [US5] (lead) Open the scene window: compare A's and B's cross references with the frozen list,
   install A's three files and B's test file, and run the look suite twice on one tree.
   - Expected: it builds; every test named in T-007, T-011, T-015, T-019 and T-023 passes twice; both runs print the same
@@ -949,14 +950,14 @@ changed. A1 … A22 answer P1 … P22 as the table above states. New at the anal
 Round 1 of 2026-12-27 (independent review at `98b24e3ee`): five findings, two medium, three low, no wrong shading or
 drawing code.
 
-- [ ] T-R03G1805-044 Test the uniform writers that real frames use: in the parity suite, compare every value function of
+- [X] T-R03G1805-044 Test the uniform writers that real frames use: in the parity suite, compare every value function of
   `WavefrontWeaverShaders` with the vector written out from look, variety and state for real states at beats 0, 7 and
-  beatPeriod + 7, and draw the class grids through the same functions, per FR-R03G1805-003, 005, 008 (partial).
-- [ ] T-R03G1805-045 Add two safety tests: tier steps 0 → 2 → 3 → 0 on one drawing (no program rebuilt, picture equal to
+  beatPeriod + 7, and draw the class grids through the same functions, per FR-R03G1805-003, 005, 008 (partial). — Verified 2026-12-27: `sim-27-look-x-r2` exit 0, 9 parity and 35 look tests; `testUniformValuesFollowLookVarietyAndState` and `testFrameWritersMatchTheTwin` passed.
+- [X] T-R03G1805-045 Add two safety tests: tier steps 0 → 2 → 3 → 0 on one drawing (no program rebuilt, picture equal to
   a fresh drawing of the tier) and two opposite cameras on ww-084 (`shellIndices` follows `shellOrder(eye:)`,
-  `partUpdates` rises once per changed order); then correct the tick of T-026, per FR-R03G1805-002, 009 (partial).
-- [ ] T-R03G1805-046 Draw one shells part without codes: `codeReason` names it, its pixels stay under the 0.25 cap, the
-  other parts are unchanged, per spec §Edge Cases (partial).
+  `partUpdates` rises once per changed order); then correct the tick of T-026, per FR-R03G1805-002, 009 (partial). — Verified 2026-12-27: `sim-27-safety-x-r2` exit 0; `testTierStepsKeepThePrograms` and `testOppositeCamerasReorderTheShells` passed; the tick of T-026 is corrected.
+- [X] T-R03G1805-046 Draw one shells part without codes: `codeReason` names it, its pixels stay under the 0.25 cap, the
+  other parts are unchanged, per spec §Edge Cases (partial). — Verified 2026-12-27: `sim-27-safety-x-r2` exit 0; `testLostShellVertexUncodesThatShellOnly` passed.
 - [X] T-R03G1805-047 Assert the full field name in the refusal of a backdrop channel of 0.06, per FR-R03G1805-011
   (partial). — Verified 2026-12-27: `host-look-r3` exit 0, 39 tests; the refusal is compared with `backdrop.abyss.inner.g`; digest unchanged.
 - [X] T-R03G1805-048 Name the owner gate for lifting the test helpers `withoutLastVertex` and the uniform-count scene in

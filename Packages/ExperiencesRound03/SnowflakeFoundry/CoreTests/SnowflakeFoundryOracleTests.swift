@@ -1,7 +1,7 @@
 // SnowflakeFoundryOracleTests — feature R03-G24-03 T-R03G2403-035 (agent G) (User Story 3; FR-R03G2403-006;
 // SC-R03G2403-002; research D8; contracts/compiler.md §Tests). Oracles over the stored catalog, one case per
-// ``ProofRange`` (band indices 0 … 3 whole, 4 at band-order positions 0 … 4, 5 … 9, 10 … 14, 15 … 19). None calls the
-// compiler's counter, its acceptance or the solver.
+// ``ProofRange`` (band indices 0 … 3 whole, 4 at band-order positions 0 … 4, 5 … 9, 10 … 14, 15 … 16, 17 … 19). None
+// calls the compiler's counter, its acceptance or the solver.
 //
 // Two kinds of oracle, kept apart:
 //   - Independent of the game's code. `SnowflakeFoundrySolverFixtures.plainCount` grows the ice with the tests' code

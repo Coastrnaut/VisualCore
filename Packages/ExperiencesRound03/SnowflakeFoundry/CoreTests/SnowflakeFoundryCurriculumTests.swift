@@ -158,11 +158,12 @@ struct CatalogTamper: Sendable, CustomTestStringConvertible {
     /// The catalog id.
     static let catalogID: String = "snowflake-foundry"
 
-    /// The proof ranges: band indices 0 … 3 whole, 4 in four ranges of five positions.
+    /// The proof ranges: band indices 0 … 3 whole, 4 in five ranges, so that a case stays below 10 s alone.
     static let proofRanges: [ProofRange] = {
         var ranges: [ProofRange] = []
         for band in 0..<4 { ranges.append(ProofRange(band: band, slots: 0...19)) }
-        for start in stride(from: 0, to: 20, by: 5) { ranges.append(ProofRange(band: 4, slots: start...(start + 4))) }
+        let last: [ClosedRange<Int>] = [0...4, 5...9, 10...14, 15...16, 17...19]
+        for slots in last { ranges.append(ProofRange(band: 4, slots: slots)) }
         return ranges
     }()
 
