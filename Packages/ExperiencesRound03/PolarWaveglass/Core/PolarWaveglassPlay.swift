@@ -395,7 +395,8 @@ extension PolarWaveglassPlay {
     /// twist that is not adjustable at its start twist; 0 ≤ moves ≤ budget; the dial distance from the start setting
     /// (``PolarWaveglassRim/dialSteps(_:from:to:)``) exists and `RingTurns.holds(moves:sizes:distances:)` holds over
     /// the adjustable dials (see the section comment); the last tick nil only with 0 moves and `open`, otherwise
-    /// ≥ 0, ≥ moves − 1 when `open` and ≥ moves for any other outcome. Then the outcome
+    /// ≥ 0, ≥ moves − 1 when `open` and ≥ moves for any other outcome
+    /// (`PlayRestoreCheck.tickIsPossible(_:movesSpent:isOpen:)`). Then the outcome
     /// (``PlayRestoreCheck/statusMismatch`` otherwise): `open` is always valid; any other outcome must equal what a
     /// commit gives at the stored setting. Deterministic; cost O(lenses · |allowed|) plus the level fingerprint, plus
     /// one judgement for an outcome other than `open`.
@@ -438,11 +439,7 @@ extension PolarWaveglassPlay {
         guard moves >= 0, moves <= level.budget,
               PolarWaveglassRim.dialSteps(level, from: level.startSetting, to: setting) != nil,
               RingTurns.holds(moves: moves, sizes: sizes, distances: distances) else { return .invalidPlay }
-        if let lastTick = state.lastTick {
-            guard lastTick >= 0 else { return .invalidPlay }
-            let least: Int = state.outcome == .open ? moves - 1 : moves
-            if lastTick < least { return .invalidPlay }
-        } else if moves != 0 || state.outcome != .open {
+        guard PlayRestoreCheck.tickIsPossible(state.lastTick, movesSpent: moves, isOpen: state.outcome == .open) else {
             return .invalidPlay
         }
         return PlayRestoreCheck.status(state.outcome, playing: .open) {

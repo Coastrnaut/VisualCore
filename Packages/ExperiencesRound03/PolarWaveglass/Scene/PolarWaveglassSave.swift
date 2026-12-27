@@ -129,8 +129,8 @@ public enum PolarWaveglassGame: PuzzleSessionGame {
     /// action), the moves spent, the canonical outcome text, the petals and the twists (lens order); the level
     /// fingerprint is not stored (the level id names it). Cost: O(lenses). Deterministic.
     public static func playObject(_ state: PolarPlayState, aided: Bool) -> [String: Any] {
-        let lastTick: Any = state.lastTick.map { (tick: Int) -> Any in tick } ?? NSNull()
-        return ["aided": aided, "amplitudes": state.setting.amplitudes, "lastTick": lastTick, "moves": state.moves,
+        return ["aided": aided, "amplitudes": state.setting.amplitudes,
+                "lastTick": PuzzleSaveParts.tickValue(state.lastTick), "moves": state.moves,
                 "outcome": state.outcome.canonicalText, "petals": state.setting.petals,
                 "twists": state.setting.twists]
     }
@@ -138,8 +138,8 @@ public enum PolarWaveglassGame: PuzzleSessionGame {
     /// The play stored in `object` (exactly ``playKeys``, a boolean "aided"), checked through
     /// `PolarWaveglassPlay.restoreCheck` (research D3, D4). Petals, amplitudes or twists that are not an array of
     /// JSON integers (`PuzzleSaveParts.integers`), a move count that is not an integer, a tick that is neither `null`
-    /// nor an integer, or an outcome that is not a string is `damaged`; a string that is not a canonical outcome text
-    /// is `invalidPlay` (data-model.md §Outcome text).
+    /// nor an integer (`PuzzleSaveParts.tick`), or an outcome that is not a string is `damaged`; a string that is not
+    /// a canonical outcome text is `invalidPlay` (data-model.md §Outcome text).
     /// Cost: O(lenses) plus one commit judgement. Deterministic.
     /// - Throws: `damaged` for a mistyped value, `invalidPlay` for an unknown outcome text or a play out of range,
     ///   `statusMismatch` for an outcome a commit there would not give.
@@ -152,14 +152,7 @@ public enum PolarWaveglassGame: PuzzleSessionGame {
               let text = object["outcome"] as? String else {
             throw .damaged
         }
-        let lastTick: Int?
-        if object["lastTick"] is NSNull {
-            lastTick = nil
-        } else if let tick = StrictJSON.integer(object["lastTick"]) {
-            lastTick = tick
-        } else {
-            throw .damaged
-        }
+        let lastTick: Int? = try PuzzleSaveParts.tick(object["lastTick"], codes: PolarCodes.self)
         guard let outcome = PolarWaveglassPlay.Outcome(canonicalText: text) else { throw .invalidPlay }
         let state: PolarPlayState = PolarPlayState(
             levelFingerprint: level.fingerprint,
