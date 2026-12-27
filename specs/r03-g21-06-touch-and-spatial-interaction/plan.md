@@ -234,7 +234,7 @@ iOS 27.2, one pass. Audits stay off (`VC_RUN_AUDITS` unset).
 | 1 | commit; `git archive HEAD` into `<export>` outside the Documents folder; clone the ANGLE frameworks |
 | 2 | `sim-build-27` |
 | 3 | `sim-27-base` first: the unselected picture did not move, byte for byte; then `sim-27-lit` |
-| 4 | `sim-27` with stills written, then `sim-27-pacing` |
+| 4 | `sim-27-pacing` first (pre-mortem 5), then `sim-27` with stills written (K3) |
 | 5 | look at the nine stills, copy, `SHA256SUMS`, `stills-copy-equal` |
 
 The byte comparison draws with no camera set, no selection, 256 × 256 and the look of the recorded stills. In any other
@@ -248,13 +248,15 @@ only keep a shell from reading a pattern; `\|` in the table is a plain `|`.
 
 | Name | Argv | Proves |
 |---|---|---|
-| `baseline` | `git diff --exit-code --stat <base> -- Packages/ExperiencesRound03/PhaseGarden docs/apps/phase-garden` | nothing moved since the plan |
+| `baseline` | `git diff --exit-code --stat <base> -- Packages/ExperiencesRound03/PhaseGarden docs/apps/phase-garden` | the working tree holds no edit of these paths; what moved since the plan is read from `git log` (K1) |
 | `documented-decls-before` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhaseGarden --baseline .build/r03g2106-pg-api-before.txt --update` | game count before |
 | `walk-model-start` | `python3 -I -B .autonomy/private/lead-scripts/g2106/walks.py start own 10` | SC-006, model part; prediction only |
 | `walk-model-target` | `python3 -I -B .autonomy/private/lead-scripts/g2106/walks.py target own 10` | the same for the targets |
 | `series-model-1` | `python3 -I -B .autonomy/private/lead-scripts/g2106/series.py 0.8 0 12 10` | mixed play with highlight and level changes; prediction only |
 | `series-model-2` | `python3 -I -B .autonomy/private/lead-scripts/g2106/series.py 0.8 12 24 10` | the same, twelve more levels |
 | `highlight-model` | `python3 -I -B .autonomy/private/lead-scripts/g2106/hl_gains.py` | gains, caps and ratios; prediction only |
+| `petals-model` | `python3 -I -B .autonomy/private/lead-scripts/g2106/petals_all.py` | petal ratios of FR-008 over all heads; prediction only (K4) |
+| `ray-model` | `python3 -I -B .autonomy/private/lead-scripts/g2106/ray_model.py` | points of SC-002 and US3, hidden parts; prediction only (K4) |
 | `host-build` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` | manifest and sources build |
 | `look-twin` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenHighlightTwinTests` | SC-007 on the CPU, ratios of FR-008 |
 | `look-pin-line` | `python3 scripts/compare_line_range.py <base> Packages/ExperiencesRound03/PhaseGarden/SceneTests/PhaseGardenLookTests.swift 1013 1015` | look digest lines untouched |
@@ -289,7 +291,9 @@ only keep a shell from reading a pattern; `\|` in the table is a plain `|`.
   that count is copied into the evidence. Every suite type is named like its file.
 - The strip's own tests ran at R03-G19-06 (`sim-27-strip` there) and are not repeated, because nothing shared changes.
   The sizes of this game's three rows are measured in `PhaseGardenInputTests`.
-- `git log --exit-code` ends with 1 when it prints a commit. The row relies on the gate's name in each commit subject.
+- `git log --exit-code` ends with 1 when it prints a commit. The row sees only commits whose message names this gate,
+  and it would also catch another gate's commit that mentions it. So the lead also reads the file names of this gate's
+  own commits, and a hit of another gate is named in the tick, not explained away (K6).
 - If `sim-27-base` fails, no later simulator row is run.
 - New host tests stay at 30 s or below together; none asserts a wall-clock time.
 - The model rows took 57 … 115 s with 12 to 14 processes on a loaded machine; with 10 they stay under the limit
@@ -310,7 +314,7 @@ only keep a shell from reading a pattern; `\|` in the table is a plain `|`.
 
 | Step | Work | Needs |
 |---|---|---|
-| 1 | `baseline`, `documented-decls-before`; model scripts moved, model rows | — |
+| 1 | `baseline`, `documented-decls-before`; model rows | — |
 | 2 | highlight in the CPU twin and its tests; `look-*` | — |
 | 3 | shader variants, `setHighlight`, drawn state, fallback camera | 2 |
 | 4 | manifest; picking, map, controller; transcripts, `interaction-host-*` | `TickScrub`, `TickScrubSession`, `finished` (committed) |
@@ -397,4 +401,18 @@ push or run heavy builds; the lead retests every result.
   only have to rise.
 - **Checklist, F6: accepted.** The step length is 0 while the flat drawing is in use.
 - **Checklist, F19: accepted.** `TickScrubSession` and `PuzzleTimeStrip` are adopted as they are.
+
+## Corrected at tasks, 2026-12-27
+
+| Id | Where | Fault | Correction |
+|---|---|---|---|
+| K1 | §Run-checks, `baseline` | "nothing moved since the plan" | it only proves a clean tree, because `<base>` is HEAD at the first task |
+| K2 | data-model.md §Fixture | no field for the input method although ids are shared, no form for an assistive step, no form for a command inside a drag, and the 61st transcript of SC-001 not named | `method`, `access`, `during`, and 61 transcripts |
+| K3 | §Simulator route, step 4 | stills before the flash count, against pre-mortem 5 | `sim-27-pacing` comes first |
+| K4 | §Run-checks; quickstart.md; research D5, D9 | the petal table and the ray tests have no run-check, and the ray tests no script | rows `petals-model` and `ray-model`; the script `ray_model.py` |
+| K5 | spec.md §Assumptions | all three sibling gates recorded before anything is implemented, but §Order of work lets steps 1 to 3 start earlier | recorded before step 4 |
+| K6 | §Run-checks, `vc-untouched` | the row sees only commits that name the gate | the lead also reads the files of the gate's commits |
+| K7 | contracts/interaction.md §PhaseGardenExperience | identifiers of rows and tick buttons not stated | "phase-garden.slots", "phase-garden.winds" and what `PuzzleTimeStrip` adds |
+| K8 | spec.md SC-008 | the nine stills have no size, gain or tick | 256 × 256, gain 0.2, first tick; scrub stills at the last tick, nothing selected |
+| K9 | §Order of work, step 1 | "model scripts moved" is done already | removed |
 - The deviations of the table above are written into spec.md.

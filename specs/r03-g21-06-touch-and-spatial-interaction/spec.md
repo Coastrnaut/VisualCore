@@ -571,6 +571,8 @@ the strip's 44 points; the direction +x = later.
   list, fingerprint and replay digest; the digest of the fixture transcripts is pinned. Nine stills (pg-001, pg-041,
   pg-081 × selected slot, selected flower, scrubbed tick) are stored with their SHA-256 under
   `docs/apps/phase-garden/stills-input/ios27/`; iOS 26.5 and the comparison (at most 2/255) follow at X-R03-G21.
+  - All nine: 256 × 256, authored view, the level's start loop, the look of the recorded stills. Selections stand at the
+    first tick shown with gain 0.2; the scrub stills show the last tick with nothing selected.
 
 ## Non-functional guardrails
 
@@ -733,7 +735,8 @@ Paths without a package prefix lie in `Packages/ExperiencesRound03/`. The final 
   composes and is tested with a scripted frame index.
 - The frame index counts at most 60 a second. The 10 frames and every flash count here are safe only then: at 120 a
   second they would allow 6 flashes. The presenter of R03-G21-10 must keep this, also on 120 Hz displays.
-- R03-G17-06, R03-G18-06 and R03-G19-06 are recorded before this gate is implemented.
+- R03-G17-06, R03-G18-06 and R03-G19-06 are recorded before step 4 of plan §Order of work. The highlight (steps 2 and 3)
+  needs none of them.
 - The caller supplies action ticks that increase by at least 1 per applied action, and the settings Reduce Motion and
   Increase Contrast.
 - Slots and flowers are named by index from 0, as `PhaseGardenRun.describe` does.

@@ -10,6 +10,7 @@ was built or tested. The models share no code with the app and read only the sto
 - `flash_search.py` (specify): single steps to and fro. `walks.py`, `series.py` (new): walks of five steps; mixed play.
   `hl.py`, `hl_gains.py`, `petals_all.py` (new): the highlight rule of this plan. `input_model.py`, `cases_model.py`
   (specify): sizes and picking cases.
+- `ray_model.py` (checklist): the ray tests of D9.
 - They write out rules, layout, camera, class colours, a rasteriser and the glow pass on their own, at 128 × 128 pixels
   for flashes and 256 × 256 for luminance. A flash is counted as the shared `FlashCounter` does: a swing is a change of
   at least 0.1 in the mean linear luminance of an 8 × 8 region whose darker end is below 0.8; two opposite swings are

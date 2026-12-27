@@ -118,7 +118,7 @@ A camera change goes to the drawing at once and is not paced. The first state is
 
 ```json
 { "version": 1,
-  "transcripts": [ { "id": "pg-001/set-undo", "level": "pg-001", "viewport": [390, 844],
+  "transcripts": [ { "id": "pg-001/set-undo", "method": "touch", "level": "pg-001", "viewport": [390, 844],
       "steps": [ { "press": "slot-0" }, { "press": "wind-2" }, { "drag": ["field", -48, 0] }, { "key": "cmd-z" } ],
       "actions": ["setGust s0 f1", "undo"], "ticks": [3, 3, 1, 1], "fingerprint": "RECORD" } ],
   "digest": "RECORD" }
@@ -126,13 +126,17 @@ A camera change goes to the drawing at once and is not paced. The first state is
 
 - pg-001 starts at tick 3 of 4 with the loop 0 2 2; "wind-2" is flower 1. 48 points to the left are 2 ticks, so the
   scrub really moves. The edit costs one of five and the undo gives it back.
+- `method` is `touch`, `key`, `accessibility` or `mixed`; id and method together are unique.
 - A step names one input; `drag` takes a part and points of travel, `cancel` and `second-finger` end it. Part names are
   turned into screen points by the test through the shared projection, never stored as pixels.
-- 20 touch, 20 key and 20 accessibility transcripts share ids, so equality across methods is a comparison of rows. The
-  partner of the orbit is "Reset view", the partner of a second finger is the same tick moved back.
+- An assistive step is `{ "access": ["loop", "increment"] }`: the element and the name of its action.
+- 61 transcripts: 20 touch, 20 key and 20 accessibility ones, and one `mixed` on pg-041 (SC-001). The first 60 share
+  ids, so equality across methods is a comparison of rows. The partner of the orbit is "Reset view", the partner of a
+  second finger is the same tick moved back.
 - `actions` and `ticks` are written by hand from the spec. `fingerprint` and `digest` start as `RECORD` and are pinned
   after two equal host runs.
-- A `command` step inside a `drag` proves that a command ends the drag.
+- `{ "drag": ["field", -48, 0], "during": { "key": "left" } }` gives a command before the finger is lifted. The `mixed`
+  transcript has four such steps: a key, a button press, an assistive action and one for an unknown element.
 - An unknown version, step or level fails the test.
 
 ## Memory (bound, to be measured)

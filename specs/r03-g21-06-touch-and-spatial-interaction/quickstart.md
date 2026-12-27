@@ -12,10 +12,11 @@ python3 -I -B .autonomy/private/lead-scripts/g2106/series.py 0.8 0 12 10
 python3 -I -B .autonomy/private/lead-scripts/g2106/series.py 0.8 12 24 10
 python3 -I -B .autonomy/private/lead-scripts/g2106/hl_gains.py
 python3 -I -B .autonomy/private/lead-scripts/g2106/petals_all.py
+python3 -I -B .autonomy/private/lead-scripts/g2106/ray_model.py
 ```
 
 The first four took 115, 80, 57 and 66 seconds on 2026-12-27 with 12 to 14 processes; the last number is the count of
-processes. `hl_gains.py` took 15 seconds.
+processes. `hl_gains.py` took 15 seconds, `petals_all.py` and `ray_model.py` a few seconds each.
 
 ## Host
 
@@ -37,7 +38,7 @@ A filter that matches nothing ends with exit 0. A run counts only when its log s
 3. `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme
    ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing`
 4. The `sim-27-*` rows of [plan.md](plan.md) §Run-checks, one after the other. `sim-27-base` comes first: it compares
-   the bytes of the five recorded stills.
+   the bytes of the five recorded stills. Then `sim-27-lit`, `sim-27-pacing` and `sim-27`.
 5. Only for `sim-27`: set `TEST_RUNNER_VC_WRITE_STILLS` in the shell to the export's still folder.
 6. Look at the nine stills, copy them to `docs/apps/phase-garden/stills-input/ios27/`, write `SHA256SUMS`.
 7. `stills-copy-equal`.

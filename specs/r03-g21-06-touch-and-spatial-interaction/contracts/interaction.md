@@ -352,7 +352,9 @@ public struct PhaseGardenLoopStrip: View {
 ```
 
 - `perform` of the rows goes to `SceneInteractionView.perform(_:)` (exists), so rows, keys and touch share one path.
-  Slot row: `selectSlot(id)`. Wind row: `setWind(id)`.
+  Slot row: `selectSlot(id)`. Wind row: `setWind(id)`. "Earlier" and "Later": `moveTick(∓1)`.
+- With `identifier` "phase-garden" the slot row is "phase-garden.slots" and the wind row "phase-garden.winds". The
+  shared pieces add ".slot-<id>" for a button, and ".earlier" and ".later" behind the name of the wind row.
 - The caller makes the wanted state from the play's loop, the controller's `wantedTick`, `selection?.part` and the gain,
   asks the pacer once per frame, and passes the answer to `show`. The step length is `look.stepLength(variety:)`, or 0
   under Reduce Motion and as soon as `fallbackReason` is set (research D14).
