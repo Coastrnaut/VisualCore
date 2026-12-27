@@ -250,6 +250,9 @@ void vc_dispersedRays(highp vec3 incident, highp vec3 normal, highp vec3 ratios,
 n(outside) ÷ n(inside): 1 / 1.52 entering glass, 1.52 leaving it. On the GPU a vector longer than 1.8e19 has an infinite
 squared length and would normalise to zero, so the range ends at 1e18 there; no caller comes near it.
 
+At exact grazing (n · i = 0) the normal cannot be turned against the ray, and it is used as given. For a ratio below 1
+the normals n and −n then give different rays, in the twin and in the shader alike. A caller passes the outer normal.
+
 ## P3. Contour (VisualCoreShaderSource/ContourShading.swift, vc/contour.glsl)
 
 ```swift
