@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "AuroraGeodeExperienceTests/AuroraGeodeHighlightParityTests",
+    "--result-name",
+    "r03g2306-sim-27-digests"
+  ],
+  "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing AuroraGeodeExperienceTests/AuroraGeodeHighlightParityTests --result-name r03g2306-sim-27-digests",
+  "elapsed_seconds": 23.839,
+  "exit_code": 0,
+  "finished": "2026-12-27T14:42:45+00:00",
+  "gate": "R03-G23-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G23-06.sim-27-digests.log",
+  "log_sha256": "a652d14f3f498184db6b0ef05e10a59a384393389513999168b9e675260ee8c7",
+  "name": "sim-27-digests",
+  "started": "2026-12-27T14:42:21+00:00",
+  "timed_out": false
+}
