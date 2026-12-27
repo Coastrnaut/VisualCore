@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_stills.py",
+    "--a",
+    "docs/apps/color-vaults/stills-persistence/ios27",
+    "--b",
+    "../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/docs/apps/color-vaults/stills-persistence/ios27",
+    "--ids",
+    "persist-cv081-before",
+    "persist-cv081-after",
+    "persist-cv041-watch-last",
+    "persist-cv041-witness",
+    "--limit",
+    "0"
+  ],
+  "command": "python3 scripts/compare_stills.py --a docs/apps/color-vaults/stills-persistence/ios27 --b ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/docs/apps/color-vaults/stills-persistence/ios27 --ids persist-cv081-before persist-cv081-after persist-cv041-watch-last persist-cv041-witness --limit 0",
+  "elapsed_seconds": 1.007,
+  "exit_code": 0,
+  "finished": "2026-12-27T05:29:31+00:00",
+  "gate": "R03-G16-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-08.stills-copy-equal-27.log",
+  "log_sha256": "9102b4249a878b7fe0f75c502616379c3d54e5eb7dc0fbf2c0faba7aa25f8db8",
+  "name": "stills-copy-equal-27",
+  "started": "2026-12-27T05:29:30+00:00",
+  "timed_out": false
+}

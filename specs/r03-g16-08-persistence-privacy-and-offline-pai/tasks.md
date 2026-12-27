@@ -264,7 +264,7 @@ Color Vaults without them (point P1).
     Vendor`.
   - Requirements: FR-R03G1608-012.
   - Depends on: T-R03G1608-009. — Verified 2026-12-27: fresh clone of 659371582; clone-equal-vc and clone-equal-vcr empty; reference-1 3/3 and reference-2 4/4 steps pass
-- [ ] T-R03G1608-011 [P] (agent C) Action roles and kept solutions of Color Vaults.
+- [X] T-R03G1608-011 [P] (agent C) Action roles and kept solutions of Color Vaults.
   - Files: `CV/Core/ColorVaultsSolutions.swift` (new).
   - Work: `ColorVaultsAction: TraceableAction`, `VaultKeptSolution`, `VaultTrace`, `VaultSolutions` as in
     contracts/persistence.md.
@@ -273,14 +273,14 @@ Color Vaults without them (point P1).
       with the stated moves.
   - Expected: it compiles in T-029.
   - Requirements: FR-R03G1608-005.
-  - Depends on: T-R03G1608-002.
+  - Depends on: T-R03G1608-002. — Verified 2026-12-27: cv-core exit 0, 23 tests in 3 suites (core 489ad57b1); the ten solution tests pass
 
 ## Phase 3: US1 — Come back to the same vault (P1), the first usable increment
 
 **Goal:** a save and a restore give the same game. **Independent test:** 14 states are built by playing, saved,
 restored and compared by digest.
 
-- [ ] T-R03G1608-012 [P] [US1] (agent D) Tests of the play restore.
+- [X] T-R03G1608-012 [P] [US1] (agent D) Tests of the play restore.
   - Files: `CV/CoreTests/ColorVaultsPlayRestoreTests.swift` (new).
   - Work: the suite `ColorVaultsPlayRestoreTests` with nine tests, from contracts/persistence.md §`restoreCheck` and
     data-model.md.
@@ -301,8 +301,8 @@ restored and compared by digest.
       tick.
   - Expected: nine tests; loops instead of nested literals.
   - Requirements: FR-R03G1608-002, FR-R03G1608-004; SC-R03G1608-003.
-  - Depends on: T-R03G1608-002.
-- [ ] T-R03G1608-013 [P] [US1] (agent C) The play state, the parser, the restore check.
+  - Depends on: T-R03G1608-002. — Verified 2026-12-27: cv-core exit 0, 23 tests in 3 suites (core 489ad57b1); nine restore tests
+- [X] T-R03G1608-013 [P] [US1] (agent C) The play state, the parser, the restore check.
   - Files: `CV/Core/ColorVaultsPlay.swift` (edit).
   - Work: `VaultPlayState`, `state`, `restoreCheck(level:state:)`, `init?(level:restoring:)`,
     `Outcome.init?(canonicalText:)`, `VaultJudgement.unmatched(canonicalText:)`; `fingerprint` forwards to the state's.
@@ -318,8 +318,8 @@ restored and compared by digest.
   - Expected: no existing line of `apply` changes, and the fingerprint keeps its bytes (the pins of
     `ColorVaultsPlayTests` and `ColorVaultsReplayTests`).
   - Requirements: FR-R03G1608-002, FR-R03G1608-004.
-  - Depends on: T-R03G1608-002, T-R03G1608-005.
-- [ ] T-R03G1608-014 [P] [US1] (agent B) The save fixtures, the state builder and the first save tests.
+  - Depends on: T-R03G1608-002, T-R03G1608-005. — Verified 2026-12-27: cv-core exit 0, 23 tests in 3 suites (core 489ad57b1); cv-core-earlier 208 tests in 16 suites; cv-play-tests-unedited empty
+- [X] T-R03G1608-014 [P] [US1] (agent B) The save fixtures, the state builder and the first save tests.
   - Files: `CV/SceneTests/Fixtures/save-fixtures.json` (new), `CV/SceneTests/ColorVaultsSaveTests.swift` (new).
   - Work: the fixture's `saves`: the 14 states with the recipes of data-model.md §The 14 states (`run`, `open`,
     `witness` with `count`, or a control with its values) and their facts; four bases marked extra: `cv-001-solved`,
@@ -330,8 +330,8 @@ restored and compared by digest.
       `theSaveDigestPinsAreWellFormed`; `refusalCodesAreStable` (the 8 `r03-g16.save.` codes).
   - Expected: the pins start as the placeholder `PIN`; only `theSaveDigestPinsAreWellFormed` fails on it.
   - Requirements: FR-R03G1608-001, FR-R03G1608-004, FR-R03G1608-008; SC-R03G1608-001.
-  - Depends on: T-R03G1608-002.
-- [ ] T-R03G1608-015 [US1] (agent C) The saved state.
+  - Depends on: T-R03G1608-002. — Verified 2026-12-27: cv-save-1, cv-save-2 and cv-save-pinned exit 0; 14 states, 4 bases, 6 migrations and 57 malformed saves in the fixture
+- [X] T-R03G1608-015 [US1] (agent C) The saved state.
   - Files: `CV/Scene/ColorVaultsSave.swift` (new).
   - Work: `VaultCodes`, `VaultSaveRefusal`, `VaultCatalogCache`, `ColorVaultsGame`, `ColorVaultsSave`, `VaultWatching`
     as in contracts/persistence.md. `maxSaveBytes` is not declared, so 65,536 holds.
@@ -344,8 +344,8 @@ restored and compared by digest.
       boolean) are checked by the shared `PuzzleSave`; this file adds no rule of its own for them.
   - Expected: no migration, digest, envelope or session code in the file.
   - Requirements: FR-R03G1608-001, FR-R03G1608-002, FR-R03G1608-003, FR-R03G1608-008, FR-R03G1608-011, FR-R03G1608-012.
-  - Depends on: T-R03G1608-011, T-R03G1608-013.
-- [ ] T-R03G1608-016 [P] [US1] (agent A) Tests of the experience core: restore, controls, refusals.
+  - Depends on: T-R03G1608-011, T-R03G1608-013. — Verified 2026-12-27: cv-save-1, cv-save-2 and cv-save-pinned exit 0; 14 save digests equal the model's
+- [X] T-R03G1608-016 [P] [US1] (agent A) Tests of the experience core: restore, controls, refusals.
   - Files: `CV/SceneTests/ColorVaultsExperienceCoreTests.swift` (new).
   - Work: `theStatesRestoreToTheSameDigest` (14 states, each restored twice, 13 different digests since states 1 and 2
     are equal; prints 14 `PROBE state-digest`); `theStateDigestPinsAreWellFormed`; `conformanceOnSeedsOneToThree`;
@@ -357,24 +357,24 @@ restored and compared by digest.
       watching); `aPendingTurnIsNotInTheSave` (point P6).
   - Expected: twelve tests.
   - Requirements: FR-R03G1608-001, FR-R03G1608-004, FR-R03G1608-008, FR-R03G1608-012; SC-R03G1608-001.
-  - Depends on: T-R03G1608-002.
-- [ ] T-R03G1608-017 [US1] (agent A) Tests of the guide records.
+  - Depends on: T-R03G1608-002. — Verified 2026-12-27: cv-save-1, cv-save-2 and cv-save-pinned exit 0; 12 tests of restore, controls and refusals
+- [X] T-R03G1608-017 [US1] (agent A) Tests of the guide records.
   - Files: `CV/SceneTests/ColorVaultsExperienceCoreTests.swift`.
   - Work: `aRecordedCardAndStepSurviveARestore` (state 14: card cv-021, step 3, tutorial off, marks on);
     `guideRecordsWithNothingToRecordChangeNothing` (tutorial off, a level without a card, a card twice, a lower step:
     accepted, digest unchanged).
   - Expected: two more tests, 14 in the file.
   - Requirements: FR-R03G1608-006; SC-R03G1608-007.
-  - Depends on: T-R03G1608-016.
-- [ ] T-R03G1608-018 [US1] (agent C) The experience core.
+  - Depends on: T-R03G1608-016. — Verified 2026-12-27: cv-save-1, cv-save-2 and cv-save-pinned exit 0; two tests of the guide records
+- [X] T-R03G1608-018 [US1] (agent C) The experience core.
   - Files: `CV/Scene/ColorVaultsExperienceCore.swift` (new).
   - Work: the constants, `vault.turn`, `recordsGuide` true, the tier clamped to 0 … 3, as in contracts/persistence.md.
     - Literal rules: gate 1 … 11, direction −1 … 1, levels 1 … 100; `vault.turn` [k, d] becomes `.turn(gate: "g<k>",
       direction: d, tick:)`; the play refuses a gate the level lacks, a pinned gate and direction 0.
   - Expected: no state and no rule of its own beside the session and the tier.
   - Requirements: FR-R03G1608-001, FR-R03G1608-004, FR-R03G1608-006, FR-R03G1608-008, FR-R03G1608-012.
-  - Depends on: T-R03G1608-006, T-R03G1608-015.
-- [ ] T-R03G1608-019 [P] [US1] (agent D) The restore pair of stills.
+  - Depends on: T-R03G1608-006, T-R03G1608-015. — Verified 2026-12-27: cv-save-1, cv-save-2 and cv-save-pinned exit 0; 14 state digests equal the model's
+- [X] T-R03G1608-019 [P] [US1] (agent D) The restore pair of stills.
   - Files: `CV/ExperienceTests/ColorVaultsPersistenceStillTests.swift` (new).
   - Work: `restoredMidLevelEqualsTheSavedFrame`: cv-081 after its first 3 witness turns, drawn before the save and after
     the restore through `ColorVaultsLitDrawing`: 390 × 844, authored first view, tier 0, beat 0, marks off, factor 1, no
@@ -382,14 +382,14 @@ restored and compared by digest.
     `PROBE persist-still`. The code stands in `#if os(iOS)`.
   - Expected: 0 differing bytes in T-034.
   - Requirements: FR-R03G1608-004; SC-R03G1608-008.
-  - Depends on: T-R03G1608-002.
+  - Depends on: T-R03G1608-002. — Verified 2026-12-27: `restoredMidLevelEqualsTheSavedFrame` passed on iOS 27.2 (`persist-27`, `stills-27`): both pictures have SHA-256 2f45750d…, 0 differing bytes.
 
 ## Phase 4: US2 — Old saves still open (P1)
 
 **Goal:** no update costs a level. **Independent test:** six schema 1 progresses migrate with every fact. The migration
 itself is shared code, so this story adds tests and no source.
 
-- [ ] T-R03G1608-020 [US2] (agent B) Migration tests.
+- [X] T-R03G1608-020 [US2] (agent B) Migration tests.
   - Files: `CV/SceneTests/Fixtures/save-fixtures.json` (`migrations`), `CV/SceneTests/ColorVaultsSaveTests.swift`.
   - Work: the six progresses of `CV/CoreTests/Fixtures/progress-fixtures.json`, copied as text with their SHA-256.
     - `schemaOneProgressMigratesToSchemaTwo`: level `last` or cv-001 at its start, same progress bytes, defaults,
@@ -400,8 +400,8 @@ itself is shared code, so this story adds tests and no source.
       `lockedLevel`.
   - Expected: three more tests, 8 in the file.
   - Requirements: FR-R03G1608-003; SC-R03G1608-002, SC-R03G1608-003.
-  - Depends on: T-R03G1608-014.
-- [ ] T-R03G1608-021 [US2] (agent B) Malformed saves.
+  - Depends on: T-R03G1608-014. — Verified 2026-12-27: cv-save-1, cv-save-2 and cv-save-pinned exit 0; six migrations
+- [X] T-R03G1608-021 [US2] (agent B) Malformed saves.
   - Files: the same two files (`malformed`).
   - Work: the 57 rows of data-model.md §Malformed saves, each with its base, edits and refusal; the numbers per refusal
     are asserted: 19, 1, 2, 1, 22, 5, 5 and 2.
@@ -409,34 +409,34 @@ itself is shared code, so this story adds tests and no source.
       accepted, 65,537 `tooLarge` before parsing); `flippedBytesNeverCrash` (`PuzzleSaveAlteration`).
   - Expected: four more tests, 12 in the file; none crashes.
   - Requirements: FR-R03G1608-002, FR-R03G1608-008, FR-R03G1608-011; SC-R03G1608-003.
-  - Depends on: T-R03G1608-020.
+  - Depends on: T-R03G1608-020. — Verified 2026-12-27: cv-save-1, cv-save-2 and cv-save-pinned exit 0; 57 malformed saves refused with their codes
 
 ## Phase 5: US4 — Complete the paid game offline (P1)
 
 **Goal:** level 1 to level 100 with bundled data only. **Independent test:** the 100 witnesses through the core.
 
-- [ ] T-R03G1608-022 [US4] (agent A) The completion test.
+- [X] T-R03G1608-022 [US4] (agent A) The completion test.
   - Files: `CV/SceneTests/ColorVaultsExperienceCoreTests.swift`.
   - Work: `theHundredWitnessesCompleteTheGameOffline`: `CoreDriver`'s witness run; every level solves within its budget;
     100 solved, 100 kept, all 100 replay; the level list reads "Every vault is open"; prints `PROBE completion
     solved=100 kept=100 replayed=100`.
   - Expected: one more test, 15 in the file. Airplane mode on a device belongs to the device campaign.
   - Requirements: FR-R03G1608-005, FR-R03G1608-009; SC-R03G1608-004.
-  - Depends on: T-R03G1608-017.
+  - Depends on: T-R03G1608-017. — Verified 2026-12-27: cv-save-1, cv-save-2 and cv-save-pinned exit 0; PROBE completion solved=100 kept=100 replayed=100
 
 ## Phase 6: US5 — Nothing about the player leaves the device (P1)
 
 **Goal:** the save holds game facts only. **Independent test:** the fields of all saves and the scan of all sources.
 
-- [ ] T-R03G1608-023 [P] [US5] (agent D) The privacy audit.
+- [X] T-R03G1608-023 [P] [US5] (agent D) The privacy audit.
   - Files: `CV/CoreTests/ColorVaultsPrivacyAuditTests.swift` (new).
   - Work: on the shared `SourcePrivacyAudit`: `everyGameSourceIsClean` (Core, Scene, Experience; the number of files is
     asserted above 0 and printed); `seededSourceFails`; `savedPartsHoldNoTimeIdentifierOrLocale`;
     `testFoldersAreNotScanned`. The searched names stay in test targets.
   - Expected: four tests. The scene files exist only after T-029, so row 32 is the scan that counts (point P7).
   - Requirements: FR-R03G1608-009, FR-R03G1608-010; SC-R03G1608-005.
-  - Depends on: T-R03G1608-002.
-- [ ] T-R03G1608-024 [US5] (agent B) The closed form and the sizes.
+  - Depends on: T-R03G1608-002. — Verified 2026-12-27: cv-core exit 0, 23 tests in 3 suites (core 489ad57b1); four audit tests
+- [X] T-R03G1608-024 [US5] (agent B) The closed form and the sizes.
   - Files: `CV/SceneTests/ColorVaultsSaveTests.swift`.
   - Work: `savesHoldOnlyTheFieldsOfTheForm`: the key sets of all 14 saves at every depth, and none above 65,536 bytes.
     - `theBuiltSaveAndTheBoundFit`: the kept list of each witness preceded by −1, +1 pairs on the highest turnable gate
@@ -445,13 +445,13 @@ itself is shared code, so this story adds tests and no source.
       asserted.
   - Expected: two more tests, 14 in the file; model: 56,642 and 59,234 bytes, limit 65,536.
   - Requirements: FR-R03G1608-001, FR-R03G1608-011; SC-R03G1608-006.
-  - Depends on: T-R03G1608-021.
+  - Depends on: T-R03G1608-021. — Verified 2026-12-27: cv-save-1, cv-save-2 and cv-save-pinned exit 0; PROBE save-size built=56642 bound=59234 limit=65536
 
 ## Phase 7: US3 — Best solutions are kept and can be watched (P2)
 
 **Goal:** the best solve stays and can be watched. **Independent test:** cv-002 the long and the short way, then Watch.
 
-- [ ] T-R03G1608-025 [P] [US3] (agent D) Tests of the kept solutions.
+- [X] T-R03G1608-025 [P] [US3] (agent D) Tests of the kept solutions.
   - Files: `CV/CoreTests/ColorVaultsSolutionsTests.swift` (new).
   - Work: ten tests: `traceKindsAndRenumbering`; `traceKeepsTheEffectiveTurns`;
     `failedCheckThenUndoKeepsTheTurnsThatCounted` (cv-001: 4 turns, failed check, undo, commit keeps 3 turns);
@@ -462,8 +462,8 @@ itself is shared code, so this story adds tests and no source.
       `keptActionsEncodeAsTheActionsOwnJSON`; `everyCatalogWitnessVerifies` (100).
   - Expected: ten tests.
   - Requirements: FR-R03G1608-005; SC-R03G1608-004.
-  - Depends on: T-R03G1608-002.
-- [ ] T-R03G1608-026 [US3] (agent A) Tests of watching and of the layers of a bad solution.
+  - Depends on: T-R03G1608-002. — Verified 2026-12-27: cv-core exit 0, 23 tests in 3 suites (core 489ad57b1); ten tests
+- [X] T-R03G1608-026 [US3] (agent A) Tests of watching and of the layers of a bad solution.
   - Files: `CV/SceneTests/ColorVaultsExperienceCoreTests.swift`.
   - Work: `watchingStepsToTheSolveAndStopRestoresThePlay` (cv-001, cv-041, cv-096: "Step p of n" with n 4, 10 and 15;
     digest unchanged); `watchingRefusesPlayLevelHintAndGuideRequests` (the two settings stay accepted; no solution and
@@ -475,28 +475,28 @@ itself is shared code, so this story adds tests and no source.
       after, lets the next solve be kept).
   - Expected: seven more tests, 22 in the file.
   - Requirements: FR-R03G1608-005, FR-R03G1608-007, FR-R03G1608-008; SC-R03G1608-007.
-  - Depends on: T-R03G1608-022.
-- [ ] T-R03G1608-027 [US3] (agent B) The faults of a kept entry when reconciling.
+  - Depends on: T-R03G1608-022. — Verified 2026-12-27: cv-save-1, cv-save-2 and cv-save-pinned exit 0; seven tests
+- [X] T-R03G1608-027 [US3] (agent B) The faults of a kept entry when reconciling.
   - Files: `CV/SceneTests/ColorVaultsSaveTests.swift`.
   - Work: `keptFaultsAreDroppedOnReconcile`: an unsolved level, a level twice, 0 and 65 actions, negative moves and a
     failed replay are dropped and counted; a malformed entry is `damaged` in both readings.
   - Expected: one more test, 15 in the file.
   - Requirements: FR-R03G1608-005.
-  - Depends on: T-R03G1608-024.
-- [ ] T-R03G1608-028 [US3] (agent D) The watching pair of stills.
+  - Depends on: T-R03G1608-024. — Verified 2026-12-27: cv-save-1, cv-save-2 and cv-save-pinned exit 0; the kept faults are dropped and counted
+- [X] T-R03G1608-028 [US3] (agent D) The watching pair of stills.
   - Files: `CV/ExperienceTests/ColorVaultsPersistenceStillTests.swift`.
   - Work: `watchingTheLastStepEqualsTheWitnessFrame`: cv-041's kept solution stepped 10 times against its solved vault
     drawn from a plain play, same view and settings as T-019. Names `persist-cv041-watch-last`, `persist-cv041-witness`.
   - Expected: two tests in the file; 0 differing bytes in T-034.
   - Requirements: FR-R03G1608-007; SC-R03G1608-008.
-  - Depends on: T-R03G1608-019.
+  - Depends on: T-R03G1608-019. — Verified 2026-12-27: `watchingTheLastStepEqualsTheWitnessFrame` passed on iOS 27.2: both pictures have SHA-256 56e4c28c…, 0 differing bytes.
 
 ## Phase 8: Installation and proof (windows W3 to W5)
 
 A Swift target compiles only as a whole, so the drafts of the stories are installed together here, one window after the
 other.
 
-- [ ] T-R03G1608-029 (lead) W3: install the core, commit "core".
+- [X] T-R03G1608-029 (lead) W3: install the core, commit "core".
   - Files: `CV/Core/ColorVaultsSolutions.swift`, `CV/Core/ColorVaultsPlay.swift`, the three files of T-012, T-023 and
     T-025.
   - Work: install all five at once; rows 23, 24, 25.
@@ -510,8 +510,8 @@ other.
     Packages/ExperiencesRound03/ColorVaults/CoreTests/ColorVaultsProgressTests.swift
     Packages/ExperiencesRound03/ColorVaults/CoreTests/ColorVaultsReplayTests.swift`.
   - Requirements: FR-R03G1608-002, FR-R03G1608-004, FR-R03G1608-005, FR-R03G1608-010.
-  - Depends on: T-R03G1608-007, T-R03G1608-011, T-R03G1608-012, T-R03G1608-013, T-R03G1608-023, T-R03G1608-025.
-- [ ] T-R03G1608-030 (lead) W4: install the scene, two agreeing runs, commit "scene".
+  - Depends on: T-R03G1608-007, T-R03G1608-011, T-R03G1608-012, T-R03G1608-013, T-R03G1608-023, T-R03G1608-025. — Verified 2026-12-27: commit 489ad57b1; cv-core 23 in 3 suites, cv-core-earlier 208 in 16, cv-play-tests-unedited empty
+- [X] T-R03G1608-030 (lead) W4: install the scene, two agreeing runs, commit "scene".
   - Files: `R3/Package.swift` (`VisualCorePersistence` for `ColorVaultsScene` and `ColorVaultsSceneTests`, own hunk
     only); `CV/Scene/ColorVaultsSave.swift`, `CV/Scene/ColorVaultsExperienceCore.swift`; the two test files and the
     fixture of T-014 and T-016.
@@ -528,8 +528,8 @@ other.
   - Requirements: FR-R03G1608-001, FR-R03G1608-002, FR-R03G1608-003, FR-R03G1608-004, FR-R03G1608-005, FR-R03G1608-006,
     FR-R03G1608-007, FR-R03G1608-008, FR-R03G1608-009, FR-R03G1608-011; SC-R03G1608-001, SC-R03G1608-002,
     SC-R03G1608-003, SC-R03G1608-004, SC-R03G1608-006, SC-R03G1608-007.
-  - Depends on: T-R03G1608-018, T-R03G1608-026, T-R03G1608-027, T-R03G1608-029.
-- [ ] T-R03G1608-031 (lead) Pin the 28 digests, commit "pins".
+  - Depends on: T-R03G1608-018, T-R03G1608-026, T-R03G1608-027, T-R03G1608-029. — Verified 2026-12-27: commit d0aad615d; build exit 0; cv-save-1 and cv-save-2 35 tests each; the 28 digest lines agree and equal data-model.md
+- [X] T-R03G1608-031 (lead) Pin the 28 digests, commit "pins".
   - Files: `CV/SceneTests/ColorVaultsSaveTests.swift`, `CV/SceneTests/ColorVaultsExperienceCoreTests.swift` (the two pin
     tables only).
   - Work: write the printed values, never the model's text; row 29.
@@ -537,8 +537,8 @@ other.
   - Check: `cv-save-pinned` (row 29): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     'ColorVaults(Save|ExperienceCore)Tests'`.
   - Requirements: FR-R03G1608-004; SC-R03G1608-001.
-  - Depends on: T-R03G1608-030.
-- [ ] T-R03G1608-032 (lead) Scans, API, CI mirror.
+  - Depends on: T-R03G1608-030. — Verified 2026-12-27: commit adf1ae7b2; cv-save-pinned 37 tests in 2 suites; no PIN value left in the two tables
+- [X] T-R03G1608-032 (lead) Scans, API, CI mirror.
   - Files: none (a slow expression goes back to its writer).
   - Work: before row 30 remove the `ColorVaults*.build` and `PolarWaveglass*.build` folders of `.build-typecheck`; count
     the new object files. The filter of row 32 is read again from `ci.yml`.
@@ -555,8 +555,8 @@ other.
   - Check: `cv-no-store-link` (row 33): `git grep --no-index -L -F -e VisualCoreStore --
     Packages/ExperiencesRound03/Package.swift`.
   - Requirements: FR-R03G1608-009, FR-R03G1608-010, FR-R03G1608-012; SC-R03G1608-005.
-  - Depends on: T-R03G1608-031.
-- [ ] T-R03G1608-033 (lead) W5: install the still tests, commit "experience", build for iOS 27.2.
+  - Depends on: T-R03G1608-031. — Verified 2026-12-27: `type-scan-cv` exited 0 but compiled no Color Vaults file (folders removed at a wrong path), so it is no proof; `type-scan-cv-r2` compiled 68 new Color Vaults objects and names no expression over 100 ms. `cv-api` 601 declarations, 0 undocumented; `ci-mirror-f` 162 + 208 tests in under 120 s; `cv-no-store-link` prints the file; `nine-not-opted-in-r2` prints nine cores without Color Vaults.
+- [X] T-R03G1608-033 (lead) W5: install the still tests, commit "experience", build for iOS 27.2.
   - Files: `CV/ExperienceTests/ColorVaultsPersistenceStillTests.swift`; `<export>`.
   - Work: install; `build-r2` (the argv of row 26); row 39; commit. Then make `<export>` with `git archive HEAD` outside
     the documents folder, clone the ANGLE frameworks into it, and run row 34 with no host test beside it.
@@ -568,8 +568,8 @@ other.
     Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing
     --result-name r03g1608-build-27`.
   - Requirements: FR-R03G1608-012; SC-R03G1608-008.
-  - Depends on: T-R03G1608-019, T-R03G1608-028, T-R03G1608-032.
-- [ ] T-R03G1608-034 (lead) The iOS 27.2 pass.
+  - Depends on: T-R03G1608-019, T-R03G1608-028, T-R03G1608-032. — Verified 2026-12-27: `build-r2`, `cv-drawing-unchanged` (empty), commit 2521e66eb, export of that commit, `sim-build-27` exit 0.
+- [X] T-R03G1608-034 (lead) The iOS 27.2 pass.
   - Files: none.
   - Work: row 35 from the same export.
   - Expected: 58 tests (10, 9, 15, 22 and 2); the 28 pins hold unedited; both still pairs have 0 differing bytes; four
@@ -580,8 +580,8 @@ other.
     ColorVaultsSceneTests/ColorVaultsSaveTests ColorVaultsSceneTests/ColorVaultsExperienceCoreTests
     ColorVaultsExperienceTests/ColorVaultsPersistenceStillTests --result-name r03g1608-persist-27`.
   - Requirements: SC-R03G1608-001, SC-R03G1608-008.
-  - Depends on: T-R03G1608-033.
-- [ ] T-R03G1608-035 (lead) The four stills, commit "stills".
+  - Depends on: T-R03G1608-033. — Verified 2026-12-27: `persist-27` exit 0, 58 tests in 5 suites (19 core, 37 scene, 2 still); the 28 pins hold; four `PROBE persist-still` lines.
+- [X] T-R03G1608-035 (lead) The four stills, commit "stills".
   - Files: `docs/apps/color-vaults/stills-persistence/ios27/` (four PNG files, `SHA256SUMS`).
   - Work: row 36 with `TEST_RUNNER_VC_WRITE_STILLS` in the shell environment only, naming that folder inside `<export>`;
     copy the files; write `SHA256SUMS`; look at the four pictures; rows 37 and 38.
@@ -596,11 +596,11 @@ other.
   - Check: `earlier-stills` (row 38): `git diff --exit-code --stat <base> -- docs/apps/color-vaults/stills
     docs/apps/color-vaults/stills-lit docs/apps/color-vaults/stills-input docs/apps/color-vaults/stills-guide`.
   - Requirements: SC-R03G1608-008.
-  - Depends on: T-R03G1608-034.
+  - Depends on: T-R03G1608-034. — Verified 2026-12-27: `stills-27` wrote four pictures with the hashes of `persist-27`; `stills-copy-equal-27` worst 0/255, SHA256SUMS ok; `earlier-stills` empty. Seen by the lead: the pairs are equal, vaults, gates and arcs are whole. The push follows a visible scan.
 
 ## Phase 9: Polish and close
 
-- [ ] T-R03G1608-036 (lead) Documents, with counts as the logs print them.
+- [X] T-R03G1608-036 (lead) Documents, with counts as the logs print them.
   - Files: `README.md` (own hunk, staged as a blob), `docs/automatedtesting.md`.
   - Work: the README row of R03-G16 with its date; the testing notes with commands, pin rule, export route and lessons.
     Counts are copied from records.
@@ -608,7 +608,7 @@ other.
   - Check: `docs` (row 40): `python3 scripts/validate_docs.py`.
   - Check: `steering` (row 41): `python3 scripts/validate_autocreator.py`.
   - Requirements: none (documents).
-  - Depends on: T-R03G1608-035.
+  - Depends on: T-R03G1608-035. — Verified 2026-12-27: `docs` and `steering` exit 0; README row R03-G16 and docs/automatedtesting.md carry the counts of the records.
 - [ ] T-R03G1608-037 (lead) The script tests, alone and one after the other.
   - Files: none.
   - Work: no build, run-check, tick, ledger write or agent write runs meanwhile, in this or another gate. Each takes

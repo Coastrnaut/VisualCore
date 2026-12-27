@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-26 (R04-F04 Round 4 geometry audit and four mesh builders;
+Last updated: 2026-12-27 (R03-G16-08 Color Vaults saves and two shared lifts; R04-F04 Round 4 geometry audit and four mesh builders;
 R04-F03 Round 4 math audit and four exact kernels with model-equal replay hashes; R03-G16-03,
 R03-G17-03, R03-G20-03 and R03-G21-03 curricula, R03-G20-03 with the `CellGrid.stepImage` and `ShuttleStep.starts`
 lifts, R03-G21-03 with `IndexPermutations`; R03-G19-02, R03-G20-02, R03-G21-02, R03-G22-02, R03-G23-02, R03-G24-02 and
@@ -643,6 +643,22 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
     runner, step count and annotations and fails only on a job that failed with steps. The gate rests on CI's jobs
     run locally (`ci-local-a/b/c`, `vc-host-all`, both runtimes' suites); a later run that gets runners is checked
     with `gh run list` between steps.
+- **A judged play whose last tick is known, guide records behind a switch, and a type scan that scanned nothing**
+  (R03-G16-08, 2026-12-27).
+  - Two shared lifts came first: the restore check accepts an optional last tick, and `recordsGuide` (off by default)
+    lets a game record the seen card and tutorial step. Polar Waveglass adopted the tick (79 tests, both pin tables
+    equal, two allowed manifest changes); nine games stay unedited and pass (`nine-host-a`, `nine-host-b`).
+  - Persistence suites: `--filter 'ColorVaults(Solutions|PlayRestore|PrivacyAudit|Save|ExperienceCore)Tests'` on the
+    host (23 + 37 tests). 14 save and 14 state digests were pinned after `cv-save-1` and `cv-save-2` agreed on all 28
+    and equalled the independent model; iOS 27.2 repeats them (`persist-27`, 58 tests in 5 suites).
+  - Size: a built save of all 100 kept solutions is 56,642 bytes, the arithmetic bound 59,234, the limit 65,536; one
+    encode and decode takes 80 … 91 ms.
+  - Pictures: a restored vault and a watched solution equal the plain play byte for byte (`stills-persistence/ios27`).
+  - Read a scan's object count, not only its exit code: the first `type-scan-cv` exited 0 after the build folders had
+    been removed at a path that no longer exists, so no Color Vaults file was compiled. The folders of
+    `.build-typecheck` lie at the repository root; `type-scan-cv-r2` counts new object files.
+  - Script tests: one attested run per closing batch is cited by the sibling gates of that batch while the scripts
+    tree is unchanged.
 - **A disk that comes back exactly, a tick that may be absent, and a parity rule shared by two games** (R03-G09-08,
   2026-12-22).
   - The walk-parity rule of Phase Prism's restore check was lifted as `RingTurns.holds(moves:sizes:distances:)` (L1),
