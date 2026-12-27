@@ -952,14 +952,26 @@ drawing code.
 
 - [X] T-R03G1805-044 Test the uniform writers that real frames use: in the parity suite, compare every value function of
   `WavefrontWeaverShaders` with the vector written out from look, variety and state for real states at beats 0, 7 and
-  beatPeriod + 7, and draw the class grids through the same functions, per FR-R03G1805-003, 005, 008 (partial). — Verified 2026-12-27: `sim-27-look-x-r2` exit 0, 9 parity and 35 look tests; `testUniformValuesFollowLookVarietyAndState` and `testFrameWritersMatchTheTwin` passed.
+  beatPeriod + 7, and draw the class grids through the same functions, per FR-R03G1805-003, 005, 008 (partial). —
+  Verified 2026-12-27: `sim-27-look-x-r2` exit 0, 9 parity and 35 look tests;
+  `testUniformValuesFollowLookVarietyAndState` and `testFrameWritersMatchTheTwin` passed.
 - [X] T-R03G1805-045 Add two safety tests: tier steps 0 → 2 → 3 → 0 on one drawing (no program rebuilt, picture equal to
   a fresh drawing of the tier) and two opposite cameras on ww-084 (`shellIndices` follows `shellOrder(eye:)`,
-  `partUpdates` rises once per changed order); then correct the tick of T-026, per FR-R03G1805-002, 009 (partial). — Verified 2026-12-27: `sim-27-safety-x-r2` exit 0; `testTierStepsKeepThePrograms` and `testOppositeCamerasReorderTheShells` passed; the tick of T-026 is corrected.
+  `partUpdates` rises once per changed order); then correct the tick of T-026, per FR-R03G1805-002, 009 (partial). —
+  Verified 2026-12-27: `sim-27-safety-x-r2` exit 0; `testTierStepsKeepThePrograms` and
+  `testOppositeCamerasReorderTheShells` passed; the tick of T-026 is corrected.
 - [X] T-R03G1805-046 Draw one shells part without codes: `codeReason` names it, its pixels stay under the 0.25 cap, the
-  other parts are unchanged, per spec §Edge Cases (partial). — Verified 2026-12-27: `sim-27-safety-x-r2` exit 0; `testLostShellVertexUncodesThatShellOnly` passed.
+  other parts are unchanged, per spec §Edge Cases (partial). — Verified 2026-12-27: `sim-27-safety-x-r2` exit 0;
+  `testLostShellVertexUncodesThatShellOnly` passed.
 - [X] T-R03G1805-047 Assert the full field name in the refusal of a backdrop channel of 0.06, per FR-R03G1805-011
-  (partial). — Verified 2026-12-27: `host-look-r3` exit 0, 39 tests; the refusal is compared with `backdrop.abyss.inner.g`; digest unchanged.
+  (partial). — Verified 2026-12-27: `host-look-r3` exit 0, 39 tests; the refusal is compared with
+  `backdrop.abyss.inner.g`; digest unchanged.
 - [X] T-R03G1805-048 Name the owner gate for lifting the test helpers `withoutLastVertex` and the uniform-count scene in
   the hand-over, and correct the five stale "not built" lines of plan, research, spec and contracts, per CLAUDE.md
-  rule 13 (contradicts). — Verified 2026-12-27: the hand-over names R03-G21-05; no document of this directory says "not built" outside this task.
+  rule 13 (contradicts). — Verified 2026-12-27: the hand-over names R03-G21-05; no document of this directory says "not
+  built" outside this task.
+
+## Phase 12: Convergence
+
+- [ ] T-R03G1805-049 (lead) Record that the look digest was pinned after the first run and confirmed by the second, in
+  plan §Implementation decisions, here and in docs/automatedtesting.md, per §RECORD rule (contradicts).

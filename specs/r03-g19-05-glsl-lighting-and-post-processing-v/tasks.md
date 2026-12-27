@@ -565,7 +565,8 @@ and iOS 27.2, and tier 3 draws without glow.
     digest; X-R03-G19 runs iOS 26.5 parity, digest and stills within 2 of 255.
   - Expected: each line names its gate and its test.
   - Check: `docs-r2` (row 37 again).
-  - Requirements: FR-R03G1905-009, FR-R03G1905-010, SC-R03G1905-007, SC-R03G1905-008. Depends on: T-041. — Verified 2026-12-27: `docs-r2` exit 0; the hand-over names each gate and its test.
+  - Requirements: FR-R03G1905-009, FR-R03G1905-010, SC-R03G1905-007, SC-R03G1905-008. Depends on: T-041. — Verified
+    2026-12-27: `docs-r2` exit 0; the hand-over names each gate and its test.
 - [ ] T-R03G1905-044 (lead) Read CI in the background; do not wait for it.
   - Expected: the state is quoted as printed. While the pushed commit has no finished run the tick says "CI read
     deferred" (owner's ruling, 2026-12-26) and claims no green run.
@@ -809,16 +810,30 @@ Round 1 of 2026-12-27 (independent review at `98b24e3ee`): six findings, two med
 
 - [X] T-R03G1905-047 Add drawing tests to the safety suite: a tick beyond the horizon sets `sceneReason` and keeps the
   picture byte for byte, and a good request clears it; a jump of two ticks, frame −1, frame N + 1 and length 0 each draw
-  the end tick; `length` nil equals the look's transition length, per FR-R03G1905-006 and US4 (partial). — Verified 2026-12-27: `sim-27-safety-x-r3` exit 0, 14 safety tests; `testRefusedUpdateKeepsThePicture`, `testBadStepsDrawTheEndTick` and `testNilLengthIsTheLooks` passed.
+  the end tick; `length` nil equals the look's transition length, per FR-R03G1905-006 and US4 (partial). — Verified
+  2026-12-27: `sim-27-safety-x-r3` exit 0, 14 safety tests; `testRefusedUpdateKeepsThePicture`,
+  `testBadStepsDrawTheEndTick` and `testNilLengthIsTheLooks` passed.
 - [X] T-R03G1905-048 Add one iOS test of the recode bounds: `codings` grows by at most the allowed parts for one toggle
   and for one tick and by 0 within a step, and unchanged parts keep their renderer; delete a witness that stays unused,
-  per spec §Nonfunctional guardrails, Cost (partial). — Verified 2026-12-27: `sim-27-safety-x-r3` exit 0; `testOneRequestRecodesOnlyWhatChanged` passed; the unused `coded` is gone.
+  per spec §Nonfunctional guardrails, Cost (partial). — Verified 2026-12-27: `sim-27-safety-x-r3` exit 0;
+  `testOneRequestRecodesOnlyWhatChanged` passed; the unused `coded` is gone.
 - [X] T-R03G1905-049 Use `partPrograms` in the program table or remove it from code and contract, per
-  contracts/shaders.md §Swift members (unrequested). — Verified 2026-12-27: commit cf1a840b9: `table` reads its programs from `partPrograms`.
+  contracts/shaders.md §Swift members (unrequested). — Verified 2026-12-27: commit cf1a840b9: `table` reads its programs
+  from `partPrograms`.
 - [X] T-R03G1905-050 Correct the documents: 1,024 px for the glow band, the name of the class-order test, three
-  "proposed" or "not yet built" headings, the empty probe results of research D3, per T-R03G1905-041 (contradicts). — Verified 2026-12-27: 1,024 px, the test name and the headings are corrected; research D3 has the probe results.
+  "proposed" or "not yet built" headings, the empty probe results of research D3, per T-R03G1905-041 (contradicts). —
+  Verified 2026-12-27: 1,024 px, the test name and the headings are corrected; research D3 has the probe results.
 - [X] T-R03G1905-051 Print the digests of the 8 expanded shader sources in the parity suite; list the real probe names
-  in spec and plan, per contracts/shaders.md (missing). — Verified 2026-12-27: `sim-27-look-x-r2` exit 0 with eight different `PROBE shader-digest` lines; spec and plan name the real probes.
+  in spec and plan, per contracts/shaders.md (missing). — Verified 2026-12-27: `sim-27-look-x-r2` exit 0 with eight
+  different `PROBE shader-digest` lines; spec and plan name the real probes.
 - [X] T-R03G1905-052 Correct the README row (no hourglass part exists), the record name in the tick of T-034, the
   wording
-  of the tick of T-030, and list `amplitudeSum` as a reason that cannot fire, per CLAUDE.md rule 16 (contradicts). — Verified 2026-12-27: README row, the ticks of T-030 and T-034 and the reason `amplitudeSum` are corrected.
+  of the tick of T-030, and list `amplitudeSum` as a reason that cannot fire, per CLAUDE.md rule 16 (contradicts). —
+  Verified 2026-12-27: README row, the ticks of T-030 and T-034 and the reason `amplitudeSum` are corrected.
+
+## Phase 12: Convergence
+
+- [ ] T-R03G1905-053 (lead) Correct plan row 28 (glow band judged at 1,024 px), the printed probe lines in quickstart.md
+  and plan row 15, and "proposed" in data-model.md, per T-R03G1905-050 and -051 (contradicts).
+- [ ] T-R03G1905-054 (lead) Repeat the lit stills on iOS 27.2 as `stills-27-x-r3` from an export with cf1a840b9 and
+  compare the hashes, per SC-R03G1905-005 (partial).

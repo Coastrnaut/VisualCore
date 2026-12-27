@@ -632,7 +632,9 @@ plain oracles.
   2026-12-27: not needed: 063 took 396.7 s.
 - [X] T-R03G2503-065 (Lead) **Evidence commit**: the records of 059 … 064 and the ticks; measured values replace the
   estimates of `plan.md` and `quickstart.md`, each with its check name. Expected: only this gate's paths. Check: `git
-  show --stat HEAD`; `python3 scripts/prepush_scan.py` exit 0; push. After: 064. Refs: archived prompt (evidence). — Verified 2026-12-27: the records are committed one by one; plan §Measured has the values with their checks; pushed with the closing batch.
+  show --stat HEAD`; `python3 scripts/prepush_scan.py` exit 0; push. After: 064. Refs: archived prompt (evidence). —
+  Verified 2026-12-27: the records are committed one by one; plan §Measured has the values with their checks; pushed
+  with the closing batch.
 
 ## Phase 10: Polish and close (lead)
 
@@ -652,7 +654,8 @@ plain oracles.
   next gate. Check: run-check `ci-read`. After: 067. Refs: SC-R03G2503-008.
 - [X] T-R03G2503-069 (Lead) Reconcile the documents with the source: contracts, data model, quickstart and plan take
   the installed names, signatures, ranges and counts; every FR, SC, scenario, edge case and tamper has a passing test.
-  Expected: no open difference. Check: the difference list in the tick. After: 067. Refs: all. — Verified 2026-12-27: `docs-impl` exit 0; no open difference.
+  Expected: no open difference. Check: the difference list in the tick. After: 067. Refs: all. — Verified 2026-12-27:
+  `docs-impl` exit 0; no open difference.
 - [ ] T-R03G2503-070 (Lead) Converge: invoke the converge skill; implement what it appends through the implement
   skill; repeat until a run appends nothing. A code change repeats `host-core-r4` onwards and `pin-set-r2`, and
   `core-27-x-r2` from a new export if a shipped or test file changed. Expected: the last run appends no task. Check:
@@ -896,3 +899,10 @@ no earlier gate did:
 - `HexSymmetry` with the facet index and the sorted images;
 - the check of an entry's place beside `CurriculumDocument.decodeCatalog`;
 - `CurriculumRepair` with the choice of the fewest left.
+
+## Phase 12: Convergence
+
+- [ ] T-R03G2503-075 (lead) Drop the two "proposal:" marks in FR-R03G2503-010 and -012 and correct the recompile and
+  curriculum rows of contracts/compiler.md §Tests, per T-R03G2503-069 and -073 (contradicts).
+- [ ] T-R03G2503-076 (lead) Run the whole target on the host as `host-core-r4` and on iOS 27.2 as `core-27-x-r2`, and
+  write the counts into the README row and docs/automatedtesting.md, per T-R03G2503-067 (contradicts).

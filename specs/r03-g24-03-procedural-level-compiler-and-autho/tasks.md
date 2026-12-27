@@ -630,7 +630,8 @@ oracles.
 - [X] T-R03G2403-063 (Lead) **Evidence commit**: the records of 059 … 062 and the ticks. Measured values replace the
   estimates of `plan.md` and `quickstart.md` from the logs, each with its check name. Expected: only this gate's
   paths. Check: `git show --stat HEAD`; `prepush_scan.py` exit 0; push. After: 060, 062. Refs: archived prompt
-  (evidence). — Verified 2026-12-27: the records are committed one by one up to 8993e023d; plan §Measured has the values with their checks; pushed with the closing batch.
+  (evidence). — Verified 2026-12-27: the records are committed one by one up to 8993e023d; plan §Measured has the values
+  with their checks; pushed with the closing batch.
 
 ## Phase 10: Polish and close (lead)
 
@@ -651,7 +652,8 @@ oracles.
 - [X] T-R03G2403-067 (Lead) Reconcile the documents with the source: contracts, data model, quickstart and plan take
   the installed names, signatures, ranges and counts; every FR, SC, scenario, edge case and tamper has a passing test.
   Expected: no open difference. Check: the difference list in the tick; `docs-impl` (row `docs-plan`'s argv under its
-  own name) if a file changed. After: 065. Refs: all. — Verified 2026-12-27: `docs-impl` exit 0; counts, refusals and slices follow the source; no open difference.
+  own name) if a file changed. After: 065. Refs: all. — Verified 2026-12-27: `docs-impl` exit 0; counts, refusals and
+  slices follow the source; no open difference.
 - [ ] T-R03G2403-068 (Lead) Converge: invoke the converge skill; implement what it appends through the implement
   skill; repeat until a run appends nothing. A code change repeats `host-core-r4` onwards, `pin-set-rN` and, if a
   shipped or test file changed, `export-head-r2` and `sim-27-x-r2`. Expected: the last run appends no task. Check: its
@@ -893,3 +895,10 @@ no earlier gate did:
 - `HexSymmetry` with the facet index and the sorted images;
 - the check of an entry's place beside `CurriculumDocument.decodeCatalog`;
 - `CurriculumRepair` with the choice of the fewest left.
+
+## Phase 12: Convergence
+
+- [ ] T-R03G2403-074 (lead) Correct the `ProofRange` split and name the two new tests in contracts/compiler.md §Tests,
+  and state the variety names of FR-R03G2403-011 as final, per T-R03G2403-067 and -073 (contradicts).
+- [ ] T-R03G2403-075 (lead) Run the whole target on iOS 27.2 as `sim-27-x-r2` and write its test count into the README
+  row and docs/automatedtesting.md, per T-R03G2403-065 (contradicts).
